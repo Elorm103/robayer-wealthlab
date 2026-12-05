@@ -27,6 +27,15 @@ const FULFILMENT_API_BASE = '';
 const POLL_INTERVAL_MS = 3000;
 const MAX_POLL_ATTEMPTS = 10; // ~30 seconds: long enough for normal webhook latency, short enough not to spin forever
 
+// The browser Purchase event needs window.RobayerTracking, which
+// js/main.js's loadMetaPixel() defines only after two sequential
+// requests (site.json, then meta-pixel.js). That load starts on the
+// same DOMContentLoaded as this page's first status poll, so an
+// already-verified purchase can reach showReady() before the tracking
+// layer exists. Wait for it briefly rather than dropping the event.
+const TRACKING_READY_CHECK_MS = 250;
+const TRACKING_READY_TIMEOUT_MS = 10000;
+
 function initFulfilmentStatus() {
   const root = document.querySelector('[data-fulfilment-root]');
   if (!root || root.hasAttribute('data-bound')) return;
@@ -186,12 +195,63 @@ function initFulfilmentStatus() {
    * against re-firing Purchase on any of those, since the real
    * purchase event happened exactly once, no matter how many times
    * this page is viewed afterward.
+   *
+   * The guard is set only at the moment the event is actually handed to
+   * RobayerTracking. If the tracking layer never appears (Pixel not
+   * configured, or its script blocked), nothing is recorded and a later
+   * visit to this page can still send the event.
+   *
+   * Storage failures never escape: this runs inside showReady() before
+   * the download buttons render. If localStorage is unavailable the
+   * event is still sent once for this page view; a later reload may
+   * send it again with the same event_id.
    */
+  let purchaseTrackingStarted = false;
+
   function trackPurchaseOnce(status) {
-    if (!window.RobayerTracking) return;
+    if (purchaseTrackingStarted) return;
     const guardKey = 'robayer_purchase_tracked_' + status.purchaseReference;
-    if (localStorage.getItem(guardKey)) return;
-    localStorage.setItem(guardKey, '1');
+    if (readStoredFlag(guardKey)) return;
+    purchaseTrackingStarted = true;
+    whenTrackingReady(() => sendPurchase(status, guardKey));
+  }
+
+  function readStoredFlag(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+
+  function writeStoredFlag(key) {
+    try {
+      localStorage.setItem(key, '1');
+    } catch {
+      // Storage unavailable: nothing to persist; see trackPurchaseOnce().
+    }
+  }
+
+  function whenTrackingReady(callback) {
+    if (window.RobayerTracking) {
+      callback();
+      return;
+    }
+    const startedAt = Date.now();
+    const timer = window.setInterval(() => {
+      if (window.RobayerTracking) {
+        window.clearInterval(timer);
+        callback();
+      } else if (Date.now() - startedAt >= TRACKING_READY_TIMEOUT_MS) {
+        window.clearInterval(timer);
+      }
+    }, TRACKING_READY_CHECK_MS);
+  }
+
+  function sendPurchase(status, guardKey) {
+    // Re-checked here: another tab may have sent it while this one waited.
+    if (readStoredFlag(guardKey)) return;
+    writeStoredFlag(guardKey);
 
     // content_ids is deliberately omitted here: this status endpoint
     // never exposes the product's own slug/id to the client (see this
