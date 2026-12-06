@@ -1,0 +1,26 @@
+[
+ {
+  "file": "1-morning-save-your-bonus.jpg",
+  "kicker": "Morning money tip",
+  "title": "Got a bonus or gift money? <em>Save some first</em>",
+  "body": "Before it disappears into December:<div class=\"list\"><div class=\"row\"><div class=\"num\">1</div><div>Decide how much to save before you spend</div></div><div class=\"row\"><div class=\"num\">2</div><div>Put it somewhere separate</div></div><div class=\"row\"><div class=\"num\">3</div><div>Enjoy the rest guilt-free</div></div></div>",
+  "cta": "Plan it with our free Savings Goal Calculator",
+  "url": "robayerwealthlab.com/calculators/savings-goal"
+ },
+ {
+  "file": "2-afternoon-gift-for-a-child.jpg",
+  "kicker": "Lunchtime lesson",
+  "title": "The best gift for a child? <em>A head start</em>",
+  "body": "Saving GH₵50 a month from birth:<div class=\"big\"><div class=\"stat\"><div class=\"v\">GH₵10,800</div><div class=\"l\">put in over 18 years</div></div><div class=\"stat\"><div class=\"v\">≈GH₵30,000</div><div class=\"l\">at 10% a year*</div></div></div><div style=\"margin-top:40px\"><span style=\"font-size:24px\">*Illustration only, compounded monthly. Returns are not guaranteed.</span></div>",
+  "cta": "Try the free Compound Interest Calculator",
+  "url": "robayerwealthlab.com/calculators/compound-interest"
+ },
+ {
+  "file": "3-evening-myth-saving-rich.jpg",
+  "kicker": "Myth or fact?",
+  "title": "\"Saving is only for people who <em>earn a lot</em>\"",
+  "body": "<div class=\"opts\"><div class=\"opt\"><b>Myth</b>Comment MYTH</div><div class=\"opt\"><b>Fact</b>Comment FACT</div></div>",
+  "cta": "Free lessons in our Learning Hub",
+  "url": "robayerwealthlab.com/learn"
+ }
+]
