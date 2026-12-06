@@ -1,0 +1,26 @@
+[
+ {
+  "file": "1-morning-december-budget.jpg",
+  "kicker": "Morning money tip",
+  "title": "Make a <em>December budget</em> before you celebrate",
+  "body": "<div class=\"list\"><div class=\"row\"><div class=\"num\">1</div><div>List every December cost: gifts, travel, food, church, parties</div></div><div class=\"row\"><div class=\"num\">2</div><div>Set a limit for each one</div></div><div class=\"row\"><div class=\"num\">3</div><div>Keep January's rent and fees untouched</div></div></div>",
+  "cta": "Free money resources and tools",
+  "url": "robayerwealthlab.com/resources"
+ },
+ {
+  "file": "2-afternoon-fixed-deposits.jpg",
+  "kicker": "Lunchtime lesson",
+  "title": "Fixed deposits, <em>explained</em>",
+  "body": "<div class=\"list\"><div class=\"row\"><div class=\"num\">1</div><div>You place a sum of money with a bank for a fixed period</div></div><div class=\"row\"><div class=\"num\">2</div><div>You agree an interest rate at the start</div></div><div class=\"row\"><div class=\"num\">3</div><div>Withdrawing early may cost you some or all of the interest</div></div></div><div style=\"margin-top:40px\">Check that the institution is licensed by the Bank of Ghana.</div>",
+  "cta": "Read our fixed deposits guide",
+  "url": "robayerwealthlab.com/investment-centre/fixed-deposits"
+ },
+ {
+  "file": "3-evening-christmas-cost.jpg",
+  "kicker": "Let's talk",
+  "title": "How much will <em>Christmas</em> cost you this year?",
+  "body": "<div class=\"opts\"><div class=\"opt\"><b>A</b>Less than GH₵500</div><div class=\"opt\"><b>B</b>GH₵500 to GH₵1,500</div><div class=\"opt\"><b>C</b>More than GH₵1,500</div><div class=\"opt\"><b>D</b>Don't ask me 😅</div></div>",
+  "cta": "Plan it with our free Savings Goal Calculator",
+  "url": "robayerwealthlab.com/calculators/savings-goal"
+ }
+]

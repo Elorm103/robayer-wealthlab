@@ -1,0 +1,26 @@
+[
+ {
+  "file": "1-morning-start-small.jpg",
+  "kicker": "Morning money tip",
+  "title": "You can start investing with <em>GH₵100</em>",
+  "body": "The best time to start is when you understand what you're doing, not when you're rich.<div class=\"list\"><div class=\"row\"><div class=\"num\">1</div><div>Learn the basics first</div></div><div class=\"row\"><div class=\"num\">2</div><div>Start with a small amount</div></div><div class=\"row\"><div class=\"num\">3</div><div>Add to it regularly</div></div></div>",
+  "cta": "Get the book: Starting to Invest with GH₵100",
+  "url": "robayerwealthlab.com/books/starting-to-invest-with-gh100"
+ },
+ {
+  "file": "2-afternoon-inflation.jpg",
+  "kicker": "Lunchtime lesson",
+  "title": "Why money under the <em>mattress</em> shrinks",
+  "body": "If prices rise by 20% in a year:<div class=\"big\"><div class=\"stat\"><div class=\"v\">GH₵100</div><div class=\"l\">today</div></div><div class=\"stat\"><div class=\"v\">≈GH₵83</div><div class=\"l\">what it buys next year*</div></div></div><div style=\"margin-top:40px\"><span style=\"font-size:24px\">*Illustration only.</span></div>",
+  "cta": "See how investing could change that",
+  "url": "robayerwealthlab.com/calculators/investment-growth"
+ },
+ {
+  "file": "3-evening-christmas-this-or-that.jpg",
+  "kicker": "This or that",
+  "title": "Christmas <em>edition</em>",
+  "body": "<div class=\"opts\"><div class=\"opt\"><b>1</b>New outfit  or  save it?</div><div class=\"opt\"><b>2</b>Travel home  or  host?</div><div class=\"opt\"><b>3</b>Gift money  or  gifts?</div><div class=\"opt\"><b>4</b>Party  or  quiet day?</div></div>",
+  "cta": "Got a money question? Ask our assistant",
+  "url": "robayerwealthlab.com/ai-assistant"
+ }
+]

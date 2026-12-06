@@ -1,0 +1,26 @@
+[
+ {
+  "file": "1-morning-business-vs-personal.jpg",
+  "kicker": "For business owners",
+  "title": "Separate your <em>business</em> money from your personal money",
+  "body": "<div class=\"list\"><div class=\"row\"><div class=\"num\">1</div><div>Open a separate account or wallet for the business</div></div><div class=\"row\"><div class=\"num\">2</div><div>Pay yourself a fixed amount</div></div><div class=\"row\"><div class=\"num\">3</div><div>Record every sale and expense</div></div></div>",
+  "cta": "Business Financial Advisory",
+  "url": "robayerwealthlab.com/services/business-financial-advisory"
+ },
+ {
+  "file": "2-afternoon-gold-investing.jpg",
+  "kicker": "Lunchtime lesson",
+  "title": "Thinking of investing in <em>gold?</em>",
+  "body": "<div class=\"list\"><div class=\"row\"><div class=\"num\">1</div><div>Gold prices move up and down</div></div><div class=\"row\"><div class=\"num\">2</div><div>Only buy from licensed, verifiable sources</div></div><div class=\"row\"><div class=\"num\">3</div><div>Know how you'll store it and sell it later</div></div></div><div style=\"margin-top:40px\">Be careful of \"cheap gold\" offers. Many are scams.</div>",
+  "cta": "Read our gold investing guide",
+  "url": "robayerwealthlab.com/investment-centre/gold-investing"
+ },
+ {
+  "file": "3-evening-myth-investing-gambling.jpg",
+  "kicker": "Myth or fact?",
+  "title": "\"Investing is the same as <em>gambling</em>\"",
+  "body": "<div class=\"opts\"><div class=\"opt\"><b>Myth</b>Comment MYTH</div><div class=\"opt\"><b>Fact</b>Comment FACT</div></div>",
+  "cta": "Learn how the Ghana Stock Exchange works",
+  "url": "robayerwealthlab.com/investment-centre/ghana-stock-exchange"
+ }
+]
