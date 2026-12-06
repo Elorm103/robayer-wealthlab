@@ -1,0 +1,26 @@
+[
+ {
+  "file": "1-morning-start-early.jpg",
+  "kicker": "Morning money tip",
+  "title": "The power of <em>starting early</em>",
+  "body": "GH₵100 a month for 10 years:<div class=\"big\"><div class=\"stat\"><div class=\"v\">GH₵12,000</div><div class=\"l\">you put in</div></div><div class=\"stat\"><div class=\"v\">≈GH₵20,500</div><div class=\"l\">at 10% a year*</div></div></div><div style=\"margin-top:40px\"><span style=\"font-size:24px\">*Illustration only, compounded monthly. Returns are not guaranteed.</span></div>",
+  "cta": "Try the free Compound Interest Calculator",
+  "url": "robayerwealthlab.com/calculators/compound-interest"
+ },
+ {
+  "file": "2-afternoon-ssnit-pension.jpg",
+  "kicker": "Lunchtime lesson",
+  "title": "Ghana's pension system: <em>3 tiers</em>",
+  "body": "<div class=\"list\"><div class=\"row\"><div class=\"num\">1</div><div>Tier 1: basic national social security (SSNIT)</div></div><div class=\"row\"><div class=\"num\">2</div><div>Tier 2: mandatory occupational scheme</div></div><div class=\"row\"><div class=\"num\">3</div><div>Tier 3: voluntary, extra savings for retirement</div></div></div>",
+  "cta": "Read our SSNIT and pension guide",
+  "url": "robayerwealthlab.com/investment-centre/ssnit-and-pension-basics"
+ },
+ {
+  "file": "3-evening-this-or-that.jpg",
+  "kicker": "This or that",
+  "title": "Quick-fire <em>money choices</em>",
+  "body": "<div class=\"opts\"><div class=\"opt\"><b>1</b>Car now  or  land first?</div><div class=\"opt\"><b>2</b>Rent  or  build?</div><div class=\"opt\"><b>3</b>Shares  or  T-bills?</div><div class=\"opt\"><b>4</b>Big wedding  or  big savings?</div></div>",
+  "cta": "Got a money question? Ask our assistant",
+  "url": "robayerwealthlab.com/ai-assistant"
+ }
+]
