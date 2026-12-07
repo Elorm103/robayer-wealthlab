@@ -75,6 +75,55 @@ function formatReviewDate(isoDate: string): string {
   return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 }
 
+// Landing-page conversion pass - the payment line shown under every Buy
+// button on a book page. Mobile Money is how most customers here pay,
+// and Paystack's hosted checkout offers it alongside cards, so it is
+// named first rather than leaving "Secure checkout via Paystack" to
+// imply cards only.
+const PAYMENT_METHODS_NOTE = 'Pay with Mobile Money or card &bull; Secure checkout via Paystack';
+
+// Book-detail-only stylesheet (buy box order, phone cover thumbnail,
+// fixed Buy bar, announcement suppression). Its own file rather than
+// additions to components.css so that no other page's asset hash, and
+// none of the static HTML pages that reference components.css, change.
+const BOOK_PAGE_STYLESHEET = `
+  <link rel="stylesheet" href="/css/book-page.css?v=e706e01c8a">`;
+
+/**
+ * True when this book page request is a click from a paid ad. Facebook
+ * and Instagram append `fbclid` to every ad click by default; Google Ads
+ * appends `gclid`; and campaigns tagged by hand use a paid utm_medium.
+ * Used only to leave out links that send paid visitors to free
+ * alternatives (see renderBookDetail()) - never for pricing or anything
+ * a visitor is charged, and search crawlers never carry these
+ * parameters, so the SEO version of the page is unchanged.
+ */
+export function isPaidAdVisit(url: URL): boolean {
+  const params = url.searchParams;
+  if (params.get('fbclid') || params.get('gclid')) return true;
+  const medium = (params.get('utm_medium') ?? '').trim().toLowerCase();
+  return ['paid', 'paid_social', 'paidsocial', 'paid-social', 'cpc', 'ppc', 'cpm', 'ads', 'ad'].includes(medium);
+}
+
+/**
+ * Order approved reviews for the book page: highest rating first, then
+ * the most detailed (longest) review, then newest. Previously the page
+ * showed newest first, which put whichever review happened to be most
+ * recent at the top even when it said the least about this book. Every
+ * approved review is still shown; only the order changes. A copy is
+ * sorted, so the caller's array (and the JSON-LD rating built from it)
+ * is untouched.
+ */
+export function orderReviewsForDisplay<T extends { rating: number; body: string; createdAt: string; id?: number }>(reviews: readonly T[]): T[] {
+  return [...reviews].sort(
+    (a, b) =>
+      b.rating - a.rating ||
+      b.body.trim().length - a.body.trim().length ||
+      (b.createdAt > a.createdAt ? 1 : b.createdAt < a.createdAt ? -1 : 0) ||
+      (b.id ?? 0) - (a.id ?? 0)
+  );
+}
+
 function renderStars(rating: number): string {
   const full = Math.round(rating);
   return '&#9733;'.repeat(full) + '&#9734;'.repeat(5 - full);
@@ -633,7 +682,12 @@ function parseFaqPairs(html: string): FaqPair[] {
   }));
 }
 
-export async function renderBookDetail(env: Env, slug: string): Promise<Response> {
+export interface BookDetailOptions {
+  /** True when the request came from a paid ad click - see isPaidAdVisit(). */
+  paidAdVisit?: boolean;
+}
+
+export async function renderBookDetail(env: Env, slug: string, options: BookDetailOptions = {}): Promise<Response> {
   const product = await productService.getProductBySlug(env, slug);
   if (!product || !isPubliclyListedStatus(product.status)) {
     return render404(env, slug);
@@ -728,17 +782,30 @@ export async function renderBookDetail(env: Env, slug: string): Promise<Response
   // the full root-cause trace. This is the one field ADR-002's
   // "zero-form checkout" could not stay zero-form without leaving that
   // defect in place.
-  const purchaseConsentBlock = `
-    <div class="stack gap-2 mt-3" style="max-width:420px;">
+  //
+  // Landing-page conversion pass (Facebook ad launch) - the email field
+  // now renders ABOVE the Buy button rather than below it. The field was
+  // already required (see above), so with the old order a phone visitor
+  // tapped Buy first, got "Please enter a valid email address", and had
+  // to hunt for a field that sat under the button they'd just pressed.
+  // Email -> Buy -> payment note -> terms/opt-in/coupon reads in the
+  // order a visitor actually has to act. buy-button.js and
+  // book-purchase-state.js select every one of these by id/attribute,
+  // never by position, so the reorder needs no JS change.
+  const purchaseEmailBlock = `
+    <div class="stack gap-2 buy-box__email">
       <div class="field mb-0" data-guest-email-field>
         <label class="field__label" for="purchase-email">Email address</label>
-        <input type="email" id="purchase-email" class="field__input" placeholder="you@example.com" autocomplete="email" required>
+        <input type="email" id="purchase-email" class="field__input" placeholder="you@example.com" autocomplete="email" inputmode="email" required>
         <p class="field__hint mt-1 mb-0">We'll send your receipt and ebook download link here.</p>
       </div>
       <p class="mb-0 purchase-logged-in-row" data-logged-in-email-display hidden>
         <svg class="icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--color-success);flex-shrink:0;"><path d="M20 6L9 17l-5-5"/></svg>
         <span>Purchasing as <strong data-logged-in-email></strong>. <a href="#" data-logged-in-not-you>Not you?</a></span>
       </p>
+    </div>`;
+  const purchaseConsentBlock = `
+    <div class="stack gap-2 mt-3 buy-box__extras">
       <p class="text-secondary text-small mb-0">By purchasing, you agree to our <a href="/legal/terms-of-use/">Terms of Service</a> and <a href="/legal/license-agreement/">License Agreement</a>.</p>
       <div class="field field--checkbox mb-0">
         <input type="checkbox" id="purchase-marketing-optin" class="field__input">
@@ -800,17 +867,34 @@ export async function renderBookDetail(env: Env, slug: string): Promise<Response
     ? '<a href="/newsletter/" class="btn btn--accent">Get notified when this launches</a>'
     : priceLabel === null
       ? '<span class="badge badge--warning">Price coming soon</span>'
-      : `<div id="buy" data-sales-mode><div class="book-card__actions"><a href="#" class="btn btn--accent" data-buy-button data-product-slug="${escapeHtml(product.slug)}">Buy Now (${escapeHtml(chargeableLabel ?? '')})</a></div>${purchaseConsentBlock}</div>${ownerActionsBlock}`;
+      : `<div id="buy" class="buy-box" data-sales-mode>${purchaseEmailBlock}<div class="book-card__actions buy-box__action"><a href="#" class="btn btn--accent" data-buy-button data-product-slug="${escapeHtml(product.slug)}">Buy Now (${escapeHtml(chargeableLabel ?? '')})</a></div><p class="buy-box__payment-note text-small mb-0">${PAYMENT_METHODS_NOTE}</p>${purchaseConsentBlock}</div>${ownerActionsBlock}`;
 
-  const tagsLine = product.tags
-    ? `<p class="text-secondary text-small mb-3">Tags: ${escapeHtml(
-        product.tags
-          .split(',')
-          .map((t) => t.trim())
-          .filter(Boolean)
-          .join(', ')
-      )}</p>`
-    : '';
+  // Landing-page conversion pass - the old visible "Tags: ghana stock
+  // exchange, GSE, ..." line is gone. It was internal catalogue metadata
+  // (it still drives the admin and product filters), meant nothing to a
+  // buyer, and on a phone it pushed the price and Buy button further
+  // below the first screen.
+
+  // Mobile-only fixed Buy bar (css/book-page.css, js/components/book-landing.js).
+  // Server-rendered hidden; book-landing.js only toggles .is-visible once
+  // the hero Buy box has scrolled away, and hides it again whenever the
+  // hero box or the closing CTA is on screen. Carries data-sales-mode, so
+  // book-purchase-state.js hides it for an owner exactly like every other
+  // sales-only element. Its button is deliberately NOT a [data-buy-button]
+  // (buy-button.js would bind it as a second checkout trigger and its
+  // coupon preview targets the first such button on the page); it hands
+  // off to the hero Buy box instead - see book-landing.js.
+  const buyBar =
+    !isUpcoming && priceLabel !== null
+      ? `
+    <div class="buy-bar" data-sales-mode data-buy-bar aria-hidden="true">
+      <div class="buy-bar__price">
+        <span class="buy-bar__title">${escapeHtml(product.title)}</span>
+        <span class="buy-bar__amount">${escapeHtml(chargeableLabel ?? '')}${sale.isActive && priceLabel ? ` <s class="buy-bar__was">${escapeHtml(priceLabel)}</s>` : ''}</span>
+      </div>
+      <button type="button" class="btn btn--accent buy-bar__button" data-buy-bar-action tabindex="-1">Buy Now</button>
+    </div>`
+      : '';
 
   // Version 3.2 Milestone M4 (Reviews & Coupons) — approved reviews
   // only, no reviewer identity exposed (see reviewService.listPublicReviews()'s
@@ -835,7 +919,7 @@ export async function renderBookDetail(env: Env, slug: string): Promise<Response
         ${
           reviewsResult.count === 0
             ? '<p class="text-secondary mb-4">No reviews yet — be the first to share what you thought.</p>'
-            : `<div class="stack gap-3 mb-4">${reviewsResult.reviews
+            : `<div class="stack gap-3 mb-4">${orderReviewsForDisplay(reviewsResult.reviews)
                 .map(
                   (r) => `
           <div class="rounded-lg bg-paper" style="padding:var(--space-3);">
@@ -936,7 +1020,13 @@ export async function renderBookDetail(env: Env, slug: string): Promise<Response
       anchor: 'how Treasury Bills work in Ghana',
     },
   };
-  const educationalLink = EDUCATIONAL_CONTENT_LINKS[product.slug];
+  // Landing-page conversion pass - a visitor who arrived from a paid ad
+  // (see isPaidAdVisit()) is not shown the "Want the free overview
+  // first?" exit to the free Investment Centre version of this same
+  // topic: that traffic was paid for specifically to consider buying.
+  // Organic visitors and search crawlers (which never carry an ad click
+  // id) still get the section, so this SEO internal link is preserved.
+  const educationalLink = options.paidAdVisit ? undefined : EDUCATIONAL_CONTENT_LINKS[product.slug];
   const educationalLinkSection = educationalLink
     ? `
     <section class="section" aria-labelledby="learn-more-heading">
@@ -1014,7 +1104,12 @@ export async function renderBookDetail(env: Env, slug: string): Promise<Response
       .filter((s): s is DescriptionSection => !!s)
       .map((s) => s.heading)
   );
-  const otherSections = sections.filter((s) => !recognizedHeadings.has(s.heading));
+  // Same paid-ad rule as educationalLinkSection: the CMS-authored
+  // "Related Resources" section links out to free articles and another
+  // book, so it is left out for ad visitors and kept for everyone else.
+  const otherSections = sections.filter(
+    (s) => !recognizedHeadings.has(s.heading) && !(options.paidAdVisit && /^related resources$/i.test(s.heading.trim()))
+  );
 
   // "Why this guide was written" — a trust-building narrative section
   // (Version 3.0 Founder Edition, flagship launch-readiness refinement).
@@ -1159,7 +1254,7 @@ export async function renderBookDetail(env: Env, slug: string): Promise<Response
       <div class="container content-column text-center">
         <div data-sales-mode>
           <h2 id="cta-heading" class="mt-2 mb-3" style="color:#fff;">Ready to start with ${escapeHtml(chargeableLabel ?? 'this guide')}?</h2>
-          <p class="mb-4" style="color:rgba(255,255,255,0.8);">Instant digital access &bull; Read on any device &bull; Secure checkout via Paystack</p>
+          <p class="mb-4" style="color:rgba(255,255,255,0.8);">Instant digital access &bull; Read on any device &bull; ${PAYMENT_METHODS_NOTE}</p>
           <a href="#" class="btn btn--accent" data-buy-button data-product-slug="${escapeHtml(product.slug)}">Buy Now (${escapeHtml(chargeableLabel ?? '')})</a>
           ${purchaseConsentNote}
         </div>
@@ -1181,7 +1276,7 @@ export async function renderBookDetail(env: Env, slug: string): Promise<Response
   const productLabel = isUpcoming ? 'Coming soon' : 'Digital Wealth Guide';
 
   const body = `
-    <section class="hero hero--split bg-paper">
+    <section class="hero hero--split bg-paper book-hero">
       <div class="container">
         <div class="hero__content">
           <div>
@@ -1191,15 +1286,31 @@ export async function renderBookDetail(env: Env, slug: string): Promise<Response
                 ? `<a class="star-rating mb-2" href="#reviews" style="text-decoration:none;color:inherit;cursor:pointer;"><span class="star-rating__stars" aria-hidden="true">${renderStars(reviewsResult.averageRating ?? 0)}</span><span class="sr-only">Rating: ${reviewsResult.averageRating} out of 5. Jump to reviews.</span><span class="star-rating__count" aria-hidden="true">${escapeHtml(String(reviewsResult.averageRating))} (${reviewsResult.count} review${reviewsResult.count === 1 ? '' : 's'})</span></a>`
                 : ''
             }
-            <h1 class="hero__title">${escapeHtml(product.title)}</h1>
-            <p class="hero__subtitle">${escapeHtml(product.subtitle ?? product.shortDescription ?? '')}</p>
+            <div class="book-hero__title-row${product.coverPublicUrl ? ' book-hero__title-row--with-thumb' : ''}">
+              ${
+                // Landing-page conversion pass - a small copy of the real
+                // cover beside the title, shown on phones only
+                // (css/book-page.css), so a visitor arriving from an ad
+                // image sees the same book immediately. The full-size
+                // cover below stays the desktop visual and is hidden on
+                // phones, where it used to sit after the whole buy box.
+                // Only rendered when a real cover exists: the typographic
+                // placeholder is unreadable at thumbnail size.
+                product.coverPublicUrl
+                  ? `<img class="book-hero__thumb" src="${escapeHtml(product.coverPublicUrl)}" alt="Cover of ${escapeHtml(product.title)}" width="96" height="128" fetchpriority="high">`
+                  : ''
+              }
+              <div class="book-hero__title-text">
+                <h1 class="hero__title">${escapeHtml(product.title)}</h1>
+                <p class="hero__subtitle">${escapeHtml(product.subtitle ?? product.shortDescription ?? '')}</p>
+              </div>
+            </div>
             <p class="text-secondary text-small mb-2">${metaBits.map(escapeHtml).join(' &bull; ')}</p>
-            ${tagsLine}
             ${ownerSummaryBlock}
             <div data-sales-mode>${priceBlockHtml}</div>
             <div class="hero__actions">${buyAction}</div>
             <div data-sales-mode>
-              <p class="text-secondary text-small mt-3">Written specifically for Ghana &bull; Instant digital access &bull; Secure checkout via Paystack</p>
+              <p class="text-secondary text-small mt-3">Written specifically for Ghana &bull; Instant digital access</p>
               ${
                 !isUpcoming && priceLabel !== null
                   ? `<p class="text-secondary text-small mt-1">Full refund within 7 days if you haven't downloaded more than once. See the <a href="/legal/terms-of-use/#refund-policy">refund policy</a>.</p>`
@@ -1212,7 +1323,7 @@ export async function renderBookDetail(env: Env, slug: string): Promise<Response
                 : ''
             }
           </div>
-          <div class="book-card__cover"${coverStyle} aria-hidden="true">${coverPlaceholder}</div>
+          <div class="book-card__cover${product.coverPublicUrl ? ' book-hero__cover--has-thumb' : ''}"${coverStyle} aria-hidden="true">${coverPlaceholder}</div>
         </div>
       </div>
     </section>
@@ -1231,7 +1342,8 @@ ${whyHtml}${learnHtml}${renderTrustSignals(product.topic)}${audienceHtml}${insid
       </div>
     </section>
 ${closingCta}
-${NEWSLETTER_BAND}`;
+${NEWSLETTER_BAND}
+${buyBar}`;
 
   const breadcrumb = `
   <nav class="breadcrumbs container" aria-label="Breadcrumb">
@@ -1344,10 +1456,11 @@ ${NEWSLETTER_BAND}`;
       const url = product.ogPublicUrl ?? product.coverPublicUrl;
       return url ? absoluteMediaUrl(url) : `${SITE_ORIGIN}/assets/branding/social/og-image.jpg`;
     })(),
-    extraHead: breadcrumbJsonLd + bookJsonLd + faqJsonLd + pageContentScript,
+    extraHead: BOOK_PAGE_STYLESHEET + breadcrumbJsonLd + bookJsonLd + faqJsonLd + pageContentScript,
     breadcrumb,
     bodyContent: body,
     scripts: [
+      '/js/components/book-landing.js?v=01509f5cac',
       '/js/components/buy-button.js?v=a6f93948d3',
       '/js/components/founder-bio.js?v=d293db3873',
       '/js/components/product-reviews.js?v=52dfc03feb',
@@ -1373,10 +1486,10 @@ export async function handleBooksIndex(_request: Request, env: Env, _logger: Log
   return renderBooksIndex(env);
 }
 
-export async function handleBookDetail(_request: Request, env: Env, _logger: Logger, params: RouteParams): Promise<Response> {
+export async function handleBookDetail(request: Request, env: Env, _logger: Logger, params: RouteParams): Promise<Response> {
   const slug = params.slug ?? '';
   if (!slug) return render404(env, '');
-  return renderBookDetail(env, slug);
+  return renderBookDetail(env, slug, { paidAdVisit: isPaidAdVisit(new URL(request.url)) });
 }
 
 /** `/books/{slug}` (no trailing slash) — 301s to the canonical `/books/{slug}/` form, matching every other URL on this site and avoiding a duplicate-content SEO issue now that this Worker (not GitHub Pages' own normalization) owns the whole `/books/*` path. */
