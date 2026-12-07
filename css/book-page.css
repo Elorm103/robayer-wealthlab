@@ -1,0 +1,191 @@
+/* ============================================================
+   BOOK DETAIL PAGE — landing-page conversion pass
+   Loaded only by backend/routes/books.ts's renderBookDetail(), never
+   by any other page, so nothing here can leak into the rest of the
+   site and no other page's asset hash changes when it does.
+   Every rule below exists because paid (Facebook) traffic lands on
+   this page on a phone; desktop layout is left as it was.
+   ============================================================ */
+
+/* A site-wide announcement promotes some other page. On a product page
+   it was the first thing an ad visitor saw, with a call to action that
+   looked more important than Buy Now and led away from this product. */
+[data-announcement-root] {
+  display: none !important;
+}
+
+/* ---------- Buy box: email -> Buy -> payment note -> extras ---------- */
+.buy-box {
+  width: 100%;
+  max-width: 420px;
+}
+
+.buy-box__action {
+  margin-top: var(--space-3);
+}
+
+.buy-box__payment-note {
+  margin-top: var(--space-2);
+  color: var(--color-text-secondary);
+}
+
+/* The phone-only cover thumbnail beside the title (see below). */
+.book-hero__thumb {
+  display: none;
+}
+
+/* ---------- Mobile Buy bar (js/components/book-landing.js) ---------- */
+.buy-bar {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  /* Less dead space above the title, so the price and Buy box move up
+     towards the first screen. */
+  .book-hero.hero {
+    padding-block: var(--space-4) var(--space-6);
+  }
+
+  /* Left-aligned on phones: the hero is now a short form (email, Buy),
+     and centred form fields with a left-aligned button read as broken. */
+  .book-hero .hero__content {
+    text-align: left;
+  }
+
+  .book-hero__title-row--with-thumb {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: center;
+    margin-bottom: var(--space-3);
+  }
+
+  .book-hero__thumb {
+    display: block;
+    width: 88px;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+  }
+
+  .book-hero .hero__title {
+    font-size: 1.65rem;
+    line-height: 1.15;
+    margin-bottom: var(--space-2);
+  }
+
+  .book-hero__title-row--with-thumb .hero__subtitle {
+    font-size: var(--text-body);
+    margin-bottom: 0;
+  }
+
+  /* The full-size cover sat after the entire buy box on phones; the
+     thumbnail above replaces it there. Tablet and desktop keep it. */
+  .book-hero__cover--has-thumb {
+    display: none;
+  }
+
+  /* Price on one line (was, NOW, sale price), then savings, then the
+     countdown - about half the height of the old stacked block. */
+  .book-hero .price-block {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--space-2);
+  }
+
+  .book-hero .price-block__meta,
+  .book-hero .price-block > .countdown {
+    flex-basis: 100%;
+  }
+
+  .book-hero .price-block > .countdown {
+    margin-top: var(--space-2);
+    align-items: center;
+  }
+
+  /* The heading carries an inline width:100% (backend/routes/books.ts),
+     which on a phone pushed the four time units to the far edge. Keep
+     the label and the units together as one row. */
+  .book-hero .countdown__heading {
+    width: auto !important;
+    margin: 0 var(--space-1) 0 0;
+  }
+
+  .buy-box {
+    max-width: none;
+  }
+
+  .buy-box__action .btn {
+    width: 100%;
+    justify-content: center;
+    min-height: 48px;
+  }
+
+  .buy-bar {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: var(--z-sticky);
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+    background-color: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+    transform: translateY(110%);
+    transition: transform 200ms ease-out;
+  }
+
+  .buy-bar.is-visible {
+    transform: translateY(0);
+  }
+
+  .buy-bar__price {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .buy-bar__title {
+    font-size: 0.75rem;
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .buy-bar__amount {
+    font-family: var(--font-mono);
+    font-weight: var(--weight-semibold);
+    color: var(--color-text-heading);
+  }
+
+  .buy-bar__was {
+    margin-left: var(--space-1);
+    font-size: 0.8em;
+    font-weight: normal;
+    color: var(--color-text-secondary);
+  }
+
+  .buy-bar__button {
+    flex-shrink: 0;
+    min-height: 44px;
+  }
+
+  /* Room for the bar, so it never covers the footer's last line. */
+  body {
+    padding-bottom: 72px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .buy-bar {
+    transition: none;
+  }
+}
