@@ -1,0 +1,6 @@
+{"scenes":[
+ {"type":"text","dur":3.2,"kicker":"The GH₵50 Challenge","title":"What if you saved just <em>GH₵50</em> a week?"},
+ {"type":"counter","dur":10,"kicker":"Watch it grow","prefix":"GH₵","steps":[{"label":"Week 1","value":50},{"label":"Month 3","value":650},{"label":"Month 6","value":1300},{"label":"1 year","value":2600}],"note":"No big salary needed. Just consistency."},
+ {"type":"text","dur":4.3,"title":"<em>GH₵2,600</em> from money you'd probably have spent.","body":"Put it in a <b>Treasury bill</b> or <b>money market fund</b> and it earns interest too."},
+ {"type":"cta","dur":4.5,"title":"Join the <em>challenge</em>","body":"Save your first GH₵50 this week.","cta":"Comment IN below","sub":"Follow Robayer WealthLab for weekly check-ins"}
+]}
