@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@import url('https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Space+Grotesk:wght@500;700&family=Work+Sans:wght@400;500;600&display=block');
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;background:#16233D;color:#F4F1EA;font-family:'Work Sans',sans-serif;overflow:hidden;position:relative}
+.kente{position:absolute;top:-20px;right:-20px;width:460px;height:460px;opacity:.9}
+.top{position:absolute;top:150px;left:90px;display:flex;align-items:center;gap:18px}
+.top img{height:78px}
+.brand{font-family:'Space Grotesk';font-weight:700;letter-spacing:3px;font-size:26px;line-height:1.1}
+.brand span{display:block;color:#E6AF19;font-weight:500;font-size:19px;letter-spacing:5px}
+.sc{position:absolute;left:90px;right:150px;top:400px;opacity:0}
+h1{font-family:'Newsreader',serif;font-weight:700;font-size:118px;line-height:1.02;letter-spacing:-1px}
+h2{font-family:'Newsreader',serif;font-weight:700;font-size:84px;line-height:1.05}
+em{font-style:normal;color:#E6AF19}
+.tag{display:inline-block;background:#E6AF19;color:#16233D;font-family:'Space Grotesk';font-weight:700;font-size:32px;letter-spacing:3px;padding:14px 24px;border-radius:8px;margin-bottom:40px}
+.p{font-size:44px;line-height:1.4;color:#D9D5CA;margin-top:36px}
+.rows{margin-top:50px;display:flex;flex-direction:column;gap:30px}
+.r{display:flex;justify-content:space-between;align-items:baseline;background:#1F3152;border-radius:20px;padding:30px 36px;border-left:10px solid #206F34;opacity:0}
+.r .l{font-size:40px;color:#D9D5CA}.r .v{font-family:'Newsreader';font-weight:700;font-size:72px;color:#E6AF19}
+.r.big{border-left-color:#E6AF19}.r.big .v{font-size:96px}
+.li{display:flex;gap:28px;align-items:center;font-size:48px;line-height:1.25;margin-top:44px;opacity:0}
+.n{flex:none;width:84px;height:84px;border-radius:50%;background:#206F34;color:#fff;font-family:'Space Grotesk';font-weight:700;font-size:40px;display:flex;align-items:center;justify-content:center}
+.cta{margin-top:60px;background:#206F34;border-radius:24px;padding:40px;font-family:'Space Grotesk';font-weight:700;font-size:50px;text-align:center}
+.cta small{display:block;font-family:'Work Sans';font-weight:500;font-size:34px;color:#E9F5EC;margin-top:10px}
+.foot{position:absolute;bottom:330px;left:0;right:0;text-align:center;font-family:'Space Grotesk';font-size:24px;letter-spacing:5px;color:#E6AF19}
+.bar{position:absolute;top:0;left:0;height:10px;background:#E6AF19;width:0}
+@keyframes show{0%{opacity:0;transform:translateY(40px)}8%{opacity:1;transform:none}92%{opacity:1}100%{opacity:0}}
+@keyframes stay{0%{opacity:0;transform:translateY(40px)}10%,100%{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:translateX(-50px)}to{opacity:1;transform:none}}
+@keyframes grow{to{width:100%}}
+</style></head><body>
+<div class="bar" style="animation:grow {T}s linear forwards"></div>
+<div class="kente"><svg viewBox="0 0 360 360" width="100%" height="100%" fill="none" stroke-linecap="round"><path d="M40 -10 C 120 120, 240 180, 380 190" stroke="#206F34" stroke-width="22"/><path d="M90 -10 C 160 90, 260 130, 380 135" stroke="#E6AF19" stroke-width="14"/><path d="M140 -10 C 200 60, 280 85, 380 85" stroke="#B5332E" stroke-width="8"/></svg></div>
+<div class="top"><img src="LOGO"><div class="brand">ROBAYER<span>WEALTHLAB</span></div></div>
+
+<div class="sc" style="animation:show {d1}s 0s both"><div class="tag">GH₵50 CHALLENGE</div><h1>What if you saved just <em>GH₵50</em> a week?</h1></div>
+
+<div class="sc" style="animation:show {d2}s {s2}s both"><h2>Watch it <em>grow</em> 👇</h2><div class="rows">
+<div class="r" style="animation:pop .5s {r1}s both"><span class="l">1 month</span><span class="v">GH₵200</span></div>
+<div class="r" style="animation:pop .5s {r2}s both"><span class="l">6 months</span><span class="v">GH₵1,300</span></div>
+<div class="r big" style="animation:pop .5s {r3}s both"><span class="l">1 year</span><span class="v">GH₵2,600</span></div>
+<div class="r" style="animation:pop .5s {r4}s both"><span class="l">5 years</span><span class="v">GH₵13,000</span></div>
+</div><div class="p" style="font-size:36px">…before any interest. Put it in T-bills or a money market fund and it earns on top.</div></div>
+
+<div class="sc" style="animation:show {d3}s {s3}s both"><h2>Where do I find <em>GH₵50?</em></h2>
+<div class="li" style="animation:pop .5s {l1}s both"><span class="n">1</span>Pack lunch 2 days a week</div>
+<div class="li" style="animation:pop .5s {l2}s both"><span class="n">2</span>Cut data bundles &amp; subscriptions you don't use</div>
+<div class="li" style="animation:pop .5s {l3}s both"><span class="n">3</span>Skip the "small extra" at the market</div></div>
+
+<div class="sc" style="animation:stay {d4}s {s4}s both"><h1>Small money. <em>Big futures.</em></h1>
+<div class="cta">Comment "I'M IN" 👇<small>Join the 4-week GH₵50 Challenge</small></div>
+<div class="p" style="text-align:center">Follow for weekly check-ins<br><b style="color:#fff">robayerwealthlab.com</b></div></div>
+
+<div class="foot">WHERE SMALL MONEY BUILDS BIG FUTURES</div>
+</body></html>
