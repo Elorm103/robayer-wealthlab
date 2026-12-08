@@ -104,7 +104,7 @@
         <span class="eyebrow hero__eyebrow">Legal</span>
         <h1 class="hero__title">Privacy Policy</h1>
         <p class="hero__subtitle">How Robayer WealthLab collects, uses, stores, and protects your information.</p>
-        <p class="text-secondary text-small">Effective date: <time datetime="2026-07-04">July 4, 2026</time> &bull; Last updated: <time datetime="2026-08-25">August 25, 2026</time></p>
+        <p class="text-secondary text-small">Effective date: <time datetime="2026-07-04">July 4, 2026</time> &bull; Last updated: <time datetime="2026-12-08">December 8, 2026</time></p>
       </div>
     </section>
 
@@ -121,9 +121,10 @@
             <li class="toc__item"><span class="toc__number numeric">02</span><span class="toc__title"><a href="#how-we-use-information">How we use information</a></span></li>
             <li class="toc__item"><span class="toc__number numeric">03</span><span class="toc__title"><a href="#cookies">Cookies</a></span></li>
             <li class="toc__item"><span class="toc__number numeric">04</span><span class="toc__title"><a href="#third-party-services">Third-party services</a></span></li>
-            <li class="toc__item"><span class="toc__number numeric">05</span><span class="toc__title"><a href="#data-security">Data security</a></span></li>
-            <li class="toc__item"><span class="toc__number numeric">06</span><span class="toc__title"><a href="#your-rights">Your rights</a></span></li>
-            <li class="toc__item"><span class="toc__number numeric">07</span><span class="toc__title"><a href="#contact">Contact</a></span></li>
+            <li class="toc__item"><span class="toc__number numeric">05</span><span class="toc__title"><a href="#meta-advertising">Meta advertising</a></span></li>
+            <li class="toc__item"><span class="toc__number numeric">06</span><span class="toc__title"><a href="#data-security">Data security</a></span></li>
+            <li class="toc__item"><span class="toc__number numeric">07</span><span class="toc__title"><a href="#your-rights">Your rights</a></span></li>
+            <li class="toc__item"><span class="toc__number numeric">08</span><span class="toc__title"><a href="#contact">Contact</a></span></li>
           </ol>
         </nav>
 
@@ -137,6 +138,7 @@
             <li>Purchase information: if you buy an eBook or other digital product, we receive your email address (as confirmed by our payment processor, Paystack), which product you bought, the amount paid, and a purchase reference. This is used to verify your payment, grant you access to your purchase, and send your receipt and download instructions.</li>
             <li>Analytics data: which pages and products you view, which buttons you click, and an anonymous session identifier (a random ID that resets when you close your browser tab). Since August 25, 2026, this also includes a coarse device type (mobile, tablet, or desktop) and a country, both worked out automatically by our hosting provider — never your IP address or precise location. If you're logged into a purchased-product account while browsing, this activity is linked to your existing account rather than tracked as a second, separate identity. A short-lived "online now" signal (auto-expiring within about 90 seconds) lets us see how many people are on the site at once; it isn't stored anywhere beyond that.</li>
             <li>Device and browser information (such as browser type and screen size) collected automatically by any website you visit.</li>
+            <li>Advertising measurement data, shared with Meta (the company behind Facebook and Instagram): see <a href="#meta-advertising">"Meta (Facebook and Instagram) advertising"</a> below for exactly what is shared and how to opt out.</li>
           </ul>
           <p>We never see or store your card number, mobile money PIN, or other payment details. Those are entered directly on Paystack's own secure checkout page, never on our systems.</p>
 
@@ -147,10 +149,11 @@
             <li>To understand how the website is used, so we can improve it.</li>
             <li>To respond to your questions and provide support when you contact us.</li>
             <li>To let you know about new guides, resources, or product updates.</li>
+            <li>To measure whether our ads on Facebook and Instagram lead to visits and purchases, and to help Meta show those ads to people likely to find them useful.</li>
           </ul>
 
           <h2 id="cookies">Cookies</h2>
-          <p>Cookies are small files a website can store on your device. This site uses very few. Our analytics don't use a cookie at all — they use your browser's sessionStorage instead, which is automatically cleared the moment you close the tab, and is never shared across sites the way a cookie can be.</p>
+          <p>Cookies are small files a website can store on your device. This site uses very few. Our own analytics don't use a cookie at all — they use your browser's sessionStorage instead, which is automatically cleared the moment you close the tab, and is never shared across sites the way a cookie can be. The Meta Pixel, described below, does set its own advertising cookies.</p>
 
           <table class="table">
             <thead>
@@ -159,7 +162,7 @@
             <tbody>
               <tr><td>Essential</td><td>Active</td><td>Required for the site to function correctly (e.g. staying logged into a purchased-product account)</td></tr>
               <tr><td>Analytics (sessionStorage, not a cookie)</td><td>Active</td><td>Helps us understand how visitors use the site — see "Information we collect" above</td></tr>
-              <tr><td>Marketing</td><td>Not yet active</td><td>Would only be used for future advertising or retargeting</td></tr>
+              <tr><td>Marketing (Meta Pixel: <code>_fbp</code>, <code>_fbc</code>)</td><td>Active</td><td>Set by Meta to measure whether our Facebook and Instagram ads lead to visits and purchases — see "Meta (Facebook and Instagram) advertising" below</td></tr>
             </tbody>
           </table>
 
@@ -168,8 +171,30 @@
           <ul>
             <li><strong>Paystack</strong>: our checkout provider, for processing eBook and digital product purchases. Your payment details are handled entirely by Paystack; we never see or store them.</li>
             <li><strong>Resend</strong>: our email service provider, for delivering the newsletter, purchase receipts, download instructions, and replies to messages you send us.</li>
+            <li><strong>Meta</strong> (Facebook and Instagram): our advertising partner, for measuring the ads we run on those platforms. Details in the next section.</li>
           </ul>
-          <p>Our analytics (page views, product views, button clicks, and the "online now" count described above) are <strong>first-party</strong> — built and run on our own servers and database, not a third-party tool like Google Analytics. We also have a separate, currently-inactive Cloudflare Web Analytics integration under consideration for the future; if we turn that on, or add any other third-party service, we'll update this policy and let subscribers know.</p>
+          <p>Our own analytics (page views, product views, button clicks, and the "online now" count described above) are <strong>first-party</strong> — built and run on our own servers and database, not a third-party tool like Google Analytics. We also have a separate, currently-inactive Cloudflare Web Analytics integration under consideration for the future; if we turn that on, or add any other third-party service, we'll update this policy and let subscribers know.</p>
+
+          <h2 id="meta-advertising">Meta (Facebook and Instagram) advertising</h2>
+          <p>We advertise our books and resources on Facebook and Instagram. To know whether those ads actually work, this site uses two tools from Meta Platforms, Inc.:</p>
+          <ul>
+            <li><strong>The Meta Pixel</strong>, a small piece of code from Meta that runs in your browser on our pages.</li>
+            <li><strong>The Meta Conversions API</strong>, which lets our server tell Meta directly when a purchase happens, so it's counted even if your browser blocks the Pixel.</li>
+          </ul>
+          <p>Through these tools, Meta may receive:</p>
+          <ul>
+            <li>The pages you visit on this site and actions you take here, such as viewing a book, starting checkout, completing a purchase (which product, the amount, and the currency), signing up for the newsletter, requesting a consultation, applying a coupon, or downloading a resource.</li>
+            <li>Technical details Meta's tools collect automatically, including your IP address, browser and device type, and Meta's own cookies (<code>_fbp</code>, and <code>_fbc</code> if you arrived by clicking one of our ads).</li>
+            <li>Contact details you type into a form on this site, such as your email address. These are <strong>scrambled (hashed)</strong> in your browser or on our server before they are sent. Meta uses the scrambled version to match a visit or purchase to a Facebook or Instagram account, for example to tell whether someone who bought had seen our ad.</li>
+            <li>For purchases, a scrambled version of your email address and of your account identifier with us.</li>
+          </ul>
+          <p>We never send Meta your payment details, the content of your messages to us, or what you ask our AI assistant. Meta handles the information it receives under its own <a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener noreferrer">Privacy Policy</a> and may use it to measure and improve the ads it shows you and others.</p>
+          <p><strong>Your choices:</strong></p>
+          <ul>
+            <li>Change how Meta uses this activity for the ads you see, or disconnect it from your account, in your Facebook or Instagram settings under <a href="https://accountscenter.facebook.com/ad_preferences" target="_blank" rel="noopener noreferrer">Ad preferences</a> and "Your activity off Meta technologies".</li>
+            <li>Block or delete cookies in your browser settings, or use a content blocker. The site, including checkout, keeps working normally if you do.</li>
+            <li>Ask us to delete the information we hold about you (see <a href="#your-rights">"Your rights"</a>). We'll also tell you how to ask Meta to delete what it holds.</li>
+          </ul>
 
           <h2 id="data-security">Data security</h2>
           <p>We take reasonable steps to protect the information you share with us, including limiting who has access to it and using reputable service providers.</p>
