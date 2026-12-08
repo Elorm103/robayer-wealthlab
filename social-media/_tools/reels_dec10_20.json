@@ -1,0 +1,1237 @@
+{
+"2026-12-10/1": [
+{
+"type": "hook",
+"tag": "MONEY TIP",
+"h": "Build your <em>emergency fund</em> first",
+"say": "Before you invest a single cedi, build your emergency fund."
+},
+{
+"type": "list",
+"h": "What is it for?",
+"say": "It's money kept only for real emergencies.",
+"items": [
+{
+"t": "A hospital bill",
+"say": "A hospital bill."
+},
+{
+"t": "Losing your job",
+"say": "Losing your job."
+},
+{
+"t": "An urgent repair",
+"say": "Or an urgent repair."
+}
+]
+},
+{
+"type": "list",
+"h": "How much?",
+"say": "",
+"items": [
+{
+"t": "Start: <b>1 month</b> of expenses",
+"say": "Start with one month of expenses."
+},
+{
+"t": "Then: <b>3 months</b>",
+"say": "Then build to three months."
+},
+{
+"t": "Goal: <b>3 to 6 months</b>",
+"say": "Over time, aim for three to six months."
+}
+]
+},
+{
+"type": "cta",
+"h": "Keep it <em>separate</em> from spending money",
+"btn": "Do you have one yet? 👇",
+"small": "Yes · Not yet · Working on it",
+"say": "Keep it safe, and separate from your spending money. Do you have one yet? Tell us in the comments."
+}
+],
+"2026-12-10/2": [
+{
+"type": "hook",
+"tag": "DIVIDENDS",
+"h": "Get paid for <em>owning shares</em>",
+"say": "Did you know you can get paid just for owning shares?"
+},
+{
+"type": "list",
+"h": "How dividends work",
+"say": "",
+"items": [
+{
+"t": "The company makes a profit",
+"say": "The company makes a profit."
+},
+{
+"t": "It shares part with shareholders",
+"say": "It may share part of that profit with its shareholders."
+},
+{
+"t": "That payment is a <em>dividend</em>",
+"say": "And that payment is called a dividend."
+}
+]
+},
+{
+"type": "big",
+"h": "Never <em>guaranteed</em>",
+"p": "Not every company pays dividends, and payments can change.",
+"say": "But remember, not every company pays dividends, and they are never guaranteed."
+},
+{
+"type": "cta",
+"h": "Learn how the <em>GSE</em> works",
+"btn": "Get our beginner's guide 📘",
+"small": "robayerwealthlab.com",
+"say": "Learn how the Ghana Stock Exchange really works, with our beginner's guide."
+}
+],
+"2026-12-10/3": [
+{
+"type": "hook",
+"tag": "LET'S TALK 💬",
+"h": "What did your family teach you about <em>money?</em>",
+"say": "What's one thing your parents or family taught you about money?"
+},
+{
+"type": "list",
+"h": "Maybe it was…",
+"say": "",
+"items": [
+{
+"t": "“Always save something”",
+"say": "Always save something."
+},
+{
+"t": "“Never borrow”",
+"say": "Never borrow."
+},
+{
+"t": "Or something you had to <em>unlearn</em> 😅",
+"say": "Or maybe something you've had to unlearn."
+}
+]
+},
+{
+"type": "cta",
+"h": "Share yours 👇",
+"btn": "Comment your lesson",
+"small": "Let's learn from one another",
+"say": "The lessons we grew up with shape how we spend today. Share yours in the comments."
+}
+],
+"2026-12-11/1": [
+{
+"type": "hook",
+"tag": "THE PAYDAY MISTAKE",
+"h": "Payday feels great… <em>until a week later</em> 😅",
+"say": "Payday feels great, until a week later."
+},
+{
+"type": "big",
+"h": "Spending first, saving <em>“later”</em>",
+"p": "One of the most common money mistakes.",
+"say": "The mistake? Spending first, and planning to save later."
+},
+{
+"type": "list",
+"h": "Try this instead",
+"say": "",
+"items": [
+{
+"t": "Before payday: <b>plan</b> where it goes",
+"say": "Before payday, decide where the money will go."
+},
+{
+"t": "On payday: <b>save first</b>",
+"say": "On payday, move your savings first."
+},
+{
+"t": "After: <b>spend from your plan</b>",
+"say": "After that, spend from your plan."
+}
+]
+},
+{
+"type": "cta",
+"h": "How many days does your <em>salary last?</em>",
+"btn": "Tell us 👇",
+"small": "Free guide: robayerwealthlab.com/free-guide",
+"say": "Be honest. How many days does your salary last? Tell us below."
+}
+],
+"2026-12-11/2": [
+{
+"type": "hook",
+"tag": "MONEY MARKET FUNDS",
+"h": "What is a <em>money market fund?</em>",
+"say": "What exactly is a money market fund?"
+},
+{
+"type": "big",
+"h": "Many investors, <em>one pool</em>",
+"p": "Invested in short-term, lower-risk instruments like T-bills and fixed deposits.",
+"say": "It pools money from many investors, and invests it in short term, lower risk things like treasury bills and fixed deposits."
+},
+{
+"type": "list",
+"h": "Many Ghanaians use them for",
+"say": "",
+"items": [
+{
+"t": "Emergency savings",
+"say": "Emergency savings."
+},
+{
+"t": "Short-term goals",
+"say": "Short term goals."
+},
+{
+"t": "Earning more than a savings account",
+"say": "And earning more than a regular savings account."
+}
+]
+},
+{
+"type": "cta",
+"h": "Lower risk is not <em>no risk</em>",
+"btn": "Compare before you invest",
+"small": "robayerwealthlab.com",
+"say": "But lower risk doesn't mean no risk. Compare returns and fees before you invest."
+}
+],
+"2026-12-11/3": [
+{
+"type": "hook",
+"tag": "WEEKEND CHECK-IN",
+"h": "How much do you spend on a <em>weekend?</em>",
+"say": "Weekend check in! How much do you usually spend on a weekend?"
+},
+{
+"type": "list",
+"h": "Pick one",
+"say": "",
+"items": [
+{
+"t": "A · Less than GH₵100",
+"say": "A. Less than one hundred cedis."
+},
+{
+"t": "B · GH₵100 to GH₵300",
+"say": "B. One hundred to three hundred cedis."
+},
+{
+"t": "C · More than GH₵300",
+"say": "C. More than three hundred."
+},
+{
+"t": "D · I honestly don't know 😅",
+"say": "Or D. I honestly don't know."
+}
+]
+},
+{
+"type": "cta",
+"h": "No judgement 😄",
+"btn": "Comment A, B, C or D 👇",
+"small": "",
+"say": "No judgement here. Comment your letter below."
+}
+],
+"2026-12-12/1": [
+{
+"type": "hook",
+"tag": "START EARLY",
+"h": "GH₵100 a month for <em>10 years</em>",
+"say": "What happens if you save one hundred cedis a month, for ten years?"
+},
+{
+"type": "list",
+"h": "The numbers",
+"say": "",
+"items": [
+{
+"t": "You put in: <b>GH₵12,000</b>",
+"say": "You put in twelve thousand cedis."
+},
+{
+"t": "At 10% a year*: <em>about GH₵20,500</em>",
+"say": "At ten percent a year, it could grow to about twenty thousand five hundred cedis."
+}
+]
+},
+{
+"type": "big",
+"h": "That's <em>compound interest</em>",
+"p": "*Illustration only. Real returns vary and are not guaranteed.",
+"say": "That extra is compound interest. This is only an illustration, and returns are not guaranteed."
+},
+{
+"type": "cta",
+"h": "Start early. <em>Let it work.</em>",
+"btn": "What age did you start saving? 👇",
+"small": "Free calculator: robayerwealthlab.com",
+"say": "The earlier you start, the longer compounding works for you. What age did you start saving?"
+}
+],
+"2026-12-12/2": [
+{
+"type": "hook",
+"tag": "PENSIONS",
+"h": "Ghana's pension system in <em>3 tiers</em>",
+"say": "Do you understand Ghana's three tier pension system?"
+},
+{
+"type": "list",
+"h": "The 3 tiers",
+"say": "",
+"items": [
+{
+"t": "<b>Tier 1:</b> basic national scheme (SSNIT)",
+"say": "Tier one is the basic national scheme, managed by S S N I T."
+},
+{
+"t": "<b>Tier 2:</b> mandatory, private trustees",
+"say": "Tier two is mandatory, managed by private trustees."
+},
+{
+"t": "<b>Tier 3:</b> voluntary extra savings",
+"say": "Tier three is voluntary. Extra savings you choose to make."
+}
+]
+},
+{
+"type": "cta",
+"h": "Checked your <em>SSNIT statement?</em>",
+"btn": "Tell us 👇",
+"small": "robayerwealthlab.com",
+"say": "Retirement comes faster than we think. Have you ever checked your S S N I T statement?"
+}
+],
+"2026-12-12/3": [
+{
+"type": "hook",
+"tag": "THIS OR THAT ⚡",
+"h": "Quick-fire <em>money choices</em>",
+"say": "Quick fire. This, or that?"
+},
+{
+"type": "list",
+"h": "Choose fast",
+"say": "",
+"items": [
+{
+"t": "Car now or <em>land first?</em>",
+"say": "Car now, or land first?"
+},
+{
+"t": "Rent or <em>build?</em>",
+"say": "Rent, or build?"
+},
+{
+"t": "Shares or <em>T-bills?</em>",
+"say": "Shares, or treasury bills?"
+},
+{
+"t": "Big wedding or <em>big savings?</em>",
+"say": "Big wedding, or big savings?"
+}
+]
+},
+{
+"type": "cta",
+"h": "Drop your answers 👇",
+"btn": "e.g. Land, Build, Shares, Savings",
+"small": "",
+"say": "Drop your four answers in the comments."
+}
+],
+"2026-12-13/1": [
+{
+"type": "hook",
+"tag": "GH₵10 CHALLENGE",
+"h": "Day 7! 🎉",
+"say": "Day seven of the ten cedi challenge!"
+},
+{
+"type": "list",
+"h": "If you saved GH₵10 a day",
+"say": "",
+"items": [
+{
+"t": "This week: <em>GH₵70</em>",
+"say": "This week, you've saved seventy cedis."
+},
+{
+"t": "In a year: <em>GH₵3,650</em>",
+"say": "Keep going for a year, and that's three thousand, six hundred and fifty cedis."
+}
+]
+},
+{
+"type": "list",
+"h": "Did you finish?",
+"say": "",
+"items": [
+{
+"t": "✅ Done!",
+"say": "Did you finish?"
+},
+{
+"t": "🔄 Partly",
+"say": "Partly?"
+},
+{
+"t": "😅 Starting again Monday",
+"say": "Or starting again on Monday?"
+}
+]
+},
+{
+"type": "cta",
+"h": "Small money. <em>Big futures.</em>",
+"btn": "Comment your answer 👇",
+"small": "",
+"say": "Tell us in the comments. Small money builds big futures."
+}
+],
+"2026-12-13/2": [
+{
+"type": "hook",
+"tag": "WORKSHOPS",
+"h": "Bring money lessons to <em>your group</em>",
+"say": "Is your church, company, or youth group ready to talk about money?"
+},
+{
+"type": "list",
+"h": "Our practical workshops cover",
+"say": "",
+"items": [
+{
+"t": "Budgeting and saving",
+"say": "Budgeting and saving."
+},
+{
+"t": "Investing basics in Ghana",
+"say": "Investing basics in Ghana."
+},
+{
+"t": "A custom topic for your group",
+"say": "Or a custom topic for your group."
+}
+]
+},
+{
+"type": "cta",
+"h": "Learning together <em>works</em>",
+"btn": "Request a workshop",
+"small": "robayerwealthlab.com",
+"say": "We run practical financial literacy workshops. Tag someone who'd want this for their group."
+}
+],
+"2026-12-13/3": [
+{
+"type": "hook",
+"tag": "SUNDAY MONEY RESET",
+"h": "This week we <em>learned</em>…",
+"say": "Sunday money reset. Here's what we covered this week."
+},
+{
+"type": "list",
+"h": "This week",
+"say": "",
+"items": [
+{
+"t": "Paying yourself first",
+"say": "Paying yourself first."
+},
+{
+"t": "Treasury bills & emergency funds",
+"say": "Treasury bills, and emergency funds."
+},
+{
+"t": "Dividends & money market funds",
+"say": "Dividends, and money market funds."
+},
+{
+"t": "Ghana's pension tiers",
+"say": "And Ghana's pension tiers."
+}
+]
+},
+{
+"type": "cta",
+"h": "What will you do <em>differently?</em>",
+"btn": "Tell us 👇",
+"small": "",
+"say": "Which lesson helped you most? And what's one thing you'll do differently next week?"
+}
+],
+"2026-12-14/1": [
+{
+"type": "hook",
+"tag": "DECEMBER 🎄",
+"h": "Budget <em>before</em> you celebrate",
+"say": "December is the month money disappears fastest."
+},
+{
+"type": "list",
+"h": "Before the celebrations",
+"say": "",
+"items": [
+{
+"t": "List every December cost",
+"say": "List every December cost. Gifts, travel, food, and parties."
+},
+{
+"t": "Set a limit for each one",
+"say": "Set a limit for each one."
+},
+{
+"t": "Keep January's money <em>untouched</em>",
+"say": "And keep January's rent, school fees and bills untouched."
+}
+]
+},
+{
+"type": "cta",
+"h": "Don't let December <em>borrow from January</em>",
+"btn": "Biggest December expense? 👇",
+"small": "",
+"say": "Enjoy December, but don't let it borrow from January. What's your biggest December expense?"
+}
+],
+"2026-12-14/2": [
+{
+"type": "hook",
+"tag": "FIXED DEPOSITS",
+"h": "What is a <em>fixed deposit?</em>",
+"say": "What is a fixed deposit?"
+},
+{
+"type": "big",
+"h": "Fixed time. <em>Agreed rate.</em>",
+"p": "You place money with a bank for a set period, at an interest rate agreed at the start.",
+"say": "You place money with a bank for a fixed period, at an interest rate agreed at the start."
+},
+{
+"type": "list",
+"h": "Know this",
+"say": "",
+"items": [
+{
+"t": "Your money is locked for the term",
+"say": "Your money is locked for the term."
+},
+{
+"t": "You earn the agreed interest",
+"say": "You earn the agreed interest at the end."
+},
+{
+"t": "Early withdrawal can cost you",
+"say": "And withdrawing early may cost you some of that interest."
+}
+]
+},
+{
+"type": "cta",
+"h": "Licensed by the <em>Bank of Ghana?</em>",
+"btn": "Ever used one? 👇",
+"small": "robayerwealthlab.com",
+"say": "Always check the institution is licensed by the Bank of Ghana. Have you ever used a fixed deposit?"
+}
+],
+"2026-12-14/3": [
+{
+"type": "hook",
+"tag": "BE HONEST 👀",
+"h": "How much will Christmas <em>cost you?</em>",
+"say": "Be honest. How much will Christmas cost you this year?"
+},
+{
+"type": "list",
+"h": "Pick one",
+"say": "",
+"items": [
+{
+"t": "A · Less than GH₵500",
+"say": "A. Less than five hundred cedis."
+},
+{
+"t": "B · GH₵500 to GH₵1,500",
+"say": "B. Five hundred, to one thousand five hundred."
+},
+{
+"t": "C · More than GH₵1,500",
+"say": "C. More than one thousand five hundred."
+},
+{
+"t": "D · Don't ask me 😅",
+"say": "Or D. Don't ask me."
+}
+]
+},
+{
+"type": "cta",
+"h": "Tip for next year",
+"btn": "Budget ÷ 12 = save monthly from January",
+"small": "",
+"say": "Here's a tip for next year. Divide your Christmas budget by twelve, and save that every month from January."
+}
+],
+"2026-12-15/1": [
+{
+"type": "hook",
+"tag": "CHRISTMAS",
+"h": "Don't <em>borrow</em> for Christmas 🙅🏾",
+"say": "A few days of celebration shouldn't cost you months of repayments."
+},
+{
+"type": "list",
+"h": "Instead",
+"say": "",
+"items": [
+{
+"t": "Celebrate within what you have",
+"say": "Celebrate within what you have."
+},
+{
+"t": "Avoid quick loans for gifts & parties",
+"say": "Avoid quick loans for gifts, outfits, and parties."
+},
+{
+"t": "January bills still come",
+"say": "And remember, January bills still come."
+}
+]
+},
+{
+"type": "cta",
+"h": "Ever started January <em>broke?</em> 😅",
+"btn": "Tell us 👇",
+"small": "Free guide: robayerwealthlab.com/free-guide",
+"say": "Have you ever started January broke because of December? Tell us below."
+}
+],
+"2026-12-15/2": [
+{
+"type": "hook",
+"tag": "BONDS vs T-BILLS",
+"h": "What's the <em>difference?</em>",
+"say": "Government bonds, or treasury bills? What's the difference?"
+},
+{
+"type": "big",
+"h": "Both lend to the <em>Government of Ghana</em>",
+"p": "The main difference is time.",
+"say": "Both are ways of lending money to the Government of Ghana. The main difference is time."
+},
+{
+"type": "list",
+"h": "Time is the difference",
+"say": "",
+"items": [
+{
+"t": "<b>T-bills:</b> up to one year",
+"say": "Treasury bills are short term, up to one year."
+},
+{
+"t": "<b>Bonds:</b> usually 2 years or more",
+"say": "Bonds are longer, usually two years or more."
+},
+{
+"t": "Bonds often pay interest at set intervals",
+"say": "And bonds often pay interest at set intervals."
+}
+]
+},
+{
+"type": "cta",
+"h": "Not <em>risk-free</em>. Know the terms.",
+"btn": "Months or years? 👇",
+"small": "robayerwealthlab.com",
+"say": "They are not risk free, so understand the terms. Would you rather invest for months, or for years?"
+}
+],
+"2026-12-15/3": [
+{
+"type": "hook",
+"tag": "LET'S SHARE IDEAS 🎁",
+"h": "Best <em>low-cost gift</em> you've given or received?",
+"say": "What's the best low cost gift you've ever given, or received?"
+},
+{
+"type": "list",
+"h": "Ideas",
+"say": "",
+"items": [
+{
+"t": "A handwritten note",
+"say": "A handwritten note."
+},
+{
+"t": "A home-cooked meal",
+"say": "A home cooked meal."
+},
+{
+"t": "Your time 💛",
+"say": "Your time."
+},
+{
+"t": "A good book",
+"say": "Or a good book."
+}
+]
+},
+{
+"type": "cta",
+"h": "Someone needs your idea",
+"btn": "Share below 👇",
+"small": "",
+"say": "Share yours below. Someone needs the idea this week."
+}
+],
+"2026-12-16/1": [
+{
+"type": "hook",
+"tag": "BUSINESS OWNERS 💼",
+"h": "Separate your <em>money</em>",
+"say": "Business owners, this one is for you."
+},
+{
+"type": "big",
+"h": "Mixed money <em>hides the truth</em>",
+"p": "Is your business really making a profit?",
+"say": "When business money and personal money are mixed, you can't tell if the business is really making a profit."
+},
+{
+"type": "list",
+"h": "Do this",
+"say": "",
+"items": [
+{
+"t": "Separate account or MoMo wallet",
+"say": "Open a separate account, or mobile money wallet."
+},
+{
+"t": "Pay yourself a fixed salary",
+"say": "Pay yourself a fixed amount, like a salary."
+},
+{
+"t": "Record every sale & expense",
+"say": "And record every sale, and every expense."
+}
+]
+},
+{
+"type": "cta",
+"h": "Tag a business owner 👇",
+"btn": "Business Financial Advisory",
+"small": "robayerwealthlab.com",
+"say": "Tag a business owner who needs this."
+}
+],
+"2026-12-16/2": [
+{
+"type": "hook",
+"tag": "GOLD 🥇",
+"h": "Thinking of investing in <em>gold?</em>",
+"say": "Thinking of investing in gold? Read this first."
+},
+{
+"type": "list",
+"h": "Before you buy",
+"say": "",
+"items": [
+{
+"t": "Prices go up <em>and</em> down",
+"say": "Gold prices go up, and down."
+},
+{
+"t": "Buy only from licensed sources",
+"say": "Only buy from licensed, verifiable sources."
+},
+{
+"t": "Plan how you'll store and sell it",
+"say": "Know how you'll store it, and how you'll sell it later."
+}
+]
+},
+{
+"type": "cta",
+"h": "Beware “cheap gold” <em>scams</em> ⚠️",
+"btn": "Would you invest in gold? 👇",
+"small": "robayerwealthlab.com",
+"say": "And be very careful of cheap gold offers. Many are scams. Would you ever invest in gold?"
+}
+],
+"2026-12-16/3": [
+{
+"type": "hook",
+"tag": "MYTH OR FACT? 🤔",
+"h": "“Investing is the same as <em>gambling</em>.”",
+"say": "Myth, or fact? Investing is the same as gambling."
+},
+{
+"type": "big",
+"h": "What do <em>you</em> think?",
+"p": "We'll share the answer tomorrow morning 😉",
+"say": "What do you think? We'll share the answer tomorrow morning."
+},
+{
+"type": "cta",
+"h": "Comment <em>MYTH</em> or <em>FACT</em> 👇",
+"btn": "Answer tomorrow 😉",
+"small": "",
+"say": "Comment myth, or fact, below."
+}
+],
+"2026-12-17/1": [
+{
+"type": "hook",
+"tag": "ANSWER: MYTH ✅",
+"h": "Don't put all your eggs in <em>one basket</em> 🧺",
+"say": "Yesterday's answer: myth! Investing is based on research and a plan, not chance."
+},
+{
+"type": "big",
+"h": "Every investment has <em>risk</em>",
+"p": "Diversification helps you manage it.",
+"say": "But every investment carries risk. One way to manage it is diversification."
+},
+{
+"type": "list",
+"h": "Spread your money across",
+"say": "",
+"items": [
+{
+"t": "Different types of investment",
+"say": "Different types of investment."
+},
+{
+"t": "Different companies or sectors",
+"say": "Different companies or sectors."
+},
+{
+"t": "Different time frames",
+"say": "And different time frames."
+}
+]
+},
+{
+"type": "cta",
+"h": "If one falls, others <em>balance it</em>",
+"btn": "Learn to invest with confidence",
+"small": "robayerwealthlab.com",
+"say": "If one does badly, the others can help balance it out."
+}
+],
+"2026-12-17/2": [
+{
+"type": "hook",
+"tag": "BUYING LAND? 🏡",
+"h": "Check <em>before</em> you buy",
+"say": "Buying land in Ghana? Check first."
+},
+{
+"type": "list",
+"h": "Protect yourself",
+"say": "",
+"items": [
+{
+"t": "Search at the <b>Lands Commission</b>",
+"say": "Do a search at the Lands Commission to verify the title."
+},
+{
+"t": "Confirm the real owner",
+"say": "Confirm who really owns the land, and that only one person is selling it."
+},
+{
+"t": "Budget beyond the price",
+"say": "Budget for documents, legal fees, and building permits."
+}
+]
+},
+{
+"type": "cta",
+"h": "A few weeks of checks save <em>years of disputes</em>",
+"btn": "Had a land dispute? 👇",
+"small": "robayerwealthlab.com",
+"say": "A few weeks of checks can save you years of disputes."
+}
+],
+"2026-12-17/3": [
+{
+"type": "hook",
+"tag": "LET'S CELEBRATE 🎉",
+"h": "Your <em>best money decision</em> this year?",
+"say": "What was the best money decision you made this year?"
+},
+{
+"type": "list",
+"h": "Big or small",
+"say": "",
+"items": [
+{
+"t": "Starting to save",
+"say": "Starting to save."
+},
+{
+"t": "Clearing a debt",
+"say": "Clearing a debt."
+},
+{
+"t": "Buying your first shares",
+"say": "Buying your first shares."
+},
+{
+"t": "Saying no to an expensive outing 💪🏾",
+"say": "Or saying no to an expensive outing."
+}
+]
+},
+{
+"type": "cta",
+"h": "Inspire someone",
+"btn": "Share it below 👇",
+"small": "",
+"say": "Share it below. Your answer could inspire someone else."
+}
+],
+"2026-12-18/1": [
+{
+"type": "hook",
+"tag": "JANUARY 📅",
+"h": "Protect <em>January</em> now",
+"say": "They say January is the longest month in Ghana."
+},
+{
+"type": "list",
+"h": "If you're paid this month",
+"say": "",
+"items": [
+{
+"t": "Rent, fees & bills <em>first</em>",
+"say": "Set aside rent, school fees and bills first."
+},
+{
+"t": "Plan December from what's left",
+"say": "Plan your December spending from what's left."
+},
+{
+"t": "Write one January money goal",
+"say": "And write down one money goal for January."
+}
+]
+},
+{
+"type": "cta",
+"h": "Biggest bill waiting in <em>January?</em>",
+"btn": "Tell us 👇",
+"small": "Free goal planner: robayerwealthlab.com",
+"say": "What's the biggest bill waiting for you in January?"
+}
+],
+"2026-12-18/2": [
+{
+"type": "hook",
+"tag": "STOCKBROKERS 🤝",
+"h": "How to choose a <em>stockbroker</em>",
+"say": "Want to buy shares on the Ghana Stock Exchange? You need a licensed broker. Ask these questions first."
+},
+{
+"type": "list",
+"h": "Ask first",
+"say": "",
+"items": [
+{
+"t": "Licensed by <b>SEC Ghana?</b>",
+"say": "Is the firm licensed by the S E C Ghana?"
+},
+{
+"t": "What fees and commissions?",
+"say": "What fees and commissions do they charge?"
+},
+{
+"t": "How do orders & statements work?",
+"say": "How do you place orders, and receive statements?"
+},
+{
+"t": "How fast do they respond?",
+"say": "And how quickly do they respond?"
+}
+]
+},
+{
+"type": "cta",
+"h": "Your broker is your <em>partner</em>",
+"btn": "Read our GSE beginner's guide 📘",
+"small": "robayerwealthlab.com",
+"say": "Your broker is your partner in the market. Choose carefully."
+}
+],
+"2026-12-18/3": [
+{
+"type": "hook",
+"tag": "WEEKEND CHECK-IN 📊",
+"h": "Rate your <em>finances this year</em>, 1 to 10",
+"say": "On a scale of one to ten, how would you rate your finances this year?"
+},
+{
+"type": "list",
+"h": "Your scale",
+"say": "",
+"items": [
+{
+"t": "1 = “Don't ask” 😅",
+"say": "One means, I don't want to talk about it."
+},
+{
+"t": "10 = “I smashed my goals” 💪🏾",
+"say": "Ten means, I smashed my goals."
+}
+]
+},
+{
+"type": "cta",
+"h": "No judgement",
+"btn": "Reply with your number 👇",
+"small": "",
+"say": "Reply with your number. No judgement."
+}
+],
+"2026-12-19/1": [
+{
+"type": "hook",
+"tag": "START SMALL 💡",
+"h": "Start investing with <em>GH₵100</em>",
+"say": "You don't need to be rich to start investing. You can start with one hundred cedis."
+},
+{
+"type": "list",
+"h": "How to begin",
+"say": "",
+"items": [
+{
+"t": "Learn the basics first",
+"say": "Learn the basics first."
+},
+{
+"t": "Start with what you can afford",
+"say": "Start with a small amount you can afford."
+},
+{
+"t": "Add to it regularly",
+"say": "And add to it regularly."
+}
+]
+},
+{
+"type": "cta",
+"h": "What's stopping you? 👇",
+"btn": "Book: Starting to Invest with GH₵100 📘",
+"small": "robayerwealthlab.com",
+"say": "Our book, Starting to Invest with one hundred cedis, shows you how. So, what's stopping you?"
+}
+],
+"2026-12-19/2": [
+{
+"type": "hook",
+"tag": "INFLATION 🛏️",
+"h": "Why money under the mattress <em>shrinks</em>",
+"say": "Why does money under the mattress shrink?"
+},
+{
+"type": "big",
+"h": "GH₵100 buys like <em>GH₵83</em>",
+"p": "If prices rise 20% in a year. *Illustration only.",
+"say": "If prices rise by twenty percent in a year, one hundred cedis next year buys only what eighty three cedis buys today."
+},
+{
+"type": "big",
+"h": "It didn't disappear. <em>It buys less.</em>",
+"p": "Keep savings where they can grow, and understand the risks.",
+"say": "Your money didn't disappear. It just buys less. That's why savings should be somewhere they can grow."
+},
+{
+"type": "cta",
+"h": "Small money. <em>Big futures.</em>",
+"btn": "Try our free growth calculator",
+"small": "robayerwealthlab.com",
+"say": "Try our free investment growth calculator."
+}
+],
+"2026-12-19/3": [
+{
+"type": "hook",
+"tag": "THIS OR THAT 🎄",
+"h": "Christmas <em>edition</em>",
+"say": "This or that? Christmas edition!"
+},
+{
+"type": "list",
+"h": "Choose",
+"say": "",
+"items": [
+{
+"t": "New outfit or <em>save it?</em>",
+"say": "New outfit, or save the money?"
+},
+{
+"t": "Travel home or <em>host?</em>",
+"say": "Travel home, or host at your place?"
+},
+{
+"t": "Gift money or <em>gift items?</em>",
+"say": "Gift money, or gift items?"
+},
+{
+"t": "Big party or <em>quiet day?</em>",
+"say": "Big party, or quiet day?"
+}
+]
+},
+{
+"type": "cta",
+"h": "Your answers 👇",
+"btn": "Comment all four",
+"small": "",
+"say": "Drop your answers in the comments."
+}
+],
+"2026-12-20/1": [
+{
+"type": "hook",
+"tag": "YEAR-END REVIEW 📝",
+"h": "5 questions before <em>the year ends</em>",
+"say": "Before the year ends, answer these five questions honestly."
+},
+{
+"type": "list",
+"h": "Be honest",
+"say": "",
+"items": [
+{
+"t": "How much did I earn?",
+"say": "How much did I earn?"
+},
+{
+"t": "How much did I save?",
+"say": "How much did I save?"
+},
+{
+"t": "What did I spend most on?",
+"say": "What did I spend the most on?"
+},
+{
+"t": "Did I reach my goals?",
+"say": "Did I reach my goals?"
+},
+{
+"t": "What will I change in 2027?",
+"say": "And what will I change next year?"
+}
+]
+},
+{
+"type": "cta",
+"h": "Write them <em>down</em>",
+"btn": "The start of a better year",
+"small": "robayerwealthlab.com",
+"say": "Write your answers down. It's the starting point of every better financial year."
+}
+],
+"2026-12-20/2": [
+{
+"type": "hook",
+"tag": "2027 GOALS 🎯",
+"h": "Set goals that <em>actually work</em>",
+"say": "Set money goals that actually work."
+},
+{
+"type": "list",
+"h": "Vague vs clear",
+"say": "",
+"items": [
+{
+"t": "❌ “I want to save more.”",
+"say": "Vague: I want to save more."
+},
+{
+"t": "✅ “GH₵200 a month for my emergency fund, from January.”",
+"say": "Clear: I'll save two hundred cedis every month for my emergency fund, starting in January."
+}
+]
+},
+{
+"type": "list",
+"h": "A good goal is",
+"say": "",
+"items": [
+{
+"t": "<b>Specific</b>: what exactly?",
+"say": "Specific."
+},
+{
+"t": "<b>Measurable</b>: how much?",
+"say": "Measurable."
+},
+{
+"t": "<b>Time-bound</b>: by when?",
+"say": "And time bound."
+}
+]
+},
+{
+"type": "cta",
+"h": "Your clearest <em>2027 goal</em> 👇",
+"btn": "Comment below",
+"small": "",
+"say": "Write your clearest money goal for next year in the comments."
+}
+],
+"2026-12-20/3": [
+{
+"type": "hook",
+"tag": "SUNDAY MONEY RESET",
+"h": "One week to <em>Christmas!</em> 🎄",
+"say": "Sunday money reset. One week to Christmas!"
+},
+{
+"type": "list",
+"h": "This week we covered",
+"say": "",
+"items": [
+{
+"t": "December budgets",
+"say": "December budgets."
+},
+{
+"t": "Fixed deposits & bonds",
+"say": "Fixed deposits, and bonds."
+},
+{
+"t": "Gold & land: check first",
+"say": "Gold and land."
+},
+{
+"t": "Diversification & inflation",
+"say": "Diversification, and inflation."
+}
+]
+},
+{
+"type": "cta",
+"h": "Which was most <em>useful?</em>",
+"btn": "Tell us 👇",
+"small": "",
+"say": "Which one was most useful to you? Tell us below."
+}
+]
+}
