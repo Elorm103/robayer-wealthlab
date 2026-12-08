@@ -3,13 +3,19 @@
 script.json: {"scenes":[{"text":"...","marks":[fractions where items pop]}...]}
 Synthesizes each scene with Piper, times the template to the voice, renders, mixes voice over a soft pad."""
 import json,subprocess,sys,os,tempfile
-tpl,spec,out=sys.argv[1:4]; voice=sys.argv[4] if len(sys.argv)>4 else 'en_US-ryan-high'
+tpl,spec,out=sys.argv[1:4]; voice=sys.argv[4] if len(sys.argv)>4 else 'robayer'
 here=os.path.dirname(os.path.abspath(__file__)); vdir=os.path.join(here,'voices')
 sc=json.load(open(spec))['scenes']; tmp=tempfile.mkdtemp(); GAP=0.5; LEAD=0.4
 t=LEAD; starts=[]; durs=[]; wavs=[]
+if voice=='robayer':  # cloned brand voice (approved by the user on 2026-12-08)
+    json.dump([s['text'] for s in sc],open(f'{tmp}/texts.json','w'))
+    subprocess.run(['/opt/vclone/bin/python',os.path.join(here,'clone_tts.py'),os.path.join(here,'voice-ref/robayer-voice.wav'),tmp,f'{tmp}/texts.json'],check=True,env={**os.environ,'HF_HUB_DISABLE_XET':'1'},stderr=subprocess.DEVNULL)
+    for i in range(len(sc)):
+        subprocess.run(['ffmpeg','-y','-loglevel','error','-i',f'{tmp}/s{i}.wav','-af','loudnorm=I=-16:TP=-2','-ar','24000',f'{tmp}/n{i}.wav'],check=True)
 for i,s in enumerate(sc):
-    w=f'{tmp}/s{i}.wav'
-    subprocess.run([sys.executable,'-m','piper','-m',f'{vdir}/{voice}.onnx','-f',w],input=s['text'].encode(),check=True,capture_output=True)
+    w=f'{tmp}/n{i}.wav' if voice=='robayer' else f'{tmp}/s{i}.wav'
+    if voice!='robayer':
+        subprocess.run([sys.executable,'-m','piper','-m',f'{vdir}/{voice}.onnx','-f',w],input=s['text'].encode(),check=True,capture_output=True)
     d=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',w]))
     starts.append(t); durs.append(d); wavs.append(w); t+=d+GAP
 T=round(t+1.5,2)
