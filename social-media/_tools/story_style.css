@@ -1,0 +1,19 @@
+@import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@1,6..72,600;0,6..72,700&family=Space+Grotesk:wght@500;700&family=Archivo+Black&family=Oswald:wght@500;600&display=block');
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;position:relative;background:radial-gradient(ellipse at 50% 35%,#FFFFFF 0%,#F4F2EC 60%,#E9E6DE 100%);font-family:'Oswald',sans-serif;color:#1E2A3F}
+.scene{position:absolute;inset:0;width:1080px;height:1920px}
+.tb{position:absolute;left:80px;right:90px;top:330px;opacity:0;line-height:1.05}
+.tb span{display:inline-block;opacity:0}
+.w{font-size:66px;font-weight:500;color:#2B3445}
+.it{font-family:'Newsreader',serif;font-style:italic;font-weight:600;font-size:118px;color:#16233D;letter-spacing:-2px}
+.red{font-family:'Archivo Black',sans-serif;font-size:128px;color:#B5332E;letter-spacing:-2px}
+.gold{font-family:'Archivo Black',sans-serif;font-size:116px;color:#206F34}
+.handle{position:absolute;left:0;right:0;top:1590px;text-align:center;font-family:'Space Grotesk';font-weight:700;font-size:44px;color:#fff;text-shadow:0 0 10px rgba(0,0,0,.65),0 2px 3px rgba(0,0,0,.6)}
+
+.logo{position:absolute;top:150px;left:80px;height:72px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.fb{transform-box:fill-box;transform-origin:center}
+#ch,#ch *{transform-box:view-box;transform-origin:0 0}
+.chip text,.plank text{font-family:'Oswald';font-weight:600;letter-spacing:1px}
+.tb span{margin-right:.2em}
+.w{font-size:72px}
+.w{font-size:80px}.it{font-size:130px}.red{font-size:138px}.gold{font-size:124px}
