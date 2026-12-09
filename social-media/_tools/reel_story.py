@@ -11,8 +11,14 @@ if not FAKE:
     m = ChatterboxTTS.from_pretrained(device="cpu"); REF = os.path.join(HERE, 'voice-ref/robayer-voice.wav')
 dur = lambda f: float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',f]))
 tmp = tempfile.mkdtemp()
+CACHE = os.path.join(HERE, 'voice-cache'); os.makedirs(CACHE, exist_ok=True)
 def say(text, path):
+    import hashlib, shutil
     if FAKE: return 0.36*len(text.split()) + 0.5
+    c = os.path.join(CACHE, hashlib.sha1(text.encode()).hexdigest()[:16] + '.wav')
+    if os.path.exists(c): shutil.copy(c, path); return dur(path)
+    d = _say(text, path); shutil.copy(path, c); return d
+def _say(text, path):
     limit = 0.75*len(text.split()) + 2.5
     for _ in range(3):
         import torchaudio as ta; w = m.generate(text, audio_prompt_path=REF, exaggeration=0.55, cfg_weight=0.5); ta.save(path+'.raw.wav', w, m.sr)

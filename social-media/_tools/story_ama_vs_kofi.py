@@ -7,7 +7,7 @@ scene = FLOOR + bar('ab', AX+170, '#F3D77A') + bar('kb', KX+170, '#CBD5E1') + \
   person('ama', AX, FY, shirt=GD, sleeve='#F0C445', girl=True) + person('kofi', KX, FY) + \
   chip('an', AX-110, 1520, 220, 'AMA', '#B8860B') + chip('kn', KX-110, 1520, 220, 'KOFI', GR) + \
   chip('ap', AX-150, 1040, 330, 'Put in GH₵12,000', '#B8860B', fs=30) + chip('kp', KX-150, 1040, 330, 'Put in GH₵30,000', GR, fs=30) + \
-  chip('av', AX+55, 860, 230, 'GH₵247k', '#B8860B', fill=GD, tc=NV, fs=44) + chip('kv', KX+55, 1120, 230, 'GH₵133k', NV, fill='#fff', fs=44)
+  chip('av', AX+55, 860, 230, 'GH₵247k', '#B8860B', fill=GD, tc=NV, fs=44) + chip('kv', KX+125, 1120, 230, 'GH₵133k', NV, fill='#fff', fs=44)
 beats = [
  dict(say="Meet Ama and Kofi. Both are twenty five.", text="Meet ^Ama^ and ^Kofi.^ / Both are *25.*", js=pop('ama', AX, FY) + "t+=0.3;" + pop('kofi', KX, FY) + show('an') + show('kn')),
  dict(say="Ama starts saving one hundred cedis a month, right away.", text="^Ama^ saves / ~GH₵100~ a month, / *right* *away.*", js=grow('ab', 0, 0.06) + arm('ama', 'R', 68, -70, True)),

@@ -27,6 +27,6 @@ beats = [
  dict(say="Number three. A guaranteed fifty percent return every month is a great deal.", text="~#3~", js=hide('c2') + hide('s2') + face('ama', 'happy', 'sad') + show('c3', 0.3, 0.4, True, 'translateY(80px)')),
  dict(say="Three. Two. One.", text="*Three...* *two...* *one...*", js=count()),
  dict(say="Myth! That's a classic scam sign. Real investments always carry risk.", text="~MYTH!~ / A classic / *scam* *sign.*", js=slam('s3') + arm('ama', 'L', 112, 170) + arm('ama', 'R', 68, 10)),
- dict(say="How many did you get right? Comment your score out of three.", text="How many did you / get *right?* / Comment your ^score!^", js=face('ama', 'happy', 'wow') + arm('ama', 'R', 10, -75)),
+ dict(say="How many did you get right? Comment your score out of three.", text="How many did you / get *right?* / Comment your ^score!^", js=hide('c3') + hide('s3') + face('ama', 'happy', 'wow') + arm('ama', 'R', 10, -75)),
 ]
 json.dump(dict(scene=scene, beats=beats, css=".handle{top:168px;left:auto;right:80px;font-size:34px;color:#1E2A3F;text-shadow:none}"), open(os.path.join(os.path.dirname(__file__), 'story_myth_quiz.json'), 'w'), ensure_ascii=False); print('ok')

@@ -6,3 +6,4 @@ node_modules/
 *.log
 .wrangler/
 __pycache__/
+social-media/_tools/voice-cache/
