@@ -86,6 +86,14 @@ export const EMAIL_TEMPLATE_NAMES: readonly EmailTemplateName[] = [
   'customer-purchase-followup',
   // Listed so the owner can switch unpaid-checkout reminders off from the admin Settings page.
   'customer-pending-order-followup',
+  // Free "Buy Your First GSE Share" email course (services/emailCourseService.ts).
+  // Switching a lesson off skips it; the course moves on to the next one.
+  'gse-course-lesson-1',
+  'gse-course-lesson-2',
+  'gse-course-lesson-3',
+  'gse-course-lesson-4',
+  'gse-course-lesson-5',
+  'gse-course-lesson-6',
 ];
 
 export interface MaintenanceModeValue {

@@ -359,6 +359,8 @@ import { sendDuePurchaseFollowups } from '../services/customer/purchaseFollowupS
 import { handlePendingOrderFollowupOptOut } from '../routes/customer/pendingOrderFollowup';
 import { sendDuePendingOrderFollowups } from '../services/customer/pendingOrderFollowupService';
 import { handleSitemap } from '../routes/sitemap';
+import { sendDueCourseLessons } from '../services/emailCourseService';
+import { handleGseCourseIndex, handleGseCourseRedirect } from '../routes/gse-course';
 import { runScheduledCleanup as runAiGatewayRetentionCleanup } from '../services/ai/retentionCleanupService';
 import { runAnalyticsRetentionSweep } from '../services/admin/analyticsRetentionService';
 import { retryFailedConversions } from '../services/analytics/conversionDispatchService';
@@ -682,6 +684,9 @@ const ROUTES: Route[] = [
   // Added Phase 11 (Free Guide modernization) — identical pattern, own
   // Workers Route. See routes/free-guide.ts's header comment.
   { pattern: new URLPattern({ pathname: '/free-guide/' }), method: 'GET', handler: handleFreeGuideIndex },
+  // Free email course signup page; same Workers Route arrangement as /free-guide/.
+  { pattern: new URLPattern({ pathname: '/gse-course/' }), method: 'GET', handler: handleGseCourseIndex },
+  { pattern: new URLPattern({ pathname: '/gse-course' }), method: 'GET', handler: handleGseCourseRedirect },
   // Added Version 2.1 Phase 2 (Blog CMS) — public site integration,
   // identical `/books/*`/`/resources/*` Workers Route pattern. Has a
   // real per-post detail page (unlike Resources) — mirrors `/books/*`'s
@@ -998,6 +1003,34 @@ export default {
             actorId: null,
             action: 'cron.heartbeat',
             entityType: 'purchase_followups',
+            entityId: null,
+            metadata: { ok: false, error: message },
+          });
+        })
+    );
+
+    // Free "Buy Your First GSE Share" email course — one lesson each
+    // morning (services/emailCourseService.ts). Same heartbeat pattern.
+    ctx.waitUntil(
+      sendDueCourseLessons(env, logger, env.SITE_BASE_URL)
+        .then((result) =>
+          recordAuditEvent(env, logger, {
+            actorType: 'system',
+            actorId: null,
+            action: 'cron.heartbeat',
+            entityType: 'email_course_lessons',
+            entityId: null,
+            metadata: { ok: true, ...result },
+          })
+        )
+        .catch((err) => {
+          const message = err instanceof Error ? err.message : String(err);
+          logger.error('email_course_lessons.run_failed', { error: message });
+          return recordAuditEvent(env, logger, {
+            actorType: 'system',
+            actorId: null,
+            action: 'cron.heartbeat',
+            entityType: 'email_course_lessons',
             entityId: null,
             metadata: { ok: false, error: message },
           });

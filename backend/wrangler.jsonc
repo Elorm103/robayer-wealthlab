@@ -59,6 +59,8 @@
     { "pattern": "robayerwealthlab.com/resources/*", "zone_name": "robayerwealthlab.com" },
     { "pattern": "robayerwealthlab.com/blog/*", "zone_name": "robayerwealthlab.com" },
     { "pattern": "robayerwealthlab.com/free-guide/*", "zone_name": "robayerwealthlab.com" },
+    { "pattern": "robayerwealthlab.com/gse-course", "zone_name": "robayerwealthlab.com" },
+    { "pattern": "robayerwealthlab.com/gse-course/*", "zone_name": "robayerwealthlab.com" },
     { "pattern": "robayerwealthlab.com/sitemap.xml", "zone_name": "robayerwealthlab.com" }
   ],
   "workers_dev": true,

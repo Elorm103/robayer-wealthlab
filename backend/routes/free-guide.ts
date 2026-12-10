@@ -40,7 +40,7 @@ const RESOURCE_SLUG = 'free-guide-7-money-mistakes';
 const FALLBACK_BOOK_TITLE = 'Small Cedis, Big Wealth';
 const FALLBACK_BOOK_SLUG = 'starting-to-invest-with-gh100';
 
-function escapeHtml(value: unknown): string {
+export function escapeHtml(value: unknown): string {
   if (value === null || value === undefined) return '';
   return String(value)
     .replace(/&/g, '&amp;')
@@ -50,7 +50,7 @@ function escapeHtml(value: unknown): string {
     .replace(/'/g, '&#39;');
 }
 
-function htmlResponse(html: string, status: number): Response {
+export function htmlResponse(html: string, status: number): Response {
   return new Response(html, {
     status,
     headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
@@ -97,7 +97,7 @@ const ORGANIZATION_JSON_LD = `
   </script>
 `;
 
-interface ShellOptions {
+export interface ShellOptions {
   title: string;
   description: string;
   canonical: string;
@@ -108,7 +108,7 @@ interface ShellOptions {
   scripts: string[];
 }
 
-function renderShell(opts: ShellOptions): string {
+export function renderShell(opts: ShellOptions): string {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
