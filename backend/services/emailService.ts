@@ -64,6 +64,13 @@ import customerPendingOrderFollowupTemplate from '../emails/templates/customer-p
 // application was waiting.
 import customerEmailVerificationTemplate from '../emails/templates/customer-email-verification.html';
 import affiliateApplicationAdminNotificationTemplate from '../emails/templates/affiliate-application-admin-notification.html';
+// Free email course "Buy Your First GSE Share" — see services/emailCourseService.ts.
+import gseCourseLesson1Template from '../emails/templates/gse-course-lesson-1.html';
+import gseCourseLesson2Template from '../emails/templates/gse-course-lesson-2.html';
+import gseCourseLesson3Template from '../emails/templates/gse-course-lesson-3.html';
+import gseCourseLesson4Template from '../emails/templates/gse-course-lesson-4.html';
+import gseCourseLesson5Template from '../emails/templates/gse-course-lesson-5.html';
+import gseCourseLesson6Template from '../emails/templates/gse-course-lesson-6.html';
 import type { Env } from '../worker/env';
 import type { Logger } from '../utils/logger';
 import { getEmailSendSettings } from './admin/settingsService';
@@ -113,7 +120,13 @@ export type EmailTemplateName =
   | 'affiliate-application-rejected'
   | 'affiliate-payout-paid'
   | 'customer-email-verification'
-  | 'affiliate-application-admin-notification';
+  | 'affiliate-application-admin-notification'
+  | 'gse-course-lesson-1'
+  | 'gse-course-lesson-2'
+  | 'gse-course-lesson-3'
+  | 'gse-course-lesson-4'
+  | 'gse-course-lesson-5'
+  | 'gse-course-lesson-6';
 
 const TEMPLATES: Record<EmailTemplateName, string> = {
   'newsletter-welcome': newsletterWelcomeTemplate,
@@ -137,6 +150,12 @@ const TEMPLATES: Record<EmailTemplateName, string> = {
   'affiliate-payout-paid': affiliatePayoutPaidTemplate,
   'customer-email-verification': customerEmailVerificationTemplate,
   'affiliate-application-admin-notification': affiliateApplicationAdminNotificationTemplate,
+  'gse-course-lesson-1': gseCourseLesson1Template,
+  'gse-course-lesson-2': gseCourseLesson2Template,
+  'gse-course-lesson-3': gseCourseLesson3Template,
+  'gse-course-lesson-4': gseCourseLesson4Template,
+  'gse-course-lesson-5': gseCourseLesson5Template,
+  'gse-course-lesson-6': gseCourseLesson6Template,
 };
 
 export interface SendEmailOptions {

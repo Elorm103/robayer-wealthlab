@@ -12,6 +12,7 @@ import type { Logger } from '../utils/logger';
 import { sendEmail, type EmailTemplateName } from './emailService';
 import { getOrCreateUnsubscribeToken } from './unsubscribeService';
 import { getResourceBySlug } from './resourceService';
+import { enrollInGseCourse, isGseCourseSource } from './emailCourseService';
 
 // The free guide's own `resources` row — see routes/free-guide.ts's
 // header comment for why the guide is modeled as a resource (Media
@@ -96,6 +97,14 @@ export async function subscribeToNewsletter(
   // like the site forgot them), but `free-guide-delivery` re-sends on every
   // request from that source, since the visitor is explicitly asking for it
   // again, not being re-subscribed.
+  // A /gse-course/ signup gets lesson 1 of the free email course instead
+  // of the generic welcome email; emailCourseService.ts sends the rest
+  // from the daily Cron. Signing up again never repeats lessons.
+  if (isGseCourseSource(input.source)) {
+    await enrollInGseCourse(env, logger, env.SITE_BASE_URL, subscriberId, input.email);
+    return { status: 'subscribed' };
+  }
+
   const isFreeGuideRequest = isFreeGuideSource(input.source);
   if (isFirstSubscribe || isFreeGuideRequest) {
     const template: EmailTemplateName = isFreeGuideRequest
