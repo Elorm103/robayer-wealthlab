@@ -35,3 +35,17 @@ def show(id, dt=0, dur=0.35, first=True, frm='scale(.6)'):
     return f"A('#{id}',[{{opacity:0,transform:'{frm}'}},{{opacity:1,transform:'none'}}],t+{dt},{dur},{'true' if first else 'false'},'cubic-bezier(.3,1.5,.6,1)');"
 def hide(id, dt=0): return f"A('#{id}',[{{opacity:1}},{{opacity:0}}],t+{dt},0.3,false);"
 FLOOR = '<rect x="-200" y="1500" width="1480" height="600" fill="#ECE7DC"/><line x1="-200" y1="1500" x2="1280" y2="1500" stroke="#D4CEC0" stroke-width="3"/>'
+def book(id, x, y, lines, col, acc='#E6AF19', w=300, h=420, hidden=True):
+    """Ebook mockup, top-left at (x,y). lines = title lines on the cover."""
+    fs = min(int(w*0.15), int((w-60)/(0.8*max(len(l) for l in lines))))
+    y0 = y + 70 + (h-150-len(lines)*(fs+8))/2 + fs
+    ts = ''.join(f'<text x="{x+w/2+8}" y="{y0+i*(fs+8)}" text-anchor="middle" font-family="Archivo Black" font-size="{fs}" fill="#fff">{l}</text>' for i, l in enumerate(lines))
+    st = ' style="opacity:0"' if hidden else ''
+    return (f'<g id="{id}" class="fb"{st}><rect x="{x+10}" y="{y+12}" width="{w}" height="{h}" rx="10" fill="rgba(0,0,0,.18)"/>'
+            f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="{col}"/><rect x="{x}" y="{y}" width="22" height="{h}" rx="6" fill="rgba(0,0,0,.25)"/>'
+            f'<rect x="{x+40}" y="{y+40}" width="{w-70}" height="10" rx="5" fill="{acc}"/>{ts}'
+            f'<rect x="{x+40}" y="{y+h-80}" width="{w-70}" height="4" fill="rgba(255,255,255,.5)"/>'
+            f'<text x="{x+w/2+8}" y="{y+h-40}" text-anchor="middle" font-family="Oswald" font-size="{max(16,int(w*0.07))}" letter-spacing="2" fill="{acc}">ROBAYER WEALTHLAB</text></g>')
+def move(id, x1, y1, x2, y2, dt=0, dur=1.2, s=1, first=False):
+    return f"A('#{id}',[{{transform:'{T(x1,y1,s)}'}},{{transform:'{T(x2,y2,s)}'}}],t+{dt},{dur},{'true' if first else 'false'},'ease-in-out');"
+GSEBOOK = ['UNDERSTANDING', 'THE GHANA', 'STOCK', 'EXCHANGE']
