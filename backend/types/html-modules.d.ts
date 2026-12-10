@@ -10,3 +10,9 @@ declare module '*.html' {
   const content: string;
   export default content;
 }
+
+/** routes/sitemap.ts's static base, bundled by the same Text rule. */
+declare module '*.xml' {
+  const content: string;
+  export default content;
+}

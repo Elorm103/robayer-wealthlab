@@ -14,7 +14,6 @@
   "currentSavingsQuestionId": "currentSavings",
   "rateQuestionId": "expectedRate",
   "relatedCalculators": ["compound-interest", "investment-growth"],
-  "relatedServices": ["investment-education", "financial-education"],
-  "includeTreasuryBillArticle": true,
-  "consultationCategory": "investment-education"
+  "relatedGuides": ["treasury-bills", "ghana-stock-exchange"],
+  "includeTreasuryBillArticle": true
 }

@@ -53,7 +53,7 @@ function htmlAsTextPlugin(): Plugin {
     name: 'html-as-text',
     enforce: 'pre',
     transform(code, id) {
-      if (!id.endsWith('.html')) return null;
+      if (!id.endsWith('.html') && !id.endsWith('.xml')) return null;
       return { code: `export default ${JSON.stringify(code)};`, map: null };
     },
   };

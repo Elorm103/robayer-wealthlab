@@ -16,7 +16,6 @@
   "currentSavingsQuestionId": "currentSavings",
   "rateQuestionId": "expectedRate",
   "relatedCalculators": ["compound-interest", "investment-growth"],
-  "relatedServices": ["retirement-planning-guidance", "personal-financial-coaching"],
-  "includeTreasuryBillArticle": true,
-  "consultationCategory": "retirement-planning-guidance"
+  "relatedGuides": ["ssnit-and-pension-basics", "ghana-stock-exchange"],
+  "includeTreasuryBillArticle": true
 }

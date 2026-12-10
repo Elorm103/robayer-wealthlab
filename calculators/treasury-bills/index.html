@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Treasury Bill Calculator Ghana | Robayer WealthLab</title>
+  <meta name="description" content="Work out the interest on a 91, 182 or 364-day treasury bill in Ghana, using rates published by the Bank of Ghana. Free, no login.">
+  <link rel="canonical" href="https://robayerwealthlab.com/calculators/treasury-bills/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Treasury Bill Calculator Ghana | Robayer WealthLab">
+  <meta property="og:description" content="Work out the interest on a 91, 182 or 364-day treasury bill in Ghana, using rates published by the Bank of Ghana. Free, no login.">
+  <meta property="og:url" content="https://robayerwealthlab.com/calculators/treasury-bills/">
+  <meta property="og:image" content="https://robayerwealthlab.com/assets/branding/social/og-image.jpg">
+  <meta property="og:site_name" content="Robayer WealthLab">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Treasury Bill Calculator Ghana | Robayer WealthLab">
+  <meta name="twitter:description" content="Work out the interest on a 91, 182 or 364-day treasury bill in Ghana, using rates published by the Bank of Ghana. Free, no login.">
+
+  <link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,600;1,500&family=Space+Grotesk:wght@500&family=Work+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/css/tokens.css?v=2706187f0b">
+  <link rel="stylesheet" href="/css/base.css?v=57a963bc6f">
+  <link rel="stylesheet" href="/css/layout.css?v=a6fb0c7359">
+  <link rel="stylesheet" href="/css/components.css?v=0ba26e4b29">
+  <link rel="stylesheet" href="/css/utilities.css?v=406dfe7300">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Robayer WealthLab",
+    "url": "https://robayerwealthlab.com",
+    "logo": "https://robayerwealthlab.com/assets/branding/logo/logo.png",
+    "description": "Financial education for ordinary Ghanaians: practical, honest guidance on saving, investing, and building wealth.",
+    "telephone": "+233 53 780 6352",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Accra",
+      "addressCountry": "GH"
+    },
+    "founder": {
+      "@type": "Person",
+      "name": "Robert Loh Kobla"
+    },
+    "sameAs": [
+      "https://facebook.com/RobayerWealthLab",
+      "https://www.instagram.com/robayerwealthlab/",
+      "https://linkedin.com/company/robayerwealthlab",
+      "https://www.youtube.com/@RobayerWealthLab",
+      "https://wa.me/233537806352",
+      "https://www.tiktok.com/@robayerwealthlab"
+    ]
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://robayerwealthlab.com/" },
+      { "@type": "ListItem", "position": 2, "name": "Calculators", "item": "https://robayerwealthlab.com/calculators/" },
+      { "@type": "ListItem", "position": 3, "name": "Treasury Bill Calculator", "item": "https://robayerwealthlab.com/calculators/treasury-bills/" }
+    ]
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Treasury Bill Calculator",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "Any (web browser)",
+    "description": "Work out the interest on a 91, 182 or 364-day treasury bill in Ghana, using rates published by the Bank of Ghana. Free, no login.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "GHS"
+    },
+    "provider": {
+      "@type": "Organization",
+      "name": "Robayer WealthLab",
+      "url": "https://robayerwealthlab.com"
+    }
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How is treasury bill interest calculated?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Multiply the amount you invest by the annual interest rate, then by the number of days divided by 364. For example, GH₵1,000 for 91 days at 4.73% a year earns about GH₵11.83." }
+      },
+      {
+        "@type": "Question",
+        "name": "Why is the 91-day interest so much smaller than the rate?",
+        "acceptedAnswer": { "@type": "Answer", "text": "The rate is quoted per year. A 91-day bill runs for a quarter of that, so you earn about a quarter of the annual rate." }
+      },
+      {
+        "@type": "Question",
+        "name": "Where do the rates come from?",
+        "acceptedAnswer": { "@type": "Answer", "text": "From the Bank of Ghana's published auction results. The date is shown above the table. A new auction is normally held every week, so check the Bank of Ghana website or your bank for the latest." }
+      },
+      {
+        "@type": "Question",
+        "name": "Will I get exactly this amount?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Not necessarily. Your bank or broker may offer a different rate or charge fees, and the rate is fixed only on the day you buy." }
+      },
+      {
+        "@type": "Question",
+        "name": "Are treasury bills risk-free?",
+        "acceptedAnswer": { "@type": "Answer", "text": "No investment is completely free of risk. Treasury bills are backed by the Government of Ghana, but inflation can reduce what your money is worth, and you may lose some interest if you sell early." }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <div data-include="/partials/header.html"></div>
+
+  <nav class="breadcrumbs container" aria-label="Breadcrumb">
+    <a href="/">Home</a><span class="breadcrumbs__separator" aria-hidden="true">/</span><a href="/calculators/">Calculators</a><span class="breadcrumbs__separator" aria-hidden="true">/</span><span aria-current="page">Treasury Bill Calculator</span>
+  </nav>
+
+  <main id="main-content">
+
+    <section class="hero bg-paper">
+      <div class="container hero__content">
+        <span class="eyebrow hero__eyebrow">Calculators</span>
+        <h1 class="hero__title">Treasury Bill Calculator</h1>
+        <p class="hero__subtitle">See what a 91, 182 or 364-day treasury bill would pay you at maturity, using rates published by the Bank of Ghana.</p>
+      </div>
+    </section>
+
+    <section class="section section--tight" id="calculator" aria-labelledby="calculator-heading">
+      <div class="container content-column">
+        <h2 id="calculator-heading" class="mb-4 text-center">Work out your interest</h2>
+
+        <div class="calculator-panel">
+          <form data-calculator="treasury-bills" novalidate aria-label="Treasury bill calculator">
+            <div class="grid grid--3 gap-4">
+              <div class="field">
+                <label for="tb-amount" class="field__label">Amount to invest (GH₵)</label>
+                <input type="number" id="tb-amount" name="amount" class="field__input" min="1" step="1" value="1000" inputmode="decimal">
+                <span class="field__error" hidden>Enter an amount greater than 0.</span>
+              </div>
+              <div class="field">
+                <label for="tb-days" class="field__label">How long</label>
+                <select id="tb-days" name="days" class="field__input">
+                  <option value="91">91 days</option>
+                  <option value="182">182 days</option>
+                  <option value="364">364 days</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="tb-rate" class="field__label">Interest rate (% a year)</label>
+                <input type="number" id="tb-rate" name="rate" class="field__input" min="0" max="100" step="0.01" value="4.73" inputmode="decimal">
+                <span class="field__error" hidden>Enter a rate between 0 and 100.</span>
+              </div>
+            </div>
+            <p class="text-secondary text-small mt-2 mb-0">The rate fills in from the table below. Change it if your bank quotes a different one.</p>
+
+            <button type="submit" class="btn btn--primary btn--block mt-4">Calculate</button>
+
+            <div class="calculator-result" data-calculator-result hidden>
+              <div role="status" aria-live="polite">
+                <div class="calculator-result__label">Interest after <span data-result="days">91</span> days</div>
+                <div class="calculator-result__figure" data-result="interest">GH₵0.00</div>
+              </div>
+              <div class="mt-3">
+                <div class="calculator-result__row"><span>You invest</span><span data-result="invested"></span></div>
+                <div class="calculator-result__row"><span>You receive at maturity</span><span data-result="maturity"></span></div>
+              </div>
+            </div>
+          </form>
+        </div>
+        <p class="text-secondary text-small mt-3">This is an estimate for learning, not a quote or investment advice. It does not include any fees your bank or broker may charge.</p>
+      </div>
+    </section>
+
+    <section class="section bg-sand" aria-labelledby="rates-heading">
+      <div class="container content-column">
+        <h2 id="rates-heading" class="mb-2">Treasury bill rates in Ghana</h2>
+        <p class="text-secondary mb-4">Average rates for bills issued on <time datetime="2026-12-07">7 December 2026</time>, from the Bank of Ghana auction held on 3 December 2026.</p>
+        <p class="alert alert--warning" data-rates-stale hidden>These rates are more than two weeks old, so newer ones have probably been published. Check the Bank of Ghana link below or ask your bank, then type the rate into the calculator.</p>
+        <div style="overflow-x: auto;">
+          <table class="calculator-table" data-treasury-bill-rates data-issue-date="2026-12-07">
+            <thead>
+              <tr><th scope="col">Bill</th><th scope="col">Discount rate</th><th scope="col">Interest rate (a year)</th></tr>
+            </thead>
+            <tbody>
+                <tr data-days="91" data-rate="4.7292"><td>91 days</td><td>4.67%</td><td>4.73%</td></tr>
+                <tr data-days="182" data-rate="6.1004"><td>182 days</td><td>5.92%</td><td>6.10%</td></tr>
+                <tr data-days="364" data-rate="9.4198"><td>364 days</td><td>8.61%</td><td>9.42%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-small mt-3">Source: <a href="https://www.bog.gov.gh/wp-content/uploads/2026/12/Auctresults-2036.pdf" target="_blank" rel="noopener noreferrer">Bank of Ghana, results of tender 2036 (PDF)</a>. See the <a href="https://www.bog.gov.gh/treasury-and-the-markets/treasury-bill-rates/" target="_blank" rel="noopener noreferrer">latest rates on the Bank of Ghana website</a>.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="formula-heading">
+      <div class="container content-column">
+        <h2 id="formula-heading" class="mb-4">How the calculation works</h2>
+        <p class="mb-3"><strong>Interest = amount &times; yearly rate &times; days &divide; 364.</strong></p>
+        <p class="mb-3">The rate you see in the news is for a full year. If you put GH₵1,000 into a 91-day bill at 4.73%, you do not earn GH₵47.30. You earn about a quarter of that, roughly GH₵11.83, because 91 days is a quarter of 364.</p>
+        <p class="mb-3">Banks often show a second figure, the discount rate. It describes the same bill from the other side: how much less than its final value you pay on day one. The interest rate is the one to compare with a savings account or fixed deposit.</p>
+      </div>
+    </section>
+
+    <section class="section bg-sand" aria-labelledby="mistakes-heading">
+      <div class="container">
+        <h2 id="mistakes-heading" class="mb-4">Common mistakes</h2>
+        <ul class="grid grid--2 gap-4">
+          <li class="check-item"><svg class="icon check-item__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="check-item__text">Reading the yearly rate as what a 91-day bill pays.</span></li>
+          <li class="check-item"><svg class="icon check-item__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="check-item__text">Using an old rate. Rates have changed a lot in recent years.</span></li>
+          <li class="check-item"><svg class="icon check-item__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="check-item__text">Forgetting inflation, which reduces what your money can buy.</span></li>
+          <li class="check-item"><svg class="icon check-item__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="check-item__text">Locking away money you may need before the bill matures.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="faq-heading">
+      <div class="container content-column">
+        <h2 id="faq-heading" class="mb-5 text-center">Frequently asked questions</h2>
+        <div class="faq">
+          <details class="faq__item"><summary class="faq__question">How is treasury bill interest calculated?<span class="faq__icon" aria-hidden="true"></span></summary><p class="faq__answer">Multiply the amount you invest by the annual interest rate, then by the number of days divided by 364. For example, GH₵1,000 for 91 days at 4.73% a year earns about GH₵11.83.</p></details>
+          <details class="faq__item"><summary class="faq__question">Why is the 91-day interest so much smaller than the rate?<span class="faq__icon" aria-hidden="true"></span></summary><p class="faq__answer">The rate is quoted per year. A 91-day bill runs for a quarter of that, so you earn about a quarter of the annual rate.</p></details>
+          <details class="faq__item"><summary class="faq__question">Where do the rates come from?<span class="faq__icon" aria-hidden="true"></span></summary><p class="faq__answer">From the Bank of Ghana's published auction results. The date is shown above the table. A new auction is normally held every week, so check the Bank of Ghana website or your bank for the latest.</p></details>
+          <details class="faq__item"><summary class="faq__question">Will I get exactly this amount?<span class="faq__icon" aria-hidden="true"></span></summary><p class="faq__answer">Not necessarily. Your bank or broker may offer a different rate or charge fees, and the rate is fixed only on the day you buy.</p></details>
+          <details class="faq__item"><summary class="faq__question">Are treasury bills risk-free?<span class="faq__icon" aria-hidden="true"></span></summary><p class="faq__answer">No investment is completely free of risk. Treasury bills are backed by the Government of Ghana, but inflation can reduce what your money is worth, and you may lose some interest if you sell early.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section bg-sand" aria-labelledby="related-heading">
+      <div class="container">
+        <h2 id="related-heading" class="mb-5">Keep exploring</h2>
+        <div class="grid grid--2 gap-5">
+          <div>
+            <h3 class="mb-2">Learn about treasury bills</h3>
+            <ol class="toc">
+              <li class="toc__item"><span class="toc__title"><a href="/blog/how-to-buy-treasury-bills-ghana-step-by-step/">How to Buy Treasury Bills, Step by Step</a></span></li>
+              <li class="toc__item"><span class="toc__title"><a href="/blog/treasury-bills-vs-fixed-deposits-ghana/">Treasury Bills vs Fixed Deposits</a></span></li>
+              <li class="toc__item"><span class="toc__title"><a href="/investment-centre/treasury-bills/">Treasury Bills in the Investment Centre</a></span></li>
+            </ol>
+          </div>
+          <div>
+            <h3 class="mb-2">Other calculators</h3>
+            <ol class="toc">
+              <li class="toc__item"><span class="toc__title"><a href="/calculators/compound-interest/">Compound Interest Calculator</a></span></li>
+              <li class="toc__item"><span class="toc__title"><a href="/calculators/savings-goal/">Savings Goal Calculator</a></span></li>
+              <li class="toc__item"><span class="toc__title"><a href="/calculators/investment-growth/">Investment Growth Calculator</a></span></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section bg-navy" aria-labelledby="next-step-heading">
+      <div class="container content-column text-center">
+        <span class="eyebrow feature-banner__eyebrow">Next step</span>
+        <h2 id="next-step-heading" class="mt-2 mb-3 feature-banner__title">Ready to learn how to buy shares?</h2>
+        <p class="mb-4 feature-banner__copy mx-auto">Our step-by-step guide explains how the Ghana Stock Exchange works, how to start, and the risks to understand first.</p>
+        <a href="/books/understanding-the-ghana-stock-exchange/" class="btn btn--accent" data-feature-cta>See the book</a>
+      </div>
+    </section>
+
+    <section class="section section--tight">
+      <div class="container">
+        <div class="newsletter-band">
+          <div>
+            <h2 class="mb-2">Get one better money tip</h2>
+            <p>Free, practical money tips. Unsubscribe any time.</p>
+          </div>
+          <form class="cluster gap-2" data-newsletter-form novalidate aria-label="Newsletter signup">
+            <label for="newsletter-email" class="sr-only">Email address</label>
+            <input type="email" id="newsletter-email" class="field__input newsletter-band__input" placeholder="name@example.com" required>
+            <button type="submit" class="btn btn--accent">Subscribe</button>
+            <span class="field__error" hidden>Enter a valid email to subscribe.</span>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div data-include="/partials/footer.html"></div>
+
+  <script src="/js/includes.js?v=cba95d9aa1"></script>
+  <script src="/js/components/nav.js?v=0a04ccf371"></script>
+  <script src="/js/components/theme-toggle.js?v=eebe98960c"></script>
+  <script src="/js/components/branding.js?v=483b048741"></script>
+  <script src="/js/content-inject.js?v=10a4d215c2"></script>
+  <script src="/js/components/calculator-utils.js?v=1537499657"></script>
+  <script src="/js/components/calculator-treasury-bills.js?v=3e01b53878"></script>
+  <script src="/js/components/newsletter-form.js?v=381333088d"></script>
+  <script src="/js/main.js?v=1043f4fc00"></script>
+</body>
+</html>

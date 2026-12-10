@@ -356,6 +356,9 @@ import { sendDueReviewReminders } from '../services/customer/reviewReminderServi
 // Trigger, not a new one.
 import { handlePurchaseFollowupOptOut } from '../routes/customer/purchaseFollowup';
 import { sendDuePurchaseFollowups } from '../services/customer/purchaseFollowupService';
+import { handlePendingOrderFollowupOptOut } from '../routes/customer/pendingOrderFollowup';
+import { sendDuePendingOrderFollowups } from '../services/customer/pendingOrderFollowupService';
+import { handleSitemap } from '../routes/sitemap';
 import { runScheduledCleanup as runAiGatewayRetentionCleanup } from '../services/ai/retentionCleanupService';
 import { runAnalyticsRetentionSweep } from '../services/admin/analyticsRetentionService';
 import { retryFailedConversions } from '../services/analytics/conversionDispatchService';
@@ -364,6 +367,9 @@ import { record as recordAuditEvent } from '../services/admin/auditService';
 export type { Env };
 
 export type RouteParams = Record<string, string | undefined>;
+
+/** Must match the second entry of wrangler.jsonc's triggers.crons exactly. */
+const UNPAID_CHECKOUT_CRON = '0 9,13,17,20 * * *';
 
 // `ctx` (5th param) added in Version 2.1 Phase 6 (Newsletter
 // Campaigns) — the campaign send/resume handlers need
@@ -662,6 +668,7 @@ const ROUTES: Route[] = [
   // known slug, unknown slug all render/404 from D1 directly). Ordered
   // last since `/books/*` is the broadest pattern on this table.
   { pattern: new URLPattern({ pathname: '/' }), method: 'GET', handler: handleHomepage },
+  { pattern: new URLPattern({ pathname: '/sitemap.xml' }), method: 'GET', handler: handleSitemap },
   { pattern: new URLPattern({ pathname: '/books/' }), method: 'GET', handler: handleBooksIndex },
   { pattern: new URLPattern({ pathname: '/books/:slug/' }), method: 'GET', handler: handleBookDetail },
   { pattern: new URLPattern({ pathname: '/books/:slug' }), method: 'GET', handler: handleBookRedirect },
@@ -711,6 +718,9 @@ const ROUTES: Route[] = [
   { pattern: new URLPattern({ pathname: '/api/customer/review-reminders/opt-out' }), method: 'GET', handler: handleReviewReminderOptOut },
   // Version 4.0 Milestone C1 (Core Email Lifecycle) — the purchase-followup email's one-click opt-out link.
   { pattern: new URLPattern({ pathname: '/api/customer/purchase-followup/opt-out' }), method: 'GET', handler: handlePurchaseFollowupOptOut },
+  // GET for the link in the email, POST for the one-click button mail apps show (List-Unsubscribe-Post).
+  { pattern: new URLPattern({ pathname: '/api/customer/pending-order-followup/opt-out' }), method: 'GET', handler: handlePendingOrderFollowupOptOut },
+  { pattern: new URLPattern({ pathname: '/api/customer/pending-order-followup/opt-out' }), method: 'POST', handler: handlePendingOrderFollowupOptOut },
   // Milestone M2 (Orders, Receipts & Customer Library) — `/receipts`
   // ordered before `/receipts/:receiptNumber/download`'s more specific
   // pattern is irrelevant here since URLPattern matches by exact
@@ -898,7 +908,40 @@ export default {
    * job failing is visible on the dashboard without ever masking or
    * being masked by the other's outcome.
    */
-  async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+  async scheduled(event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    // Unpaid-checkout reminders run on their own daytime schedule (see
+    // wrangler.jsonc) so they arrive the same day. Every other job below
+    // stays on the once-a-day 06:00 trigger, so this returns early.
+    if (event.cron === UNPAID_CHECKOUT_CRON) {
+      const reminderLogger = createLogger(generateRequestId(), 'scheduled unpaid-checkout-reminders');
+      ctx.waitUntil(
+        sendDuePendingOrderFollowups(env, reminderLogger, env.SITE_BASE_URL)
+          .then((result) =>
+            recordAuditEvent(env, reminderLogger, {
+              actorType: 'system',
+              actorId: null,
+              action: 'cron.heartbeat',
+              entityType: 'pending_order_followups',
+              entityId: null,
+              metadata: { ok: true, ...result },
+            })
+          )
+          .catch((err) => {
+            const message = err instanceof Error ? err.message : String(err);
+            reminderLogger.error('pending_order_followups.run_failed', { error: message });
+            return recordAuditEvent(env, reminderLogger, {
+              actorType: 'system',
+              actorId: null,
+              action: 'cron.heartbeat',
+              entityType: 'pending_order_followups',
+              entityId: null,
+              metadata: { ok: false, error: message },
+            });
+          })
+      );
+      return;
+    }
+
     const logger = createLogger(generateRequestId(), 'scheduled review-reminders');
     // Version 3.5 Milestone (Executive Dashboard) - a real, queryable
     // "did the Cron actually run today" signal for the dashboard's

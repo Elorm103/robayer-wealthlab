@@ -34,6 +34,7 @@ import * as blogService from '../services/blogService';
 import { isPubliclyVisibleStatus, estimateReadingTimeMinutes } from '../services/blogService';
 import type { BlogPostRecord } from '../services/blogService';
 import { requireAuth } from '../middleware/requireAuth';
+import { insertInlineOffer, renderArticleOffer } from '../services/articleBookOffer';
 
 const SITE_NAME = 'Robayer WealthLab';
 const SITE_ORIGIN = 'https://robayerwealthlab.com';
@@ -383,6 +384,8 @@ async function renderPostDetail(request: Request, env: Env, logger: Logger, slug
     isPreview = true;
   }
 
+  const offer = await renderArticleOffer(env, logger, post.slug);
+  const articleBody = offer ? insertInlineOffer(post.body ?? '', offer.inline) : (post.body ?? '');
   const readingTime = estimateReadingTimeMinutes(post.body);
   const coverStyle = post.coverPublicUrl ? ` style="background-image:url('${escapeHtml(post.coverPublicUrl)}');background-size:cover;background-position:center;"` : '';
   const authorInitial = (post.authorName ?? 'R').trim().charAt(0).toUpperCase() || 'R';
@@ -411,8 +414,9 @@ ${previewBanner}
       <div class="container content-column">
         <div class="blog-card__image mb-5"${coverStyle} role="img" aria-label="${escapeHtml(post.coverAltText ?? post.title)}"></div>
         <div class="article-body">
-          ${post.body ?? ''}
+          ${articleBody}
         </div>
+${offer?.card ?? ''}
         <p class="alert alert--warning mt-5">Robayer WealthLab provides financial education, not licensed financial advice. This article is for informational purposes only; always do your own research and consider your personal circumstances before making investment decisions.</p>
       </div>
     </section>
@@ -471,7 +475,8 @@ ${NEWSLETTER_BAND}`;
     description: post.seoDescription ?? post.excerpt ?? '',
     canonical: post.seoCanonicalUrl ?? `${SITE_ORIGIN}/blog/${post.slug}/`,
     ogImage: post.coverPublicUrl ? absoluteMediaUrl(post.coverPublicUrl) : `${SITE_ORIGIN}/assets/branding/social/og-image.jpg`,
-    extraHead: breadcrumbJsonLd + (isPreview ? '' : articleJsonLd) + pageContentScript,
+    extraHead: `
+  <link rel="stylesheet" href="/css/article-offer.css?v=ed8b87b89a">` + breadcrumbJsonLd + (isPreview ? '' : articleJsonLd) + pageContentScript,
     breadcrumb,
     bodyContent: body,
     scripts: ['/js/components/article-reading.js?v=954b78747a', '/js/main.js?v=e37faf0861'],

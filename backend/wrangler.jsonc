@@ -58,7 +58,8 @@
     { "pattern": "robayerwealthlab.com/books/*", "zone_name": "robayerwealthlab.com" },
     { "pattern": "robayerwealthlab.com/resources/*", "zone_name": "robayerwealthlab.com" },
     { "pattern": "robayerwealthlab.com/blog/*", "zone_name": "robayerwealthlab.com" },
-    { "pattern": "robayerwealthlab.com/free-guide/*", "zone_name": "robayerwealthlab.com" }
+    { "pattern": "robayerwealthlab.com/free-guide/*", "zone_name": "robayerwealthlab.com" },
+    { "pattern": "robayerwealthlab.com/sitemap.xml", "zone_name": "robayerwealthlab.com" }
   ],
   "workers_dev": true,
   // Through M1, this Worker had zero runtime npm dependencies (only
@@ -193,7 +194,7 @@
   // so email templates must be inlined this way rather than read from
   // disk (see backend/emails/README.md and docs/email-architecture.md).
   "rules": [
-    { "type": "Text", "globs": ["**/*.html"], "fallthrough": true }
+    { "type": "Text", "globs": ["**/*.html", "**/sitemap.xml"], "fallthrough": true }
   ],
 
   // Version 3.3 Milestone M5C Phase 5 (Review Lifecycle) — this
@@ -204,7 +205,9 @@
   // handler, which calls services/customer/reviewReminderService.ts's
   // sendDueReviewReminders(). See docs/v3.3-m5c-analytics-architecture.md.
   "triggers": {
-    "crons": ["0 6 * * *"]
+    // The second schedule sends unpaid-checkout reminders four times in the
+    // day, Ghana time. worker/index.ts matches it by its exact text.
+    "crons": ["0 6 * * *", "0 9,13,17,20 * * *"]
   },
 
   // Queues — Version 5.0 Milestone 2.1. Added after production's first
