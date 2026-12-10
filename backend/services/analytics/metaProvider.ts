@@ -41,6 +41,7 @@ export const metaProvider: AnalyticsProvider = {
     // fully omitted from user_data rather than sent as "".
     const userData: Record<string, unknown> = {
       ...(input.userData.emailHash ? { em: [input.userData.emailHash] } : {}),
+      ...(input.userData.phoneHash ? { ph: [input.userData.phoneHash] } : {}),
       ...(input.userData.externalIdHash ? { external_id: [input.userData.externalIdHash] } : {}),
       ...(input.userData.clientIpAddress ? { client_ip_address: input.userData.clientIpAddress } : {}),
       ...(input.userData.clientUserAgent ? { client_user_agent: input.userData.clientUserAgent } : {}),

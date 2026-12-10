@@ -42,7 +42,7 @@ interface PaystackVerifyResponse {
     reference?: string;
     amount?: number;
     currency?: string;
-    customer?: { email?: string };
+    customer?: { email?: string; phone?: string | null; international_format_phone?: string | null };
     metadata?: Record<string, unknown> | null;
     /** Paystack's own transaction fee, smallest currency unit — present on a settled transaction, absent on some (e.g. certain failure states). Never assumed; read as-is. */
     fees?: number;
@@ -158,6 +158,7 @@ export const paystackProvider: PaymentProvider = {
       amountPesewas: data.amount,
       currency: data.currency,
       customerEmail: data.customer?.email ?? null,
+      customerPhone: data.customer?.international_format_phone || data.customer?.phone || null,
       providerReference: data.reference,
       metadata: data.metadata ?? null,
       feePesewas: typeof data.fees === 'number' ? data.fees : null,

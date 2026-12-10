@@ -82,6 +82,8 @@ export interface VerifyPaymentResult {
   currency: string;
   /** The buyer's email, as confirmed by the provider — never trusted from the client. See docs/commerce-foundation.md's email-collection note. */
   customerEmail: string | null;
+  /** The buyer's phone as the provider recorded it (Paystack: customer.international_format_phone or customer.phone, often the mobile money number) — used only, hashed, for ad conversion matching. Optional: absent when the provider has none. */
+  customerPhone?: string | null;
   /**
    * The provider's own reference for this transaction — should equal
    * the `purchaseReference` verifyPayment() was called with, since
