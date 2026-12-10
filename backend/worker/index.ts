@@ -360,6 +360,7 @@ import { handlePendingOrderFollowupOptOut } from '../routes/customer/pendingOrde
 import { sendDuePendingOrderFollowups } from '../services/customer/pendingOrderFollowupService';
 import { handleSitemap } from '../routes/sitemap';
 import { sendDueCourseLessons } from '../services/emailCourseService';
+import { sendDueScheduledCampaigns } from '../services/campaignService';
 import { handleGseCourseIndex, handleGseCourseRedirect } from '../routes/gse-course';
 import { runScheduledCleanup as runAiGatewayRetentionCleanup } from '../services/ai/retentionCleanupService';
 import { runAnalyticsRetentionSweep } from '../services/admin/analyticsRetentionService';
@@ -1003,6 +1004,33 @@ export default {
             actorId: null,
             action: 'cron.heartbeat',
             entityType: 'purchase_followups',
+            entityId: null,
+            metadata: { ok: false, error: message },
+          });
+        })
+    );
+
+    // Newsletter campaigns scheduled for a set time (migration 0065).
+    ctx.waitUntil(
+      sendDueScheduledCampaigns(env, logger, ctx)
+        .then((result) =>
+          recordAuditEvent(env, logger, {
+            actorType: 'system',
+            actorId: null,
+            action: 'cron.heartbeat',
+            entityType: 'scheduled_campaigns',
+            entityId: null,
+            metadata: { ok: true, ...result },
+          })
+        )
+        .catch((err) => {
+          const message = err instanceof Error ? err.message : String(err);
+          logger.error('scheduled_campaigns.run_failed', { error: message });
+          return recordAuditEvent(env, logger, {
+            actorType: 'system',
+            actorId: null,
+            action: 'cron.heartbeat',
+            entityType: 'scheduled_campaigns',
             entityId: null,
             metadata: { ok: false, error: message },
           });
