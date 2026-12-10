@@ -7,3 +7,5 @@ node_modules/
 .wrangler/
 __pycache__/
 social-media/_tools/voice-cache/
+social-media/tiktok/**/*.mp4
+social-media/tiktok/*.zip
