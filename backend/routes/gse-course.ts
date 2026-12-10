@@ -90,7 +90,7 @@ async function renderGseCourseIndex(env: Env): Promise<Response> {
         <ol class="toc">
           ${DAYS.map(
             (day, i) =>
-              `<li class="toc__item"><span class="toc__number numeric">Day ${i + 1}</span><span class="toc__title"><strong>${escapeHtml(day.title)}</strong><br><span class="text-secondary text-small">${escapeHtml(day.detail)}</span></span></li>`
+              `<li class="toc__item"><span class="toc__number numeric" aria-hidden="true">${i + 1}</span><span class="toc__title"><strong>Day ${i + 1}: ${escapeHtml(day.title)}</strong><br><span class="text-secondary text-small">${escapeHtml(day.detail)}</span></span></li>`
           ).join('\n          ')}
         </ol>
         <p class="text-secondary text-small mt-4 text-center">Every lesson ends with one small, practical step, so by Day 5 you have compared brokers, know your fees and have a written plan.</p>
