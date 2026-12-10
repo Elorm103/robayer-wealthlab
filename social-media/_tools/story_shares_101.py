@@ -4,7 +4,7 @@ from story_lib import *
 GX, GY, C = 300, 780, 64
 cells = ''.join(f'<rect id="g{r*10+c}" x="{GX+c*C}" y="{GY+r*C}" width="{C-6}" height="{C-6}" rx="8" fill="#F3D77A"/>' for r in range(6) for c in range(10))
 grid = (f'<g id="co" class="fb" style="opacity:0"><rect x="{GX-24}" y="{GY-96}" width="{10*C+42}" height="{6*C+120}" rx="26" fill="#fff" stroke="{NV}" stroke-width="6"/>'
-        f'<text x="{GX+5*C-3}" y="{GY-36}" text-anchor="middle" font-family="Archivo Black" font-size="40" fill="{NV}">SUNRISE FOODS LTD</text>{cells}</g>')
+        f'<text x="{GX+5*C-3}" y="{GY-36}" text-anchor="middle" font-family="Archivo Black" font-size="40" fill="{NV}">LISTED ON THE GSE</text>{cells}</g>')
 mine = [0, 1, 10, 11]
 coin = f'<g id="coin" style="opacity:0"><circle cx="0" cy="0" r="44" fill="{GD}" stroke="#B8860B" stroke-width="6"/><text x="0" y="16" text-anchor="middle" font-family="Archivo Black" font-size="44" fill="{NV}">₵</text></g>'
 def arrow(id, d, col, a, b):
@@ -21,8 +21,8 @@ scene = (FLOOR + grid + up + dn + (f'<g id="gse" class="fb" style="opacity:0"><r
          book('bk', 500, 880, GSEBOOK, NV, w=420, h=554, img=GSEIMG) + person('kofi', 190, 1490))
 hl = ''.join(f"A('#g{i}',[{{fill:'#F3D77A'}},{{fill:'{GR}'}}],t+{0.3+k*0.15},0.3,true);" for k, i in enumerate(mine))
 beats = [
- dict(say="Did you know you can own a piece of real Ghanaian companies? Here is how shares work.", text="You can *own* / Ghanaian ^companies.^ / Here's how.", js=pop('kofi', 190, 1490)),
- dict(say="Picture a company, Sunrise Foods. Its ownership is cut into many small pieces. Each piece is a share.", text="A company is cut into / small pieces called / ~shares.~", js=show('co', 0.2, 0.5, True, 'scale(.6)') + arm('kofi', 'R', 68, -40, True, 0.6)),
+ dict(say="Did you know you can own a piece of Ghanaian companies, like M T N Ghana? Here is how shares work.", text="Own a piece of / companies like / ^MTN^ ^Ghana^", js=pop('kofi', 190, 1490)),
+ dict(say="Picture a company listed on the Ghana Stock Exchange. Its ownership is cut into many small pieces. Each piece is a share.", text="A company is cut into / small pieces called / ~shares.~", js=show('co', 0.2, 0.5, True, 'scale(.6)') + arm('kofi', 'R', 68, -40, True, 0.6)),
  dict(say="When you buy shares, you own a piece of that company.", text="Buy shares, / own a *piece* *of* *it.*", js=hl + arm('kofi', 'R', -40, 68) + face('kofi', 'wow', 'happy', True)),
  dict(say="If the company makes a profit, it may share some with its owners. That is called a dividend.", text="Profit shared with / owners = ^dividend^", js=f"A('#coin',[{{opacity:0,transform:'translate(620px,900px)'}},{{opacity:1,transform:'translate(620px,900px)'}},{{opacity:1,transform:'translate(250px,1240px)'}},{{opacity:0,transform:'translate(220px,1290px)'}}],t+0.4,2.2,true);" + face('kofi', 'happy', 'wow') + arm('kofi', 'L', 112, 200, True, 1.8)),
  dict(say="And if the company grows, your shares can become worth more.", text="Company grows, / shares can be / worth *more.*", js=hide('co') + show('up', 0.3) + arm('kofi', 'L', 200, 112)),
