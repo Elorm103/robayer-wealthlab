@@ -900,7 +900,7 @@ async function completeVerifiedPurchase(
   env: Env,
   logger: Logger,
   session: PurchaseSessionRow,
-  verifyResult: { customerEmail: string | null },
+  verifyResult: { customerEmail: string | null; customerPhone?: string | null },
   product: { title: string; taxBehavior: string },
   providerReference: string
 ): Promise<void> {
@@ -1047,6 +1047,7 @@ async function completeVerifiedPurchase(
     purchaseReference: providerReference,
     eventSourceUrl: `${env.SITE_BASE_URL}/checkout/callback/?ref=${encodeURIComponent(providerReference)}`,
     customerEmail: verifyResult.customerEmail,
+    customerPhone: verifyResult.customerPhone ?? null,
     amountPesewas: session.amountPesewas,
     currency: session.currency,
     productTitle: product.title,

@@ -37,3 +37,30 @@ export async function hashExternalId(customerId: number | null | undefined): Pro
   if (customerId === null || customerId === undefined) return null;
   return sha256Hex(String(customerId));
 }
+
+/**
+ * Meta's documented normalization for a phone identifier: digits only,
+ * including the country code, no leading "+" or zeros, then SHA-256
+ * hex. Ghanaian local numbers ("024 123 4567", 10 digits with a
+ * leading 0, or 9 digits without it) get Ghana's 233 country code;
+ * "+233…"/"00233…"/"233…" forms are kept as-is minus the prefix.
+ * Anything that doesn't look like a real phone number (fewer than 9
+ * digits) returns null rather than a meaningless hash.
+ */
+export function normalizePhone(phone: string | null | undefined): string | null {
+  if (!phone) return null;
+  let digits = phone.replace(/\D/g, '');
+  if (digits.startsWith('00')) digits = digits.slice(2);
+  if (digits.length === 10 && digits.startsWith('0')) digits = '233' + digits.slice(1);
+  else if (digits.length === 9 && !digits.startsWith('0')) digits = '233' + digits;
+  digits = digits.replace(/^0+/, '');
+  if (digits.length < 9 || digits.length > 15) return null;
+  return digits;
+}
+
+/** SHA-256 of normalizePhone()'s output; null when there is no usable phone number. */
+export async function hashPhone(phone: string | null | undefined): Promise<string | null> {
+  const normalized = normalizePhone(phone);
+  if (!normalized) return null;
+  return sha256Hex(normalized);
+}
