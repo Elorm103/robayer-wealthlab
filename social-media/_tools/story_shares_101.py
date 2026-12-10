@@ -21,13 +21,13 @@ scene = (FLOOR + grid + up + dn + (f'<g id="gse" class="fb" style="opacity:0"><r
          book('bk', 470, 760, GSEBOOK, NV, w=460, h=607, img=GSEIMG) + person('kofi', 190, 1490))
 hl = ''.join(f"A('#g{i}',[{{fill:'#F3D77A'}},{{fill:'{GR}'}}],t+{0.3+k*0.15},0.3,true);" for k, i in enumerate(mine))
 beats = [
- dict(say="Ever wondered how shares work in Ghana? Let me make it simple.", text="How do *shares* / work in ^Ghana?^", js=pop('kofi', 190, 1490)),
+ dict(say="Did you know you can own a piece of real Ghanaian companies? Here is how shares work.", text="You can *own* / Ghanaian ^companies.^ / Here's how.", js=pop('kofi', 190, 1490)),
  dict(say="Picture a company, Sunrise Foods. Its ownership is cut into many small pieces. Each piece is a share.", text="A company is cut into / small pieces called / ~shares.~", js=show('co', 0.2, 0.5, True, 'scale(.6)') + arm('kofi', 'R', 68, -40, True, 0.6)),
  dict(say="When you buy shares, you own a piece of that company.", text="Buy shares, / own a *piece* *of* *it.*", js=hl + arm('kofi', 'R', -40, 68) + face('kofi', 'wow', 'happy', True)),
  dict(say="If the company makes a profit, it may share some with its owners. That is called a dividend.", text="Profit shared with / owners = ^dividend^", js=f"A('#coin',[{{opacity:0,transform:'translate(620px,900px)'}},{{opacity:1,transform:'translate(620px,900px)'}},{{opacity:1,transform:'translate(250px,1240px)'}},{{opacity:0,transform:'translate(220px,1290px)'}}],t+0.4,2.2,true);" + face('kofi', 'happy', 'wow') + arm('kofi', 'L', 112, 200, True, 1.8)),
  dict(say="And if the company grows, your shares can become worth more.", text="Company grows, / shares can be / worth *more.*", js=hide('co') + show('up', 0.3) + arm('kofi', 'L', 200, 112)),
  dict(say="But prices can also fall, and not every company pays dividends. That's why you learn before you invest.", text="Prices can ~fall~ too. / *Learn* before / you invest.", js=hide('up') + show('dn', 0.3) + face('kofi', 'sad', 'happy')),
  dict(say="In Ghana, you buy shares on the Ghana Stock Exchange, through a licensed broker.", text="Buy on the ^GSE^ / through a *licensed* / *broker.*", js=hide('dn') + show('gse', 0.3) + face('kofi', 'happy', 'sad')),
- dict(say="Our ebook, Understanding the Ghana Stock Exchange, explains it all, step by step. Get it from the link in our bio.", text="Learn it step by step / in our ^ebook^ 📘", js=hide('gse') + show('bk', 0.3, 0.5, True, 'translateY(60px) rotate(-6deg)') + arm('kofi', 'R', 68, -50)),
+ dict(say="There is a lot more to know before you buy your first share. Get the full beginner's guide, Understanding the Ghana Stock Exchange. Link in our bio.", text="Know *more* before / you buy. Get the / ^beginner's^ ^guide^ 📘", js=hide('gse') + show('bk', 0.3, 0.5, True, 'translateY(60px) rotate(-6deg)') + arm('kofi', 'R', 68, -50)),
 ]
 json.dump(dict(scene=scene, beats=beats, css=".handle{top:168px;left:auto;right:80px;font-size:34px;color:#1E2A3F;text-shadow:none}"), open(os.path.join(os.path.dirname(__file__), 'story_shares_101.json'), 'w'), ensure_ascii=False); print('ok')
