@@ -14,7 +14,6 @@
   "currentSavingsQuestionId": "currentSavings",
   "rateQuestionId": "expectedRate",
   "relatedCalculators": ["savings-goal", "investment-growth"],
-  "relatedServices": ["investment-education", "financial-education"],
-  "includeTreasuryBillArticle": true,
-  "consultationCategory": "investment-education"
+  "relatedGuides": ["real-estate-investing", "fixed-deposits"],
+  "includeTreasuryBillArticle": true
 }

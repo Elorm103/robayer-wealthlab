@@ -47,3 +47,8 @@ export function generateReviewReminderOptOutToken(): string {
 export function generatePurchaseFollowupOptOutToken(): string {
   return randomHex();
 }
+
+/** The unpaid-checkout reminder's opt-out link token (pending_order_followup_opt_outs.token). Same generator and long-lived reasoning as the two above, keyed by email because an unpaid checkout has no customer account. */
+export function generatePendingOrderFollowupOptOutToken(): string {
+  return randomHex();
+}

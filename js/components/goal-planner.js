@@ -7,23 +7,22 @@
  * and receives a recommendation built entirely from structured mappings:
  * a suggested monthly savings figure (via window.RobayerCalc —
  * the exact same function the Savings Goal calculator uses, never a
- * duplicated formula) plus the relevant calculator(s), service(s),
- * article, resources, and a consultation recommendation named in that
- * goal's own JSON. No backend, no AI, no APIs — every goal's JSON is a
+ * duplicated formula) plus the relevant calculator(s), Investment
+ * Centre guide(s), article, and resources named in that goal's own JSON. No backend, no AI, no APIs — every goal's JSON is a
  * static file fetched the same way `assets/config/site.json` already is.
  */
 
 // Slug -> {title, href} lookups. Deliberately hardcoded here rather than
-// a second fetch of content/services/*.json or content/calculators/*.json —
+// a second fetch of content/calculators/*.json —
 // the same "small, fixed, already-known set" reasoning already used by
 // consultation-form.js's category <select> options.
-var GOAL_PLANNER_SERVICES = {
-  'financial-education': { title: 'Financial Education', href: '/services/financial-education/' },
-  'investment-education': { title: 'Investment Education', href: '/services/investment-education/' },
-  'personal-financial-coaching': { title: 'Personal Financial Coaching', href: '/services/personal-financial-coaching/' },
-  'business-financial-advisory': { title: 'Business Financial Advisory', href: '/services/business-financial-advisory/' },
-  'retirement-planning-guidance': { title: 'Retirement Planning Guidance', href: '/services/retirement-planning-guidance/' },
-  'financial-literacy-workshops': { title: 'Financial Literacy Workshops', href: '/services/financial-literacy-workshops/' },
+var GOAL_PLANNER_GUIDES = {
+  'emergency-funds': { title: 'Emergency Funds', href: '/investment-centre/emergency-funds/' },
+  'fixed-deposits': { title: 'Fixed Deposits', href: '/investment-centre/fixed-deposits/' },
+  'treasury-bills': { title: 'Treasury Bills', href: '/investment-centre/treasury-bills/' },
+  'ghana-stock-exchange': { title: 'Ghana Stock Exchange (GSE)', href: '/investment-centre/ghana-stock-exchange/' },
+  'ssnit-and-pension-basics': { title: 'SSNIT & Pension Basics', href: '/investment-centre/ssnit-and-pension-basics/' },
+  'real-estate-investing': { title: 'Real Estate Investing', href: '/investment-centre/real-estate-investing/' },
 };
 
 var GOAL_PLANNER_CALCULATORS = {
@@ -61,9 +60,8 @@ function initGoalPlanner() {
   var resultOnTrack = resultStep.querySelector('[data-result-on-track]');
   var resultStats = resultStep.querySelector('[data-result-stats]');
   var resultCalculators = resultStep.querySelector('[data-result-calculators]');
-  var resultServices = resultStep.querySelector('[data-result-services]');
+  var resultGuides = resultStep.querySelector('[data-result-guides]');
   var resultArticle = resultStep.querySelector('[data-result-article]');
-  var resultConsultationLink = resultStep.querySelector('[data-result-consultation-link]');
   var startOverButtons = root.querySelectorAll('[data-goal-start-over]');
 
   var currentConfig = null;
@@ -283,8 +281,8 @@ function initGoalPlanner() {
       return entry ? tocItem(index, entry) : '';
     }).join('');
 
-    resultServices.innerHTML = config.relatedServices.map(function (slug, index) {
-      var entry = GOAL_PLANNER_SERVICES[slug];
+    resultGuides.innerHTML = config.relatedGuides.map(function (slug, index) {
+      var entry = GOAL_PLANNER_GUIDES[slug];
       return entry ? tocItem(index, entry) : '';
     }).join('');
 
@@ -294,8 +292,6 @@ function initGoalPlanner() {
     } else {
       resultArticle.hidden = true;
     }
-
-    resultConsultationLink.href = '/consultation/?category=' + encodeURIComponent(config.consultationCategory);
 
     goToStep('result');
   }

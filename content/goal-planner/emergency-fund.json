@@ -15,7 +15,6 @@
   "currentSavingsQuestionId": "currentSavings",
   "rateQuestionId": "expectedRate",
   "relatedCalculators": ["savings-goal"],
-  "relatedServices": ["financial-education"],
-  "includeTreasuryBillArticle": true,
-  "consultationCategory": "financial-education"
+  "relatedGuides": ["emergency-funds", "fixed-deposits"],
+  "includeTreasuryBillArticle": true
 }

@@ -111,6 +111,8 @@ export interface ProductRecord {
   coverPublicUrl: string | null;
   thumbnailMediaId: number | null;
   thumbnailPublicUrl: string | null;
+  /** The small copy the media library made when the cover was uploaded, if it made one. Use displayCoverUrl() to pick an image. */
+  coverThumbnailUrl: string | null;
   previewMediaId: number | null;
   previewPublicUrl: string | null;
   ogMediaId: number | null;
@@ -166,6 +168,7 @@ interface ProductRow {
   cover_public_url: string | null;
   thumbnail_media_id: number | null;
   thumbnail_public_url: string | null;
+  cover_thumbnail_url: string | null;
   preview_media_id: number | null;
   preview_public_url: string | null;
   og_media_id: number | null;
@@ -194,7 +197,7 @@ const PRODUCT_SELECT_COLUMNS = `
   p.sale_price_pesewas, p.sale_enabled, p.sale_starts_at, p.sale_ends_at,
   p.pricing_model, p.tax_behavior, p.sku, p.version, p.language, p.estimated_reading_time, p.author,
   p.cover_media_id, cover.public_url AS cover_public_url,
-  p.thumbnail_media_id, thumb.public_url AS thumbnail_public_url,
+  p.thumbnail_media_id, thumb.public_url AS thumbnail_public_url, cover.thumbnail_public_url AS cover_thumbnail_url,
   p.preview_media_id, preview.public_url AS preview_public_url,
   p.og_media_id, og.public_url AS og_public_url,
   p.featured, p.bestseller, p.new_release, p.tags, p.max_downloads, p.download_expires_days,
@@ -240,6 +243,7 @@ function fromRow(row: ProductRow): Omit<ProductRecord, 'files' | 'gallery' | 're
     coverPublicUrl: row.cover_public_url,
     thumbnailMediaId: row.thumbnail_media_id,
     thumbnailPublicUrl: row.thumbnail_public_url,
+    coverThumbnailUrl: row.cover_thumbnail_url,
     previewMediaId: row.preview_media_id,
     previewPublicUrl: row.preview_public_url,
     ogMediaId: row.og_media_id,
@@ -329,6 +333,16 @@ export function computeSaleState(
   };
 }
 
+/**
+ * The cover image to show on a page: the product's own thumbnail, else
+ * the small copy made at upload, else the full cover. Covers are uploaded
+ * at print size (up to 6.6 MB) and shown at 320px or less. Social
+ * previews keep using coverPublicUrl.
+ */
+export function displayCoverUrl(product: Pick<ProductRecord, 'thumbnailPublicUrl' | 'coverThumbnailUrl' | 'coverPublicUrl'>): string | null {
+  return product.thumbnailPublicUrl ?? product.coverThumbnailUrl ?? product.coverPublicUrl;
+}
+
 export interface HomepageFeaturedProduct {
   slug: string;
   title: string;
@@ -361,9 +375,10 @@ export async function getHomepageFeaturedProduct(env: Env): Promise<HomepageFeat
   const row = await env.DB.prepare(
     `SELECT p.slug, p.title, p.subtitle, p.short_description,
             p.price_pesewas, p.sale_price_pesewas, p.sale_enabled, p.sale_starts_at, p.sale_ends_at,
-            cover.public_url AS cover_public_url
+            COALESCE(thumb.public_url, cover.thumbnail_public_url, cover.public_url) AS cover_public_url
      FROM products p
      LEFT JOIN media_assets cover ON cover.id = p.cover_media_id
+     LEFT JOIN media_assets thumb ON thumb.id = p.thumbnail_media_id
      WHERE p.featured = 1 AND p.status = 'active' AND p.deleted_at IS NULL
      ORDER BY p.created_at DESC
      LIMIT 1`

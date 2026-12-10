@@ -67,7 +67,7 @@ async function toPublicShape(
     estimatedReadingTime: product.estimatedReadingTime,
     author: product.author,
     coverImage: product.coverPublicUrl,
-    thumbnailImage: product.thumbnailPublicUrl,
+    thumbnailImage: product.thumbnailPublicUrl ?? product.coverThumbnailUrl,
     previewImage: product.previewPublicUrl,
     featured: product.featured,
     bestseller: product.bestseller,

@@ -14,7 +14,6 @@
   "currentSavingsQuestionId": "currentSavings",
   "rateQuestionId": "expectedRate",
   "relatedCalculators": ["savings-goal", "investment-growth"],
-  "relatedServices": ["business-financial-advisory"],
-  "includeTreasuryBillArticle": true,
-  "consultationCategory": "business-financial-advisory"
+  "relatedGuides": ["fixed-deposits", "treasury-bills"],
+  "includeTreasuryBillArticle": true
 }

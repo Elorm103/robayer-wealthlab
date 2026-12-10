@@ -84,6 +84,8 @@ export const EMAIL_TEMPLATE_NAMES: readonly EmailTemplateName[] = [
   // gap alone rather than changing behavior for templates this
   // milestone didn't touch.
   'customer-purchase-followup',
+  // Listed so the owner can switch unpaid-checkout reminders off from the admin Settings page.
+  'customer-pending-order-followup',
 ];
 
 export interface MaintenanceModeValue {

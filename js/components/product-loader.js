@@ -636,9 +636,9 @@
         // still matters) on pages this Worker route doesn't own, and as
         // a safety net if the featured product changes in the narrow
         // window between the Worker's response and this fetch resolving.
-        const alreadyCorrect = coverImgEl && !coverImgEl.hidden && coverImgEl.src && coverImgEl.src.endsWith(featured.coverImage || ' ');
-        if (coverImgEl && featured.coverImage && !alreadyCorrect) {
-          revealCover(coverImgEl, placeholderEl, featured.coverImage);
+        const alreadyCorrect = coverImgEl && !coverImgEl.hidden && coverImgEl.src && coverImgEl.src.endsWith((featured.thumbnailImage || featured.coverImage) || ' ');
+        if (coverImgEl && (featured.thumbnailImage || featured.coverImage) && !alreadyCorrect) {
+          revealCover(coverImgEl, placeholderEl, (featured.thumbnailImage || featured.coverImage));
         }
       });
     });

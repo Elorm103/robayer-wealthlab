@@ -36,7 +36,7 @@ import type { Env } from '../worker/env';
 import type { Logger } from '../utils/logger';
 import type { RouteParams } from '../worker/index';
 import * as productService from '../services/productService';
-import { isPubliclyListedStatus, computeSaleState } from '../services/productService';
+import { isPubliclyListedStatus, computeSaleState, displayCoverUrl } from '../services/productService';
 import type { ProductRecord } from '../services/productService';
 import { listPublicReviews, getReviewSummary } from '../services/reviewService';
 
@@ -298,7 +298,7 @@ async function renderProductCard(env: Env, product: Omit<ProductRecord, 'files' 
   if (!isUpcoming && product.pricePesewas === 0) badges.push('<span class="badge badge--success mb-2">Free</span>');
 
   const coverStyle = product.coverPublicUrl
-    ? ` style="background-image:url('${escapeHtml(product.coverPublicUrl)}');background-size:cover;background-position:center;"`
+    ? ` style="background-image:url('${escapeHtml(displayCoverUrl(product))}');background-size:cover;background-position:center;"`
     : '';
 
   const priceLabel = isUpcoming || product.pricePesewas === null ? null : product.pricePesewas === 0 ? 'Free' : formatGHS(product.pricePesewas / 100);
@@ -405,7 +405,7 @@ async function renderBooksIndex(env: Env): Promise<Response> {
     ? `
     <section class="section bg-navy" aria-labelledby="featured-book-heading">
       <div class="container feature-banner">
-        <div class="book-card__cover book-card__cover--compact" aria-hidden="true"${featured.coverPublicUrl ? ` style="background-image:url('${escapeHtml(featured.coverPublicUrl)}');background-size:cover;background-position:center;"` : ''}></div>
+        <div class="book-card__cover book-card__cover--compact" aria-hidden="true"${featured.coverPublicUrl ? ` style="background-image:url('${escapeHtml(displayCoverUrl(featured))}');background-size:cover;background-position:center;"` : ''}></div>
         <div>
           <span class="eyebrow feature-banner__eyebrow">Featured eBook</span>
           <h2 id="featured-book-heading" class="mt-2 mb-2 feature-banner__title">${escapeHtml(featured.title)}</h2>
@@ -1078,7 +1078,7 @@ export async function renderBookDetail(env: Env, slug: string, options: BookDeta
       : '';
 
   const coverStyle = product.coverPublicUrl
-    ? ` style="background-image:url('${escapeHtml(product.coverPublicUrl)}');background-size:cover;background-position:center;"`
+    ? ` style="background-image:url('${escapeHtml(displayCoverUrl(product))}');background-size:cover;background-position:center;"`
     : '';
 
   // No real cover image exists yet for any product (docs/flagship-cover-design-brief.md
@@ -1297,7 +1297,7 @@ export async function renderBookDetail(env: Env, slug: string, options: BookDeta
                 // Only rendered when a real cover exists: the typographic
                 // placeholder is unreadable at thumbnail size.
                 product.coverPublicUrl
-                  ? `<img class="book-hero__thumb" src="${escapeHtml(product.coverPublicUrl)}" alt="Cover of ${escapeHtml(product.title)}" width="96" height="128" fetchpriority="high">`
+                  ? `<img class="book-hero__thumb" src="${escapeHtml(displayCoverUrl(product))}" alt="Cover of ${escapeHtml(product.title)}" width="96" height="128" fetchpriority="high">`
                   : ''
               }
               <div class="book-hero__title-text">
