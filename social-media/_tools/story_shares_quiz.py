@@ -13,7 +13,7 @@ cd = ''.join(f'<g id="n{k}" class="fb" style="opacity:0"><circle cx="560" cy="13
 scene = ('<defs><filter id="sh"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-opacity=".15"/></filter></defs>' + FLOOR +
          card('c1', 1, ["“Shares are only", "for rich people.”"]) + card('c2', 2, ["“Share prices can go", "down as well as up.”"]) +
          card('c3', 3, ["“Every listed company", "pays dividends.”"]) +
-         stamp('s1', 'MYTH', RD) + stamp('s2', 'FACT', GR) + stamp('s3', 'MYTH', RD) + book('bk', 470, 720, GSEBOOK, NV, w=440, h=600) + cd + person('ama', 230, 1490, shirt=GD, sleeve='#F0C445', girl=True))
+         stamp('s1', 'MYTH', RD) + stamp('s2', 'FACT', GR) + stamp('s3', 'MYTH', RD) + book('bk', 470, 720, GSEBOOK, NV, w=460, h=607, img=GSEIMG) + cd + person('ama', 230, 1490, shirt=GD, sleeve='#F0C445', girl=True))
 def count(): return ''.join(f"A('#n{k}',[{{opacity:0,transform:'scale(.4)'}},{{opacity:1,transform:'scale(1)'}},{{opacity:1,transform:'scale(1)'}},{{opacity:0,transform:'scale(1.3)'}}],t+{i}*d/3,d/3,true);" for i, k in enumerate((3, 2, 1))) + face('ama', 'wow', 'happy')
 def slam(id): return f"A('#{id}',[{{opacity:0,transform:'scale(2.2)'}},{{opacity:1,transform:'scale(.95)'}},{{opacity:1,transform:'scale(1)'}}],t,0.35,true,'ease-in');"
 beats = [

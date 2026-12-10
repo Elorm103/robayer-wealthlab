@@ -16,7 +16,7 @@ scene = (FLOOR + stones +
          card('c2', 2, 'PICK A LICENSED BROKER', ['Licensed by the SEC Ghana,', 'a member of the GSE.'], ic_badge) +
          card('c3', 3, 'OPEN YOUR ACCOUNT', ['Bring your Ghana Card.', 'Shares are held in your name.'], ic_card) +
          card('c4', 4, 'FUND IT, PLACE AN ORDER', ['Start with what you can afford.', 'Spread your money out.'], ic_order) +
-         book('bk', 240, 720, GSEBOOK, NV, w=440, h=600) + person('ama', SX[0], 1490, shirt=GD, sleeve='#F0C445', girl=True))
+         book('bk', 230, 700, GSEBOOK, NV, w=460, h=607, img=GSEIMG) + person('ama', SX[0], 1490, shirt=GD, sleeve='#F0C445', girl=True))
 def go(i): return move('ama', SX[i-1], 1490, SX[i], 1490, 0, 1.0) + f"A('#sd{i+1}',[{{fill:'#fff'}},{{fill:'{GD}'}}],t+1.0,0.3,true);"
 beats = [
  dict(say="Want to buy your first shares in Ghana? Here are four simple steps.", text="Buy your first / ^shares^ in Ghana: / *4* *steps*", js=pop('ama', SX[0], 1490) + f"A('#sd1',[{{fill:'#fff'}},{{fill:'{GD}'}}],t+0.6,0.3,true);"),

@@ -18,7 +18,7 @@ scene = (FLOOR + grid + up + dn + (f'<g id="gse" class="fb" style="opacity:0"><r
    f'<path d="M430,1000 L690,880 L950,1000 Z" fill="{GD}"/>' + ''.join(f'<rect x="{460+i*100}" y="1020" width="40" height="190" fill="#fff"/>' for i in range(5)) +
    f'<rect x="420" y="1215" width="540" height="20" fill="{GD}"/><text x="690" y="1300" text-anchor="middle" font-family="Archivo Black" font-size="36" fill="#fff">GHANA STOCK EXCHANGE</text>'
    f'<text x="690" y="1350" text-anchor="middle" font-family="Oswald" font-size="34" fill="{GD}">via a licensed broker</text></g>') + coin +
-         book('bk', 480, 800, GSEBOOK, NV, w=440, h=600) + person('kofi', 190, 1490))
+         book('bk', 470, 760, GSEBOOK, NV, w=460, h=607, img=GSEIMG) + person('kofi', 190, 1490))
 hl = ''.join(f"A('#g{i}',[{{fill:'#F3D77A'}},{{fill:'{GR}'}}],t+{0.3+k*0.15},0.3,true);" for k, i in enumerate(mine))
 beats = [
  dict(say="Ever wondered how shares work in Ghana? Let me make it simple.", text="How do *shares* / work in ^Ghana?^", js=pop('kofi', 190, 1490)),

@@ -3,7 +3,7 @@ from story_lib import *
 POS = [(370, 610), (710, 610), (370, 1050), (710, 1050)]
 B = [(['STARTING', 'TO INVEST', 'WITH GH₵100'], GR, GD), (['TREASURY', 'BILLS MADE', 'SIMPLE'], '#8C2F2B', GD),
      (GSEBOOK, NV, GD), (['SMALL CEDIS,', 'BIG WEALTH'], '#B8860B', NV)]
-scene = FLOOR + ''.join(book(f'b{i+1}', x, y, l, c, a, w=300, h=410) for i, ((x, y), (l, c, a)) in enumerate(zip(POS, B))) + person('ama', 170, 1490, shirt=GD, sleeve='#F0C445', girl=True)
+scene = FLOOR + ''.join(book(f'b{i+1}', x, y, l, c, a, w=300, h=400, img={2: GSEIMG, 3: 'small-cedis-big-wealth'}.get(i)) for i, ((x, y), (l, c, a)) in enumerate(zip(POS, B))) + person('ama', 170, 1490, shirt=GD, sleeve='#F0C445', girl=True)
 state = [1, 1, 1, 1]
 def focus(k):
     global state
