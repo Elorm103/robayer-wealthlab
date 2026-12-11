@@ -44,10 +44,10 @@ for bi, b in enumerate(beats):
     toks = words(b['text']); n = sum(len(w)+1 for c, w in toks if c != 'br') or 1; acc = 0; spans = []
     for c, w in toks:
         if c == 'br': spans.append('<br>'); continue
-        wt = t + 0.92*d*acc/n; acc += len(w)+1
+        wt = -1.0 if bi == 0 else t + 0.92*d*acc/n; acc += len(w)+1  # hook: all words on screen from frame 1
         spans.append(f'<span class="{c}" data-t="{wt:.2f}">{H.escape(w)}</span> ')
     b['_t'] = t; b['_d'] = d
-    blocks.append((t, ''.join(spans)))
+    blocks.append((-1.0 if bi == 0 else t, ''.join(spans)))
     if b.get('js'): js.append(f'(function(t,d){{{b["js"]}}})({t:.2f},{d:.2f});')
     t += d + GAP + b.get('pause', 0)
 T = round(t + 1.5, 2)

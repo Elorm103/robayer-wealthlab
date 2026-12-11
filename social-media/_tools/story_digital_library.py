@@ -27,7 +27,7 @@ app_in = ''.join(show(f'a{i}', 0.15 + i * 0.32, 0.35, True, 'scale(.5)') for i i
 app_dim = ''.join(f"A('#a{i}',[{{opacity:1}},{{opacity:0.25}}],t+0.2,0.4,false);" for i in range(6))
 app_out = ''.join(hide(f'a{i}') for i in range(6))
 beats = [
- dict(say="Young Ghanaian, what is actually inside your phone?", text="What's *inside* / your ^phone?^", js=pop('kofi', 230, 1560) + show('phone', 0.2, 0.45, True, 'translateY(80px)') + arm('kofi', 'R', 68, -20, True)),
+ dict(say="Young Ghanaian, what is actually inside your phone?", text="What's *inside* / your ^phone?^", js="A('#kofi',[{transform:'" + T(230, 1560, 1) + "'},{transform:'" + T(230, 1560, 1) + "'}],t-0.6,0.01,true);" + show('phone', -0.6, 0.01, True, 'none') + arm('kofi', 'R', 68, -20, True)),  # whole scene on screen from frame 1
  dict(say="TikTok. WhatsApp. Music. Netflix. Photos. Games.", text="TikTok. WhatsApp. / Music. Netflix…", js=app_in),
  dict(say="But where is your financial knowledge?", text="But where is your / ~financial~ ~knowledge?~", js=app_dim + face('kofi', 'wow', 'happy', True) + arm('kofi', 'R', -20, 10)),
  dict(say="Your phone can do more than entertain you. It can be your personal money library.", text="Make your phone / your *money* ^library^ 📚", js=app_out + show('lib', 0.3) + ''.join(show(f'b{i+1}', 0.7 + i * 0.4, 0.4, True, 'translateY(60px)') for i in range(3)) + face('kofi', 'happy', 'wow')),
