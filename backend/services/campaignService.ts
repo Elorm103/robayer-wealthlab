@@ -408,6 +408,54 @@ export async function sendCampaign(
   return { ok: true, recipientCount };
 }
 
+export interface ScheduledSendResult {
+  due: number;
+  started: number;
+  refused: number;
+}
+
+/**
+ * Daily 06:00 Cron: sends every draft campaign whose scheduled_send_at
+ * has passed (migration 0065), as the admin who created it, through
+ * sendCampaign() — so the test-send requirement, recipient cap and
+ * atomic draft->sending guard all still apply. A campaign that is
+ * refused (no test sent, over the cap, no subscribers) has its schedule
+ * cleared and stays a draft, so it is never retried by surprise later;
+ * the refusal is written to the audit log.
+ */
+export async function sendDueScheduledCampaigns(env: Env, logger: Logger, ctx: ExecutionContext): Promise<ScheduledSendResult> {
+  const result: ScheduledSendResult = { due: 0, started: 0, refused: 0 };
+  const { results } = await env.DB.prepare(
+    `SELECT id, created_by AS createdBy FROM newsletter_campaigns
+     WHERE status = 'draft' AND deleted_at IS NULL
+       AND scheduled_send_at IS NOT NULL AND scheduled_send_at <= datetime('now')
+     ORDER BY scheduled_send_at, id`
+  ).all<{ id: number; createdBy: number }>();
+
+  for (const row of results) {
+    result.due += 1;
+    const outcome = await sendCampaign(env, logger, row.createdBy, row.id, ctx, { ip: null, userAgent: 'scheduled-send' });
+    if (outcome.ok) {
+      result.started += 1;
+      logger.info('campaign.scheduled_send_started', { campaignId: row.id, recipientCount: outcome.recipientCount });
+      continue;
+    }
+    result.refused += 1;
+    await env.DB.prepare(`UPDATE newsletter_campaigns SET scheduled_send_at = NULL, updated_at = datetime('now') WHERE id = ? AND status = 'draft'`)
+      .bind(row.id)
+      .run();
+    await auditService.record(env, logger, {
+      actorType: 'system',
+      actorId: null,
+      action: 'newsletter_campaign.scheduled_send_refused',
+      entityType: 'newsletter_campaign',
+      entityId: row.id,
+      metadata: { reason: outcome.reason, cap: outcome.cap ?? null, subscribedCount: outcome.subscribedCount ?? null },
+    });
+  }
+  return result;
+}
+
 export type ResumeOutcome = { ok: true; resumedCount: number } | { ok: false; reason: 'not_found' | 'not_sending' };
 
 export async function resumeCampaign(

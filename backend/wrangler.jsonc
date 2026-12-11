@@ -209,7 +209,7 @@
   "triggers": {
     // The second schedule sends unpaid-checkout reminders four times in the
     // day, Ghana time. worker/index.ts matches it by its exact text.
-    "crons": ["0 6 * * *", "0 9,13,17,20 * * *"]
+    "crons": ["0 6 * * *", "0 9,13,17,20 * * *", "0 7 * * *"]
   },
 
   // Queues — Version 5.0 Milestone 2.1. Added after production's first

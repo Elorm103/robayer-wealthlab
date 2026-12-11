@@ -360,6 +360,7 @@ import { handlePendingOrderFollowupOptOut } from '../routes/customer/pendingOrde
 import { sendDuePendingOrderFollowups } from '../services/customer/pendingOrderFollowupService';
 import { handleSitemap } from '../routes/sitemap';
 import { sendDueCourseLessons } from '../services/emailCourseService';
+import { sendDueScheduledCampaigns } from '../services/campaignService';
 import { handleGseCourseIndex, handleGseCourseRedirect } from '../routes/gse-course';
 import { runScheduledCleanup as runAiGatewayRetentionCleanup } from '../services/ai/retentionCleanupService';
 import { runAnalyticsRetentionSweep } from '../services/admin/analyticsRetentionService';
@@ -372,6 +373,37 @@ export type RouteParams = Record<string, string | undefined>;
 
 /** Must match the second entry of wrangler.jsonc's triggers.crons exactly. */
 const UNPAID_CHECKOUT_CRON = '0 9,13,17,20 * * *';
+/** Must match the third entry of wrangler.jsonc's triggers.crons exactly. */
+const CAMPAIGN_ONLY_CRON = '0 7 * * *';
+
+/** Sends due scheduled newsletter campaigns and records a cron heartbeat. */
+function runScheduledCampaigns(env: Env, logger: Logger, ctx: ExecutionContext): void {
+  ctx.waitUntil(
+    sendDueScheduledCampaigns(env, logger, ctx)
+      .then((result) =>
+        recordAuditEvent(env, logger, {
+          actorType: 'system',
+          actorId: null,
+          action: 'cron.heartbeat',
+          entityType: 'scheduled_campaigns',
+          entityId: null,
+          metadata: { ok: true, ...result },
+        })
+      )
+      .catch((err) => {
+        const message = err instanceof Error ? err.message : String(err);
+        logger.error('scheduled_campaigns.run_failed', { error: message });
+        return recordAuditEvent(env, logger, {
+          actorType: 'system',
+          actorId: null,
+          action: 'cron.heartbeat',
+          entityType: 'scheduled_campaigns',
+          entityId: null,
+          metadata: { ok: false, error: message },
+        });
+      })
+  );
+}
 
 // `ctx` (5th param) added in Version 2.1 Phase 6 (Newsletter
 // Campaigns) — the campaign send/resume handlers need
@@ -947,6 +979,13 @@ export default {
       return;
     }
 
+    // 07:00 run: only scheduled newsletter campaigns, so a campaign can
+    // go out at 07:00 as well as with the 06:00 daily jobs.
+    if (event.cron === CAMPAIGN_ONLY_CRON) {
+      runScheduledCampaigns(env, createLogger(generateRequestId(), 'scheduled campaigns'), ctx);
+      return;
+    }
+
     const logger = createLogger(generateRequestId(), 'scheduled review-reminders');
     // Version 3.5 Milestone (Executive Dashboard) - a real, queryable
     // "did the Cron actually run today" signal for the dashboard's
@@ -1008,6 +1047,9 @@ export default {
           });
         })
     );
+
+    // Newsletter campaigns scheduled for a set time (migration 0065).
+    runScheduledCampaigns(env, logger, ctx);
 
     // Free "Buy Your First GSE Share" email course — one lesson each
     // morning (services/emailCourseService.ts). Same heartbeat pattern.
