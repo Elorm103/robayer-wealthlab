@@ -10,7 +10,8 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { SELF, env } from 'cloudflare:test';
-import { isPaidAdVisit, orderReviewsForDisplay } from '../../routes/books';
+import { isPaidAdVisit, orderReviewsForDisplay, featuredReviewQuote } from '../../routes/books';
+import { findOrCreateCustomer } from '../../services/customer/identityService';
 
 const SLUG = 'understanding-the-ghana-stock-exchange';
 
@@ -170,5 +171,96 @@ describe('orderReviewsForDisplay', () => {
     const ordered = orderReviewsForDisplay(input);
     expect(ordered.map((r) => r.id)).toEqual([2, 1]);
     expect(input.map((r) => r.id)).toEqual([1, 2]);
+  });
+});
+
+const REAL_REVIEW =
+  "This book didn’t just teach me about the Ghana Stock Exchange, it helped me actually start investing. Wow! " +
+  'And I did. I bought my first 30 MTN Ghana shares and 10 GCB shares🔥🔥 That was the biggest thing for me.';
+
+async function seedReview(body: string, status: 'approved' | 'pending', rating = 5): Promise<void> {
+  const reference = `RWL-2026-${Math.floor(Math.random() * 900000 + 100000)}`;
+  const { customerId } = await findOrCreateCustomer(env as any, `reader-${reference}@example.com`, false);
+  const purchase = await env.DB.prepare(
+    `INSERT INTO purchase_sessions (purchase_reference, product_slug, product_id, product_title, amount_pesewas, currency, status, expires_at, customer_id)
+     VALUES (?, ?, ?, 'Understanding the Ghana Stock Exchange', 4999, 'GHS', 'verified', datetime('now', '+30 minutes'), ?)`
+  )
+    .bind(reference, SLUG, `prod-${SLUG}`, customerId)
+    .run();
+  const product = await env.DB.prepare('SELECT id FROM products WHERE slug = ?').bind(SLUG).first<{ id: number }>();
+  await env.DB.prepare(
+    'INSERT INTO product_reviews (product_id, customer_id, purchase_session_id, rating, body, status) VALUES (?, ?, ?, ?, ?, ?)'
+  )
+    .bind(product!.id, customerId, Number(purchase.meta.last_row_id), rating, body, status)
+    .run();
+}
+
+function heroSection(html: string): string {
+  return html.slice(html.indexOf('book-hero'), html.indexOf('about-heading'));
+}
+
+describe('GET /books/:slug/ — reader quote and free course under the buy box', () => {
+  it('shows the featured quote from an approved review right after the buy box', async () => {
+    await seedGseBook(true);
+    await seedReview(REAL_REVIEW, 'approved');
+    const hero = heroSection(await getPage());
+    const quoteAt = hero.indexOf('book-hero__quote');
+    expect(quoteAt).toBeGreaterThan(hero.indexOf('data-buy-button'));
+    expect(hero).toContain('It helped me actually start investing … I bought my first 30 MTN Ghana shares and 10 GCB shares.');
+    expect(hero).toContain('Verified buyer');
+    expect(hero).toContain('href="#reviews"');
+  });
+
+  it('shows no quote when the only matching review is not approved', async () => {
+    await seedGseBook(true);
+    await seedReview(REAL_REVIEW, 'pending');
+    expect(heroSection(await getPage())).not.toContain('book-hero__quote');
+  });
+
+  it('shows no quote when no approved review contains the quoted words', async () => {
+    await seedGseBook(true);
+    await seedReview('Clear, practical and Ghana-specific. Highly recommended.', 'approved');
+    expect(heroSection(await getPage())).not.toContain('book-hero__quote');
+  });
+
+  it('offers the free course link to organic and paid visitors alike', async () => {
+    await seedGseBook(true);
+    for (const query of ['', '?fbclid=IwAR0abc123']) {
+      const hero = heroSection(await getPage(query));
+      expect(hero).toContain('<a href="/gse-course/">Start the free 5-day GSE course</a>');
+      expect(hero.indexOf('/gse-course/')).toBeGreaterThan(hero.indexOf('data-buy-button'));
+    }
+  });
+
+  it('keeps the quote and course link inside the sales-only block', async () => {
+    await seedGseBook(true);
+    await seedReview(REAL_REVIEW, 'approved');
+    const hero = heroSection(await getPage());
+    const salesBlockAt = hero.lastIndexOf('<div data-sales-mode>', hero.indexOf('book-hero__quote'));
+    const salesBlockEnd = hero.indexOf('</div>', hero.indexOf('book-hero__course'));
+    expect(salesBlockAt).toBeGreaterThan(hero.indexOf('data-buy-button'));
+    expect(hero.slice(salesBlockAt, salesBlockEnd)).toContain('book-hero__course');
+  });
+});
+
+describe('featuredReviewQuote', () => {
+  it('joins the verbatim fragments with an ellipsis and capitalises the first letter', () => {
+    expect(featuredReviewQuote(SLUG, [{ rating: 5, body: REAL_REVIEW }])).toBe(
+      'It helped me actually start investing … I bought my first 30 MTN Ghana shares and 10 GCB shares.'
+    );
+  });
+
+  it('needs every fragment in the same review, rated 4 or 5', () => {
+    expect(
+      featuredReviewQuote(SLUG, [
+        { rating: 5, body: 'it helped me actually start investing' },
+        { rating: 5, body: 'I bought my first 30 MTN Ghana shares and 10 GCB shares' },
+      ])
+    ).toBeNull();
+    expect(featuredReviewQuote(SLUG, [{ rating: 3, body: REAL_REVIEW }])).toBeNull();
+  });
+
+  it('returns null for a book with no featured quote', () => {
+    expect(featuredReviewQuote('treasury-bills-made-simple', [{ rating: 5, body: REAL_REVIEW }])).toBeNull();
   });
 });
