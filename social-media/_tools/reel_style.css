@@ -38,3 +38,5 @@ h1.b{font-size:96px}
 .n{width:92px;height:92px;font-size:44px}
 .sc h2{font-size:92px}
 .tag{align-self:flex-start}
+@keyframes first{0%{opacity:1;transform:scale(1)}90%{opacity:1;transform:scale(1.04)}100%{opacity:0;transform:scale(1.04)}}
+.sc.hk{transform-origin:left center}.sc.hk h1{font-size:132px}.sc.hk .tag{font-size:36px}

@@ -9,7 +9,13 @@ from chatterbox.tts import ChatterboxTTS
 m = ChatterboxTTS.from_pretrained(device="cpu"); REF = os.path.join(HERE, 'voice-ref/robayer-voice.wav')
 logo = 'data:image/png;base64,' + __import__('base64').b64encode(open(os.path.join(SM, '..', 'assets/branding/logo/logo-mark-dark.png'), 'rb').read()).decode()
 dur = lambda f: float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',f]))
+CACHE = os.path.join(HERE, 'voice-cache'); os.makedirs(CACHE, exist_ok=True)
 def say(text, path):
+    import hashlib, shutil
+    c = os.path.join(CACHE, 'b' + hashlib.sha1(text.encode()).hexdigest()[:16] + '.wav')
+    if os.path.exists(c): shutil.copy(c, path); return dur(path)
+    d = _say(text, path); shutil.copy(path, c); return d
+def _say(text, path):
     words = len(text.split()); limit = 0.75*words + 2.5
     for attempt in range(3):
         w = m.generate(text, audio_prompt_path=REF, exaggeration=0.5, cfg_weight=0.5)
@@ -40,8 +46,9 @@ for key in keys:
         s['_times'] = times
     T = round(t + 1.8, 2)
     for si, s in enumerate(slides):
-        a = max(0, s['_times'][0] - 0.25); b = (slides[si+1]['_times'][0] - 0.25) if si + 1 < len(slides) else T
-        anim = f"animation:{'stay' if si == len(slides)-1 else 'show'} {b-a:.2f}s {a:.2f}s both"
+        a = 0 if si == 0 else max(0, s['_times'][0] - 0.25); b = (slides[si+1]['_times'][0] - 0.25) if si + 1 < len(slides) else T
+        # Hook: fully on screen from the very first frame (no fade-in), with a slow push-in, so scrollers see the point at once.
+        anim = f"animation:{'stay' if si == len(slides)-1 else ('first' if si == 0 else 'show')} {b-a:.2f}s {a:.2f}s both"
         if s['type'] == 'hook': inner = f'<div class="tag">{s["tag"]}</div><h1>{s["h"]}</h1>'
         elif s['type'] == 'big': inner = f'<h1 class="b">{s["h"]}</h1><div class="p">{s["p"]}</div>'
         elif s['type'] == 'cta': inner = f'<h1 class="b">{s["h"]}</h1><div class="cta">{s["btn"]}' + (f'<small>{s["small"]}</small>' if s['small'] else '') + '</div>'
@@ -49,7 +56,7 @@ for key in keys:
             off = 1 if s.get('say') else 0
             items = ''.join(f'<div class="li" style="animation:pop .45s {s["_times"][i+off]:.2f}s both"><span class="n">{i+1}</span><span>{it["t"]}</span></div>' for i, it in enumerate(s['items']))
             inner = f'<h2>{s["h"]}</h2>{items}'
-        html.append(f'<div class="sc" style="{anim}">{inner}</div>')
+        html.append(f'<div class="sc{" hk" if si == 0 and s["type"] == "hook" else ""}" style="{anim}">{inner}</div>')
     kente = '<svg viewBox="0 0 360 360" width="100%" height="100%" fill="none" stroke-linecap="round"><path d="M40 -10 C 120 120, 240 180, 380 190" stroke="#206F34" stroke-width="22"/><path d="M90 -10 C 160 90, 260 130, 380 135" stroke="#E6AF19" stroke-width="14"/><path d="M140 -10 C 200 60, 280 85, 380 85" stroke="#B5332E" stroke-width="8"/></svg>'
     page = f'<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body><div class="bar" style="animation:grow {T}s linear forwards"></div><div class="kente">{kente}</div><div class="top"><img src="LOGO"><div class="brand">ROBAYER<span>WEALTHLAB</span></div></div>{"".join(html)}<div class="foot">WHERE SMALL MONEY BUILDS BIG FUTURES</div></body></html>'
     hp = f'{tmp}/reel.html'; open(hp, 'w').write(page); silent = f'{tmp}/silent.mp4'
