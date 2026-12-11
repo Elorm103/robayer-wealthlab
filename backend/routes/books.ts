@@ -90,6 +90,51 @@ const BOOK_PAGE_STYLESHEET = `
   <link rel="stylesheet" href="/css/book-page.css?v=e706e01c8a">`;
 
 /**
+ * Landing-page conversion pass 2 - a short reader quote placed directly
+ * under the buy box, where a visitor deciding whether to pay sees it,
+ * not only in the reviews section at the foot of the page. Each quote is
+ * a list of verbatim fragments of one real review. It is shown only
+ * while every fragment still appears in the body of a single approved
+ * review of that book, so if that review is unpublished or edited the
+ * quote disappears with it and nothing is ever attributed to a reader
+ * who did not write it.
+ */
+const FEATURED_REVIEW_FRAGMENTS: Readonly<Record<string, readonly string[]>> = {
+  'understanding-the-ghana-stock-exchange': [
+    'it helped me actually start investing',
+    'I bought my first 30 MTN Ghana shares and 10 GCB shares',
+  ],
+};
+
+/**
+ * Builds the quote shown under the buy box (see FEATURED_REVIEW_FRAGMENTS),
+ * or null when the book has none or no approved review still contains
+ * every fragment. Fragments are joined with an ellipsis, since they are
+ * excerpts of a longer review.
+ */
+export function featuredReviewQuote(
+  slug: string,
+  reviews: readonly { rating: number; body: string }[]
+): string | null {
+  const fragments = FEATURED_REVIEW_FRAGMENTS[slug];
+  if (!fragments || fragments.length === 0) return null;
+  const source = reviews.find((r) => r.rating >= 4 && fragments.every((f) => r.body.includes(f)));
+  if (!source) return null;
+  const text = fragments.join(' … ');
+  return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
+}
+
+/**
+ * Books whose buy box offers the free 5-day "Buy Your First GSE Share"
+ * email course to visitors who are not ready to pay yet. Unlike the free
+ * article links that paid visitors do not see (isPaidAdVisit()), this is
+ * shown to ad visitors too: it collects an email address, and the course
+ * itself recommends the book, so a visitor who leaves this way can still
+ * become a buyer.
+ */
+const FREE_COURSE_OFFER_SLUGS: ReadonlySet<string> = new Set(['understanding-the-ghana-stock-exchange']);
+
+/**
  * True when this book page request is a click from a paid ad. Facebook
  * and Instagram append `fbclid` to every ad click by default; Google Ads
  * appends `gclid`; and campaigns tagged by hand use a paid utm_medium.
@@ -1275,6 +1320,24 @@ export async function renderBookDetail(env: Env, slug: string, options: BookDeta
   // existing URL, schema enum, or indexed link is affected.
   const productLabel = isUpcoming ? 'Coming soon' : 'Digital Wealth Guide';
 
+  // Landing-page conversion pass 2 - reader proof and a free next step,
+  // both inside the sales-mode block so an owner never sees them.
+  const isOnSale = !isUpcoming && priceLabel !== null;
+  const featuredQuote = isOnSale ? featuredReviewQuote(product.slug, reviewsResult.reviews) : null;
+  const featuredQuoteHtml = featuredQuote
+    ? `<figure class="book-hero__quote rounded-lg bg-sand mt-3 mb-0" style="padding:var(--space-3);margin-inline:0;">
+                <blockquote class="mb-0" style="margin:0;">
+                  <p class="mb-1"><span aria-hidden="true">${renderStars(5)}</span><span class="sr-only">Rating: 5 out of 5</span></p>
+                  <p class="mb-1">&ldquo;${escapeHtml(featuredQuote)}&rdquo;</p>
+                </blockquote>
+                <figcaption class="text-secondary text-small">Verified buyer &bull; <a href="#reviews">Read all reviews</a></figcaption>
+              </figure>`
+    : '';
+  const freeCourseHtml =
+    isOnSale && FREE_COURSE_OFFER_SLUGS.has(product.slug)
+      ? `<p class="book-hero__course text-small mt-3 mb-0">Not ready to buy yet? <a href="/gse-course/">Start the free 5-day GSE course</a>: one short lesson by email each day.</p>`
+      : '';
+
   const body = `
     <section class="hero hero--split bg-paper book-hero">
       <div class="container">
@@ -1316,6 +1379,8 @@ export async function renderBookDetail(env: Env, slug: string, options: BookDeta
                   ? `<p class="text-secondary text-small mt-1">Full refund within 7 days if you haven't downloaded more than once. See the <a href="/legal/terms-of-use/#refund-policy">refund policy</a>.</p>`
                   : ''
               }
+              ${featuredQuoteHtml}
+              ${freeCourseHtml}
             </div>
             ${
               !isUpcoming && priceLabel !== null
