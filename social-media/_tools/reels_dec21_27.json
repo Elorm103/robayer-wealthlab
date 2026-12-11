@@ -1,0 +1,663 @@
+{
+"2026-12-21/1": [
+{
+"type": "hook",
+"tag": "4 DAYS TO CHRISTMAS 🎄",
+"h": "The market wants you to <em>overspend</em>",
+"say": "Shops and markets are designed to make you buy more than you planned."
+},
+{
+"type": "list",
+"h": "Protect your pocket",
+"say": "",
+"items": [
+{
+"t": "Write your list <b>before</b> you leave home",
+"say": "Write your list before you leave home."
+},
+{
+"t": "Set a budget for each item",
+"say": "Set a budget for each item."
+},
+{
+"t": "Leave the extras for another day",
+"say": "And leave the nice to have extras for another day."
+}
+]
+},
+{
+"type": "cta",
+"h": "Free guide: <em>7 money mistakes</em>",
+"btn": "List person or see-and-buy? 👇",
+"small": "robayerwealthlab.com/free-guide",
+"say": "Get our free guide on the seven money mistakes that keep many Ghanaians broke. Are you a list person, or a see and buy person?"
+}
+],
+"2026-12-21/2": [
+{
+"type": "hook",
+"tag": "INVESTING IN GHANA 🇬🇭",
+"h": "<em>10 ways</em> to invest in Ghana",
+"say": "Here are ten ways to invest in Ghana."
+},
+{
+"type": "list",
+"h": "Your options",
+"say": "",
+"items": [
+{
+"t": "Shares · T-bills · Bonds",
+"say": "Shares, treasury bills, and government bonds."
+},
+{
+"t": "Fixed deposits · Mutual funds",
+"say": "Fixed deposits, and mutual funds."
+},
+{
+"t": "Money market · Real estate · Gold",
+"say": "Money market funds, real estate, and gold."
+},
+{
+"t": "Pensions · Emergency fund",
+"say": "Pensions, and your emergency fund."
+}
+]
+},
+{
+"type": "big",
+"h": "Each one is <em>different</em>",
+"p": "Different risks, time frames and costs.",
+"say": "Each one has different risks, time frames, and costs. Understand them before you decide."
+},
+{
+"type": "cta",
+"h": "Free <em>Ghana Investment Centre</em>",
+"btn": "Which one next? 👇",
+"small": "robayerwealthlab.com/investment-centre",
+"say": "Our free Ghana Investment Centre explains each one in plain language. Which should we explain next?"
+}
+],
+"2026-12-21/3": [
+{
+"type": "hook",
+"tag": "LET'S TALK 💬",
+"h": "What are you spending <em>most</em> on this Christmas?",
+"say": "What's the one thing you're spending the most on this Christmas?"
+},
+{
+"type": "list",
+"h": "Pick one",
+"say": "",
+"items": [
+{
+"t": "🍗 Food · 👗 Clothes",
+"say": "Food? Clothes?"
+},
+{
+"t": "🎁 Gifts · 🚌 Travelling home",
+"say": "Gifts? Travelling home?"
+},
+{
+"t": "⛪ Church & family contributions",
+"say": "Or church and family contributions?"
+}
+]
+},
+{
+"type": "cta",
+"h": "Tell us 👇",
+"btn": "Comment your answer",
+"small": "Free weekly tips: robayerwealthlab.com/newsletter",
+"say": "Tell us below. And join our free newsletter for weekly money tips."
+}
+],
+"2026-12-22/1": [
+{
+"type": "hook",
+"tag": "BONUS SEASON 💰",
+"h": "Got a bonus? <em>Save some first</em>",
+"say": "Got an end of year bonus or gift money? Save some first."
+},
+{
+"type": "list",
+"h": "Before you spend it",
+"say": "",
+"items": [
+{
+"t": "Decide how much to save",
+"say": "Decide how much to save, even a small portion."
+},
+{
+"t": "Move it <b>away</b> from spending money",
+"say": "Move it somewhere separate from your spending money."
+},
+{
+"t": "Enjoy the rest, guilt-free 🎉",
+"say": "Then enjoy the rest, guilt free."
+}
+]
+},
+{
+"type": "cta",
+"h": "Free <em>Savings Goal</em> calculator",
+"btn": "See how fast you'll get there",
+"small": "robayerwealthlab.com/calculators",
+"say": "Try our free savings goal calculator, and see how quickly you could reach your goal."
+}
+],
+"2026-12-22/2": [
+{
+"type": "hook",
+"tag": "GIFT IDEA 🎁👶🏾",
+"h": "The best gift for a child? <em>A head start</em>",
+"say": "The best gift for a child? A head start."
+},
+{
+"type": "list",
+"h": "GH₵50 a month from birth",
+"say": "",
+"items": [
+{
+"t": "Put in: <b>GH₵10,800</b> over 18 years",
+"say": "Fifty cedis a month for eighteen years is ten thousand, eight hundred cedis."
+},
+{
+"t": "At 10% a year: about <em>GH₵30,000</em>*",
+"say": "At ten percent a year, it could grow to about thirty thousand cedis."
+}
+]
+},
+{
+"type": "big",
+"h": "Time does the <em>work</em>",
+"p": "*Illustration only. Real returns vary and are not guaranteed.",
+"say": "That's the power of starting early. This is only an illustration, real returns vary."
+},
+{
+"type": "cta",
+"h": "Try your own <em>numbers</em>",
+"btn": "Free compound interest calculator",
+"small": "robayerwealthlab.com/calculators",
+"say": "Try your own numbers with our free compound interest calculator."
+}
+],
+"2026-12-22/3": [
+{
+"type": "hook",
+"tag": "MYTH OR FACT? 🤔",
+"h": "“Saving is only for people who <em>earn a lot</em>”",
+"say": "Myth or fact? Saving money is only for people who earn a lot."
+},
+{
+"type": "cta",
+"h": "<em>MYTH</em> or <em>FACT?</em>",
+"btn": "Comment your answer 👇",
+"small": "Answer tomorrow morning 😉",
+"say": "Comment myth, or fact. We'll share the answer tomorrow morning."
+}
+],
+"2026-12-23/1": [
+{
+"type": "hook",
+"tag": "ANSWER: MYTH ✅",
+"h": "Saving is a <em>habit</em>, not an income level",
+"say": "Yesterday's answer: myth. Saving is a habit, not an income level."
+},
+{
+"type": "list",
+"h": "Build the habit",
+"say": "",
+"items": [
+{
+"t": "Start with any amount, even <b>GH₵5</b>",
+"say": "Start with any amount, even five cedis."
+},
+{
+"t": "Save on the <b>same day</b> every week",
+"say": "Save on the same day every week."
+},
+{
+"t": "Increase it when your income grows",
+"say": "And increase it whenever your income grows."
+}
+]
+},
+{
+"type": "cta",
+"h": "Need help <em>sticking</em> to it?",
+"btn": "Personal financial coaching",
+"small": "robayerwealthlab.com/services",
+"say": "Want help building habits that stick? Check out our personal financial coaching."
+}
+],
+"2026-12-23/2": [
+{
+"type": "hook",
+"tag": "SCAM ALERT ⚠️",
+"h": "Scammers are busy in <em>December</em> too",
+"say": "Scammers are busy in December too. Protect yourself."
+},
+{
+"type": "list",
+"h": "Protect yourself",
+"say": "",
+"items": [
+{
+"t": "Never share your MoMo <b>PIN</b> or codes",
+"say": "Never share your mobile money PIN or codes, even with someone claiming to be from your network."
+},
+{
+"t": "“Wrong transfer”? <b>Check your balance</b> first",
+"say": "Got a wrong transfer message? Check your own balance first."
+},
+{
+"t": "Too-good-to-be-true deals? <em>Walk away</em>",
+"say": "And be careful of deals that look too good to be true."
+}
+]
+},
+{
+"type": "cta",
+"h": "<em>Share</em> this with someone",
+"btn": "Send it to your family 🙏🏾",
+"small": "robayerwealthlab.com/blog",
+"say": "Share this with someone who needs the reminder."
+}
+],
+"2026-12-23/3": [
+{
+"type": "hook",
+"tag": "LET'S TALK 💬",
+"h": "Travelling home for <em>Christmas?</em> 🚌✈️",
+"say": "Are you travelling home for Christmas this year?"
+},
+{
+"type": "big",
+"h": "Where will you be? 🇬🇭",
+"p": "Let's see how many regions we cover!",
+"say": "Tell us where you'll be spending Christmas. Let's see how many regions we cover!"
+},
+{
+"type": "cta",
+"h": "Safe <em>travels</em> 💚",
+"btn": "Comment your town 👇",
+"small": "Set a travel budget before you go 😉",
+"say": "Safe travels, and remember to set a travel budget before you go."
+}
+],
+"2026-12-24/1": [
+{
+"type": "hook",
+"tag": "CHRISTMAS EVE 🎄",
+"h": "Enjoy Christmas. Keep <em>January's money</em> safe",
+"say": "Enjoy Christmas fully, but keep January's money safe."
+},
+{
+"type": "list",
+"h": "Don't touch",
+"say": "",
+"items": [
+{
+"t": "🏠 Rent",
+"say": "Rent."
+},
+{
+"t": "🎒 School fees",
+"say": "School fees."
+},
+{
+"t": "🚌 Transport to work",
+"say": "Transport to work."
+},
+{
+"t": "💡 January bills",
+"say": "And bills due in January."
+}
+]
+},
+{
+"type": "cta",
+"h": "No regrets on <em>5th January</em> 😅",
+"btn": "Free goal planner",
+"small": "robayerwealthlab.com/goal-planner",
+"say": "The best Christmas is one you don't regret on the fifth of January."
+}
+],
+"2026-12-24/2": [
+{
+"type": "hook",
+"tag": "LAST-MINUTE GIFT 🎁📘",
+"h": "A gift that <em>grows</em> after Christmas",
+"say": "Still looking for a last minute gift? Give one that grows after Christmas."
+},
+{
+"type": "list",
+"h": "Give the knowledge to invest",
+"say": "",
+"items": [
+{
+"t": "A beginner's guide to the <b>GSE</b>",
+"say": "A beginner's guide to the Ghana Stock Exchange."
+},
+{
+"t": "Own a piece of Ghana's <em>biggest companies</em>",
+"say": "How to own a piece of Ghana's biggest companies."
+},
+{
+"t": "eBook: <b>delivered instantly</b> 😉",
+"say": "It's an e-book, so it's delivered instantly. No traffic, no queues."
+}
+]
+},
+{
+"type": "cta",
+"h": "<em>Understanding</em> the Ghana Stock Exchange",
+"btn": "Get it now 📘",
+"small": "robayerwealthlab.com/books",
+"say": "Understanding the Ghana Stock Exchange. Get it now."
+}
+],
+"2026-12-24/3": [
+{
+"type": "hook",
+"tag": "HAPPY CHRISTMAS EVE 🎄✨",
+"h": "Thank you for <em>growing</em> with us",
+"say": "Happy Christmas Eve! Thank you for learning, saving, and growing with us this year."
+},
+{
+"type": "big",
+"h": "Tonight, <em>rest</em> 💚💛",
+"p": "Celebrate. Enjoy the people you love.",
+"say": "Tonight, rest. Celebrate. Enjoy the people you love."
+},
+{
+"type": "cta",
+"h": "Where small money builds <em>big futures</em>",
+"btn": "Our eBooks for Ghana 📘",
+"small": "robayerwealthlab.com/books",
+"say": "And when you're ready to start the new year strong, our e-books are here for you."
+}
+],
+"2026-12-25/1": [
+{
+"type": "hook",
+"tag": "MERRY CHRISTMAS! 🎄🎉",
+"h": "Merry Christmas from <em>Robayer WealthLab</em>",
+"say": "Merry Christmas from all of us at Robayer WealthLab!"
+},
+{
+"type": "big",
+"h": "A joyful, <em>peaceful</em> Christmas",
+"p": "May the new year bring growth in every area of your life, including your finances. 💚💛",
+"say": "May the coming year bring growth in every area of your life, including your finances."
+},
+{
+"type": "cta",
+"h": "Enjoy today with the people you <em>love</em>",
+"btn": "Free tools & guides",
+"small": "robayerwealthlab.com",
+"say": "Enjoy today with the people you love."
+}
+],
+"2026-12-25/2": [
+{
+"type": "hook",
+"tag": "CHRISTMAS 💛",
+"h": "The best gifts <em>aren't bought</em>",
+"say": "The best gifts aren't bought."
+},
+{
+"type": "list",
+"h": "Like…",
+"say": "",
+"items": [
+{
+"t": "⏳ Time with family",
+"say": "Time with family."
+},
+{
+"t": "💪🏾 Good health",
+"say": "Good health."
+},
+{
+"t": "😌 Peace of mind",
+"say": "Peace of mind."
+},
+{
+"t": "📚 Knowledge that lasts",
+"say": "And knowledge that lasts a lifetime."
+}
+]
+},
+{
+"type": "cta",
+"h": "Money <em>protects</em> these, not replaces them",
+"btn": "What are you grateful for? 👇",
+"small": "robayerwealthlab.com/resources",
+"say": "Money is a tool to protect these things, not to replace them. What are you most grateful for this Christmas?"
+}
+],
+"2026-12-25/3": [
+{
+"type": "hook",
+"tag": "LET'S TALK 💬🎄",
+"h": "Best gift or best <em>moment</em> today?",
+"say": "What's the best gift you received today, or the best moment you had?"
+},
+{
+"type": "cta",
+"h": "Big or small, <em>share it</em> 👇",
+"btn": "Comment below",
+"small": "Free weekly tips: robayerwealthlab.com/newsletter",
+"say": "Big or small, share it below."
+}
+],
+"2026-12-26/1": [
+{
+"type": "hook",
+"tag": "BOXING DAY 🎁",
+"h": "Take <em>5 minutes</em> today",
+"say": "Happy Boxing Day! Now that the celebrations have calmed down, take five minutes today."
+},
+{
+"type": "list",
+"h": "Quick check",
+"say": "",
+"items": [
+{
+"t": "Check your MoMo & bank balances",
+"say": "Check your mobile money and bank balances."
+},
+{
+"t": "Add up what you spent",
+"say": "Add up what you spent over Christmas."
+},
+{
+"t": "Compare with your budget",
+"say": "And compare it with your budget."
+}
+]
+},
+{
+"type": "cta",
+"h": "No judgement, just <em>awareness</em>",
+"btn": "Free planning calculators",
+"small": "robayerwealthlab.com/calculators",
+"say": "No judgement, just awareness. It's the first step to a better next December."
+}
+],
+"2026-12-26/2": [
+{
+"type": "hook",
+"tag": "PARENTS 🎒",
+"h": "<em>School fees</em> are coming",
+"say": "Parents, January school fees are coming right after the most expensive month of the year."
+},
+{
+"type": "list",
+"h": "Get ahead of it",
+"say": "",
+"items": [
+{
+"t": "Find out the <b>exact fees</b> now",
+"say": "Find out the exact fees now."
+},
+{
+"t": "List books, uniforms, transport",
+"say": "List the other costs: books, uniforms, and transport."
+},
+{
+"t": "Set the money <em>aside</em> first",
+"say": "And set the money aside before New Year spending begins."
+}
+]
+},
+{
+"type": "cta",
+"h": "Plan your <em>family's</em> finances",
+"btn": "Financial education",
+"small": "robayerwealthlab.com/services",
+"say": "Want structured lessons on planning your family's finances? Check out our financial education services."
+}
+],
+"2026-12-26/3": [
+{
+"type": "hook",
+"tag": "BE HONEST 👀",
+"h": "How was your <em>Christmas spending?</em>",
+"say": "Be honest. How was your Christmas spending this year?"
+},
+{
+"type": "list",
+"h": "Pick one",
+"say": "",
+"items": [
+{
+"t": "A. Stayed on budget 💪🏾",
+"say": "A. Stayed on budget."
+},
+{
+"t": "B. A little over",
+"say": "B. A little over."
+},
+{
+"t": "C. Way over 😅",
+"say": "C. Way over."
+},
+{
+"t": "D. What budget? 🤣",
+"say": "D. What budget?"
+}
+]
+},
+{
+"type": "cta",
+"h": "Reply <em>A, B, C</em> or <em>D</em> 👇",
+"btn": "Comment below",
+"small": "robayerwealthlab.com/consultation",
+"say": "Reply below. And if you want help making next year your strongest yet, book a consultation."
+}
+],
+"2026-12-27/1": [
+{
+"type": "hook",
+"tag": "5 DAYS TO 2027 ✍🏾",
+"h": "Write your <em>money goals</em> today",
+"say": "Five days to twenty twenty seven. Don't wait for January. Write your money goals today."
+},
+{
+"type": "list",
+"h": "Write three",
+"say": "",
+"items": [
+{
+"t": "💰 One <b>savings</b> goal",
+"say": "One savings goal. How much, and by when?"
+},
+{
+"t": "📉 One <b>debt or spending</b> goal",
+"say": "One debt or spending goal."
+},
+{
+"t": "📈 One <b>learning or investing</b> goal",
+"say": "And one learning or investing goal."
+}
+]
+},
+{
+"type": "cta",
+"h": "Share <em>one goal</em> 👇",
+"btn": "Free goal planner",
+"small": "robayerwealthlab.com/goal-planner",
+"say": "Goals written down are easier to keep. Share one of yours below."
+}
+],
+"2026-12-27/2": [
+{
+"type": "hook",
+"tag": "2027 📈",
+"h": "Start investing in 2027, the <em>smart way</em>",
+"say": "Want twenty twenty seven to be the year you finally start investing? Follow this order."
+},
+{
+"type": "list",
+"h": "The order",
+"say": "",
+"items": [
+{
+"t": "1. Build your <b>emergency fund</b>",
+"say": "First, build your emergency fund."
+},
+{
+"t": "2. Learn each investment & its risks",
+"say": "Second, learn how each investment works, and its risks."
+},
+{
+"t": "3. Start <em>small</em>, stay consistent",
+"say": "Third, start small, and stay consistent."
+}
+]
+},
+{
+"type": "cta",
+"h": "You don't need a lot. You need a <em>plan</em>",
+"btn": "Small Cedis, Big Wealth 📘",
+"small": "robayerwealthlab.com/books",
+"say": "You don't need a lot of money. You need a plan. Our book, Small Cedis, Big Wealth, shows you the first step."
+}
+],
+"2026-12-27/3": [
+{
+"type": "hook",
+"tag": "SUNDAY MONEY RESET 🗓️",
+"h": "What a <em>week!</em> 🎄",
+"say": "Sunday money reset. What a week!"
+},
+{
+"type": "list",
+"h": "We covered",
+"say": "",
+"items": [
+{
+"t": "Christmas shopping & bonuses",
+"say": "Christmas shopping, and saving bonuses."
+},
+{
+"t": "Scams & gifts that grow",
+"say": "Scams, and gifts that grow."
+},
+{
+"t": "Planning for 2027",
+"say": "And planning for twenty twenty seven."
+}
+]
+},
+{
+"type": "cta",
+"h": "Which tip goes into <em>2027</em> with you?",
+"btn": "Tell us 👇",
+"small": "Team or church kick-off? robayerwealthlab.com/services",
+"say": "Which tip will you take into the new year? Tell us below."
+}
+]
+}
