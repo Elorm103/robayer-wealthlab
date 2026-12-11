@@ -66,7 +66,7 @@ R["2026-12-27/1"]=[hook("5 DAYS TO 2027 ✍🏾","Write your <em>money goals</em
  lst("Write three",[("💰 One <b>savings</b> goal","One savings goal. How much, and by when?"),("📉 One <b>debt or spending</b> goal","One debt or spending goal."),("📈 One <b>learning or investing</b> goal","And one learning or investing goal.")]),
  cta("Share <em>one goal</em> 👇","Free goal planner",U+"/goal-planner","Goals written down are easier to keep. Share one of yours below.")]
 R["2026-12-27/2"]=[hook("2027 📈","Start investing in 2027, the <em>smart way</em>","Want twenty twenty seven to be the year you finally start investing? Follow this order."),
- lst("The order",[("1. Build your <b>emergency fund</b>","First, build your emergency fund."),("2. Learn each investment & its risks","Second, learn how each investment works, and its risks."),("3. Start <em>small</em>, stay consistent","Third, start small, and stay consistent.")]),
+ lst("The order",[("Build your <b>emergency fund</b>","First, build your emergency fund."),("Learn each investment & its risks","Second, learn how each investment works, and its risks."),("Start <em>small</em>, stay consistent","Third, start small, and stay consistent.")]),
  cta("You don't need a lot. You need a <em>plan</em>","Small Cedis, Big Wealth 📘",U+"/books","You don't need a lot of money. You need a plan. Our book, Small Cedis, Big Wealth, shows you the first step.")]
 R["2026-12-27/3"]=[hook("SUNDAY MONEY RESET 🗓️","What a <em>week!</em> 🎄","Sunday money reset. What a week!"),
  lst("We covered",[("Christmas shopping & bonuses","Christmas shopping, and saving bonuses."),("Scams & gifts that grow","Scams, and gifts that grow."),("Planning for 2027","And planning for twenty twenty seven.")]),

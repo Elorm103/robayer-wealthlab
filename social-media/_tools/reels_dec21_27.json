@@ -605,15 +605,15 @@
 "say": "",
 "items": [
 {
-"t": "1. Build your <b>emergency fund</b>",
+"t": "Build your <b>emergency fund</b>",
 "say": "First, build your emergency fund."
 },
 {
-"t": "2. Learn each investment & its risks",
+"t": "Learn each investment & its risks",
 "say": "Second, learn how each investment works, and its risks."
 },
 {
-"t": "3. Start <em>small</em>, stay consistent",
+"t": "Start <em>small</em>, stay consistent",
 "say": "Third, start small, and stay consistent."
 }
 ]
