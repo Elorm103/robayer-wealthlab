@@ -1,6 +1,7 @@
 # Scroll-stopping cover text per Reel: (small line, BIG line, colour of big line: gold/red/green).
 # Each hook only promises what that Reel actually says.
 H = {
+"2026-12-13-5-evening-money-rule-01": ("Money Rule #1", "Pay yourself FIRST 💰", "gold"),
 "2026-12-09-gh50-challenge": ("GH₵50 a week =", "GH₵2,600 a year 😳", "gold"),
 "2026-12-10-1-morning-emergency-fund": ("Before you invest a cedi…", "DO THIS FIRST", "red"),
 "2026-12-10-2-afternoon-dividends": ("Get paid for", "owning shares 💸", "gold"),
