@@ -52,6 +52,7 @@ function initFulfilmentStatus() {
   const bundleUpsellEl = root.querySelector('[data-bundle-upsell]');
   const bundleUpsellCopyEl = root.querySelector('[data-bundle-upsell-copy]');
   const bundleUpsellCtaEl = root.querySelector('[data-bundle-upsell-cta]');
+  const nextBookEl = root.querySelector('[data-next-book]');
 
   const searchParams = new URLSearchParams(window.location.search);
   const reference = searchParams.get('ref');
@@ -148,6 +149,51 @@ function initFulfilmentStatus() {
     }
 
     showBundleUpsellIfEligible(status);
+    showNextBookIfEligible(status);
+  }
+
+  /**
+   * Post-purchase "next book" suggestion. status.nextBook is null unless
+   * the Worker (fulfilmentService.ts's computeNextBook()) decided,
+   * server-side, that this buyer does not already own the suggested
+   * book. Only renders what the server sent, as text (never HTML). The
+   * CTA is a plain link to the book's own page, where the normal
+   * checkout flow handles any purchase.
+   */
+  function showNextBookIfEligible(status) {
+    if (!nextBookEl || !status.nextBook) return;
+
+    const book = status.nextBook;
+    nextBookEl.querySelector('[data-next-book-title]').textContent = book.title;
+    nextBookEl.querySelector('[data-next-book-pitch]').textContent = book.pitch;
+    nextBookEl.querySelector('[data-next-book-price]').textContent = book.priceDisplay;
+    const regularEl = nextBookEl.querySelector('[data-next-book-regular]');
+    if (book.regularPriceDisplay) {
+      regularEl.textContent = book.regularPriceDisplay;
+      regularEl.hidden = false;
+    }
+    const ctaEl = nextBookEl.querySelector('[data-next-book-cta]');
+    ctaEl.href = `/books/${encodeURIComponent(book.slug)}/`;
+    ctaEl.textContent = `See ${book.title}`;
+    nextBookEl.hidden = false;
+
+    // Analytics only, so it must never break the page: a browser that
+    // blocks storage makes sessionStorage throw, and an exception here
+    // would stop showReady() before the Purchase event is tracked.
+    try {
+      if (window.RobayerTracking) {
+        const guardKey = 'robayer_next_book_viewed_' + status.purchaseReference;
+        if (!sessionStorage.getItem(guardKey)) {
+          sessionStorage.setItem(guardKey, '1');
+          window.RobayerTracking.track('NextBookViewed', {
+            content_ids: [book.slug],
+            content_name: book.title,
+          });
+        }
+      }
+    } catch (err) {
+      // Deliberately ignored - see the comment above.
+    }
   }
 
   /**

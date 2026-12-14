@@ -115,6 +115,20 @@
             <p class="mt-2 mb-3" data-bundle-upsell-copy>&nbsp;</p>
             <a href="#" class="btn btn--secondary" data-bundle-upsell-cta>Get the Complete Bundle</a>
           </div>
+
+          <!-- Post-purchase "next book" suggestion. Hidden by default;
+               js/components/fulfilment-status.js reveals it only when
+               the Worker's response includes status.nextBook, which
+               fulfilmentService.ts's computeNextBook() sets server-side
+               (never offered to someone who already owns that book).
+               The CTA is a plain link to the book's own page. -->
+          <div class="card mt-5 text-left" data-next-book hidden>
+            <span class="eyebrow">Your next step</span>
+            <p class="mt-2 mb-1"><strong data-next-book-title>&nbsp;</strong></p>
+            <p class="mb-2" data-next-book-pitch>&nbsp;</p>
+            <p class="mb-3"><strong data-next-book-price>&nbsp;</strong> <s class="text-secondary" data-next-book-regular hidden></s></p>
+            <a href="#" class="btn btn--secondary" data-next-book-cta>See the guide</a>
+          </div>
         </div>
 
         <!-- Unavailable / error state -->
@@ -180,7 +194,7 @@
   <script src="/js/components/theme-toggle.js?v=eebe98960c"></script>
   <script src="/js/components/branding.js?v=483b048741"></script>
   <script src="/js/content-inject.js?v=10a4d215c2"></script>
-  <script src="/js/components/fulfilment-status.js?v=9a93a78705"></script>
+  <script src="/js/components/fulfilment-status.js?v=60ec908360"></script>
   <script src="/js/main.js?v=1043f4fc00"></script>
 </body>
 </html>

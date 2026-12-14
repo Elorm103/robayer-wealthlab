@@ -371,6 +371,18 @@ export interface FulfilmentBundleUpsell {
   savedDisplay: string | null;
 }
 
+/** The post-purchase "next book" suggestion - see computeNextBook(). */
+export interface FulfilmentNextBook {
+  slug: string;
+  title: string;
+  /** One line on why this book follows the one just bought. */
+  pitch: string;
+  /** What the customer would pay now (the sale price while a sale is live). */
+  priceDisplay: string;
+  /** The regular price, shown struck through - only while a sale is live. */
+  regularPriceDisplay: string | null;
+}
+
 export interface FulfilmentStatus {
   status: CustomerFacingStatus;
   purchaseReference: string;
@@ -394,6 +406,8 @@ export interface FulfilmentStatus {
    * required, so this can never be computed client-side.
    */
   bundleUpsell: FulfilmentBundleUpsell | null;
+  /** Only populated when `status === 'ready'`; null when there is nothing honest to suggest. See computeNextBook(). */
+  nextBook: FulfilmentNextBook | null;
 }
 
 interface PurchaseSessionSummaryRow {
@@ -502,6 +516,81 @@ async function computeBundleUpsell(env: Env, session: PurchaseSessionSummaryRow)
 }
 
 /**
+ * Post-purchase "next book" suggestion - the honest replacement for the
+ * disabled full-bundle offer above. After buying one book, a customer is
+ * shown ONE related book at its own live price (never a bundle that
+ * could cost more than the missing books bought separately). Each pair
+ * carries its own one-line reason, written from what the two books
+ * actually cover. A source book with no entry here gets no suggestion.
+ */
+const NEXT_BOOK_AFTER: Readonly<Record<string, { slug: string; pitch: string }>> = {
+  'understanding-the-ghana-stock-exchange': {
+    slug: 'treasury-bills-made-simple',
+    pitch: "Shares can rise and fall in value. Treasury Bills are Ghana's lower-risk, fixed-return option, and this guide shows you how to buy your first one.",
+  },
+  'treasury-bills-made-simple': {
+    slug: 'understanding-the-ghana-stock-exchange',
+    pitch: "Ready for the next step after Treasury Bills? This guide shows you how to own shares in Ghana's biggest companies on the Ghana Stock Exchange.",
+  },
+  'starting-to-invest-with-gh100': {
+    slug: 'treasury-bills-made-simple',
+    pitch: "Treasury Bills are one of Ghana's lower-risk ways to grow your cedis. This guide explains how they work and how to buy your first one.",
+  },
+  'fixed-deposits-in-ghana': {
+    slug: 'treasury-bills-made-simple',
+    pitch: "Compare your fixed deposit with Treasury Bills, the government-backed alternative, and learn how to buy your first one.",
+  },
+};
+
+/**
+ * The next book for this purchase (see NEXT_BOOK_AFTER), or null when
+ * the purchased product has no suggestion, the suggested book is not on
+ * sale to the public right now, or - computed server-side, like the
+ * bundle offer - this customer's email already has a verified purchase
+ * of that book or of any bundle that contains it.
+ */
+async function computeNextBook(env: Env, session: PurchaseSessionSummaryRow): Promise<FulfilmentNextBook | null> {
+  const pairing = NEXT_BOOK_AFTER[session.productSlug];
+  if (!pairing || !session.customerEmail) return null;
+
+  const book = await env.DB.prepare(
+    `SELECT id, slug, title, status, price_pesewas, sale_price_pesewas, sale_enabled, sale_starts_at, sale_ends_at
+     FROM products WHERE slug = ? AND deleted_at IS NULL AND is_bundle = 0`
+  )
+    .bind(pairing.slug)
+    .first<BundleProductRow>();
+  if (!book || book.status !== 'active' || book.price_pesewas === null) return null;
+
+  const owned = await env.DB.prepare(
+    `SELECT COUNT(*) AS n FROM purchase_sessions
+     WHERE customer_email = ? AND status = 'verified'
+       AND (product_slug = ?
+            OR product_slug IN (SELECT b.slug FROM bundle_items bi JOIN products b ON b.id = bi.bundle_product_id WHERE bi.item_product_id = ?))`
+  )
+    .bind(session.customerEmail, book.slug, book.id)
+    .first<{ n: number }>();
+  if (!owned || owned.n > 0) return null;
+
+  const sale = computeSaleState({
+    pricePesewas: book.price_pesewas,
+    salePricePesewas: book.sale_price_pesewas,
+    saleEnabled: book.sale_enabled === 1,
+    saleStartsAt: book.sale_starts_at,
+    saleEndsAt: book.sale_ends_at,
+  });
+  const chargeablePesewas = sale.isActive ? sale.effectivePricePesewas : book.price_pesewas;
+  if (chargeablePesewas === null) return null;
+
+  return {
+    slug: book.slug,
+    title: book.title,
+    pitch: pairing.pitch,
+    priceDisplay: formatGHSPesewas(chargeablePesewas),
+    regularPriceDisplay: sale.isActive ? formatGHSPesewas(book.price_pesewas) : null,
+  };
+}
+
+/**
  * The one read the fulfilment page (and its "has this purchase been
  * verified?" API route) ever needs. Read-only; never mutates
  * anything, never mints a download token — see entitlementService.ts
@@ -534,6 +623,7 @@ export async function getFulfilmentStatus(env: Env, purchaseReference: string, a
   let assets: FulfilmentStatusAsset[] = [];
   let receiptNumber: string | null = null;
   let bundleUpsell: FulfilmentBundleUpsell | null = null;
+  let nextBook: FulfilmentNextBook | null = null;
   if (customerStatus === 'ready') {
     // Deliberately NOT populated for 'refunded' — a revoked entitlement
     // must never be listed as downloadable, even though the real
@@ -574,6 +664,7 @@ export async function getFulfilmentStatus(env: Env, purchaseReference: string, a
       }
     }
     bundleUpsell = await computeBundleUpsell(env, session);
+    nextBook = await computeNextBook(env, session);
   }
   if (customerStatus === 'ready' || customerStatus === 'refunded') {
     // The receipt itself remains viewable/downloadable even after a
@@ -597,6 +688,7 @@ export async function getFulfilmentStatus(env: Env, purchaseReference: string, a
     assets,
     receiptNumber,
     bundleUpsell,
+    nextBook,
   };
 }
 
