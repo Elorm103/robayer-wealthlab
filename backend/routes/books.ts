@@ -82,6 +82,24 @@ function formatReviewDate(isoDate: string): string {
 // imply cards only.
 const PAYMENT_METHODS_NOTE = 'Pay with Mobile Money or card &bull; Secure checkout via Paystack';
 
+// The same support channels the site footer and contact page publish.
+const SUPPORT_EMAIL = 'hello@robayerwealthlab.com';
+const SUPPORT_WHATSAPP_URL = 'https://wa.me/233537806352';
+
+/**
+ * A "trouble paying?" line under the buy box. About half of December's
+ * checkouts were started but never paid, and Paystack reported nothing
+ * back for them, so the reason is unknown; this gives a stuck buyer a
+ * direct way to reach us instead of leaving. Both links open with the
+ * book's title already filled in, and carry nothing about the visitor.
+ */
+export function renderPaymentHelp(productTitle: string): string {
+  const message = `Hi, I'm having trouble paying for ${productTitle}.`;
+  const mailto = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`Payment help: ${productTitle}`)}`;
+  const whatsapp = `${SUPPORT_WHATSAPP_URL}?text=${encodeURIComponent(message)}`;
+  return `<p class="buy-box__help text-small mt-2 mb-0">Trouble paying? <a href="${escapeHtml(whatsapp)}" target="_blank" rel="noopener noreferrer">WhatsApp us</a> or email <a href="${escapeHtml(mailto)}">${SUPPORT_EMAIL}</a> and we'll help you finish.</p>`;
+}
+
 // Book-detail-only stylesheet (buy box order, phone cover thumbnail,
 // fixed Buy bar, announcement suppression). Its own file rather than
 // additions to components.css so that no other page's asset hash, and
@@ -912,7 +930,7 @@ export async function renderBookDetail(env: Env, slug: string, options: BookDeta
     ? '<a href="/newsletter/" class="btn btn--accent">Get notified when this launches</a>'
     : priceLabel === null
       ? '<span class="badge badge--warning">Price coming soon</span>'
-      : `<div id="buy" class="buy-box" data-sales-mode>${purchaseEmailBlock}<div class="book-card__actions buy-box__action"><a href="#" class="btn btn--accent" data-buy-button data-product-slug="${escapeHtml(product.slug)}">Buy Now (${escapeHtml(chargeableLabel ?? '')})</a></div><p class="buy-box__payment-note text-small mb-0">${PAYMENT_METHODS_NOTE}</p>${purchaseConsentBlock}</div>${ownerActionsBlock}`;
+      : `<div id="buy" class="buy-box" data-sales-mode>${purchaseEmailBlock}<div class="book-card__actions buy-box__action"><a href="#" class="btn btn--accent" data-buy-button data-product-slug="${escapeHtml(product.slug)}">Buy Now (${escapeHtml(chargeableLabel ?? '')})</a></div><p class="buy-box__payment-note text-small mb-0">${PAYMENT_METHODS_NOTE}</p>${renderPaymentHelp(product.title)}${purchaseConsentBlock}</div>${ownerActionsBlock}`;
 
   // Landing-page conversion pass - the old visible "Tags: ghana stock
   // exchange, GSE, ..." line is gone. It was internal catalogue metadata

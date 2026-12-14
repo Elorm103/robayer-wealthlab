@@ -10,7 +10,7 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { SELF, env } from 'cloudflare:test';
-import { isPaidAdVisit, orderReviewsForDisplay, featuredReviewQuote } from '../../routes/books';
+import { isPaidAdVisit, orderReviewsForDisplay, featuredReviewQuote, renderPaymentHelp } from '../../routes/books';
 import { findOrCreateCustomer } from '../../services/customer/identityService';
 
 const SLUG = 'understanding-the-ghana-stock-exchange';
@@ -262,5 +262,34 @@ describe('featuredReviewQuote', () => {
 
   it('returns null for a book with no featured quote', () => {
     expect(featuredReviewQuote('treasury-bills-made-simple', [{ rating: 5, body: REAL_REVIEW }])).toBeNull();
+  });
+});
+
+describe('GET /books/:slug/ — payment help line in the buy box', () => {
+  it('shows WhatsApp and email help right after the payment note, inside the buy box', async () => {
+    await seedGseBook(true);
+    const html = await getPage();
+    const buyBox = html.slice(html.indexOf('id="buy"'), html.indexOf('</div>', html.indexOf('buy-box__help')));
+    const noteAt = buyBox.indexOf('Pay with Mobile Money or card');
+    const helpAt = buyBox.indexOf('buy-box__help');
+    expect(noteAt).toBeGreaterThan(-1);
+    expect(helpAt).toBeGreaterThan(noteAt);
+    expect(buyBox).toContain('Trouble paying?');
+    expect(buyBox).toContain('href="https://wa.me/233537806352?text=Hi%2C%20I&#39;m%20having%20trouble%20paying%20for%20Understanding%20the%20Ghana%20Stock%20Exchange.');
+    expect(buyBox).toContain('href="mailto:hello@robayerwealthlab.com?subject=Payment%20help%3A%20Understanding%20the%20Ghana%20Stock%20Exchange"');
+  });
+
+  it('is shown to ad visitors too', async () => {
+    await seedGseBook(true);
+    expect(await getPage('?fbclid=IwAR0abc123')).toContain('buy-box__help');
+  });
+});
+
+describe('renderPaymentHelp', () => {
+  it('URL-encodes and HTML-escapes the title in both links', () => {
+    const html = renderPaymentHelp('Cedis & "Shares" <Guide>');
+    expect(html).not.toContain('<Guide>');
+    expect(html).toContain('subject=Payment%20help%3A%20Cedis%20%26%20%22Shares%22%20%3CGuide%3E');
+    expect(html).toContain('target="_blank" rel="noopener noreferrer"');
   });
 });
