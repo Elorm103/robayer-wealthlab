@@ -5,3 +5,11 @@ node_modules/
 .claude/
 *.log
 .wrangler/
+
+# Paid books. GitHub Pages publishes everything committed here, including
+# docs/, and the repository is public. Customer copies live in private R2.
+docs/**/*.epub
+docs/**/*.pdf
+docs/**/*.docx
+docs/**/manuscript/
+docs/dollar-dividends-from-accra/
