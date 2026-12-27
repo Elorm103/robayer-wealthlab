@@ -745,13 +745,22 @@ function parseFaqPairs(html: string): FaqPair[] {
   }));
 }
 
+const CROSS_SELL_BUNDLE_SLUG = 'financial-literacy-bundle';
+
 export interface BookDetailOptions {
   /** True when the request came from a paid ad click - see isPaidAdVisit(). */
   paidAdVisit?: boolean;
 }
 
 export async function renderBookDetail(env: Env, slug: string, options: BookDetailOptions = {}): Promise<Response> {
-  const product = await productService.getProductBySlug(env, slug);
+  // The product, its reviews and the bundle offer do not depend on each
+  // other, so they are read together. One after another, each lookup
+  // added its own database round trip to every visit.
+  const [product, reviewsResult, bundleProduct] = await Promise.all([
+    productService.getProductBySlug(env, slug),
+    listPublicReviews(env, slug),
+    slug === CROSS_SELL_BUNDLE_SLUG ? null : productService.getProductBySlug(env, CROSS_SELL_BUNDLE_SLUG),
+  ]);
   if (!product || !isPubliclyListedStatus(product.status)) {
     return render404(env, slug);
   }
@@ -967,7 +976,6 @@ export async function renderBookDetail(env: Env, slug: string, options: BookDeta
   // check the visitor's own customer-session state — not something
   // this server-rendered page has at request time (no cookie forwarded
   // into this handler's own logic beyond routing).
-  const reviewsResult = await listPublicReviews(env, slug);
   const reviewsHtml =
     !isUpcoming && priceLabel !== null
       ? `
@@ -1040,7 +1048,6 @@ export async function renderBookDetail(env: Env, slug: string, options: BookDeta
   // this page if the bundle doesn't exist or isn't active yet.
   let crossSellBundleSection = '';
   if (!product.isBundle) {
-    const bundleProduct = await productService.getProductBySlug(env, 'financial-literacy-bundle');
     if (bundleProduct && isPubliclyListedStatus(bundleProduct.status)) {
       const bundleSale = computeSaleState(bundleProduct);
       const bundleChargeable = bundleSale.isActive ? bundleSale.effectivePricePesewas : bundleProduct.pricePesewas;
