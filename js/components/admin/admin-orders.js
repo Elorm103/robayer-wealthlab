@@ -48,6 +48,7 @@ function initAdminOrders() {
     paginationLabel: root.querySelector('[data-orders-pagination-label]'),
     paginationPrev: root.querySelector('[data-orders-pagination-prev]'),
     paginationNext: root.querySelector('[data-orders-pagination-next]'),
+    exportButton: root.querySelector('[data-orders-export]'),
   };
 
   const drawer = document.querySelector('[data-order-drawer]');
@@ -60,6 +61,8 @@ function initAdminOrders() {
     email: drawer.querySelector('[data-order-drawer-email]'),
     amount: drawer.querySelector('[data-order-drawer-amount]'),
     statusBadge: drawer.querySelector('[data-order-drawer-status-badge]'),
+    timeline: drawer.querySelector('[data-order-drawer-timeline]'),
+    client: drawer.querySelector('[data-order-drawer-client]'),
     transactions: drawer.querySelector('[data-order-drawer-transactions]'),
     transactionsEmpty: drawer.querySelector('[data-order-drawer-transactions-empty]'),
     deliveries: drawer.querySelector('[data-order-drawer-deliveries]'),
@@ -84,6 +87,16 @@ function initAdminOrders() {
       state.canResend = false;
     }
     drawerEls.actions.hidden = !state.canResend;
+    els.exportButton.hidden = !state.canResend;
+  }
+
+  function filterParams() {
+    const params = new URLSearchParams();
+    if (state.search) params.set('search', state.search);
+    if (state.status) params.set('status', state.status);
+    if (state.dateFrom) params.set('dateFrom', state.dateFrom);
+    if (state.dateTo) params.set('dateTo', state.dateTo);
+    return params;
   }
 
   function labelize(value) {
@@ -93,11 +106,7 @@ function initAdminOrders() {
   async function refresh() {
     els.loadError.hidden = true;
     try {
-      const params = new URLSearchParams();
-      if (state.search) params.set('search', state.search);
-      if (state.status) params.set('status', state.status);
-      if (state.dateFrom) params.set('dateFrom', state.dateFrom);
-      if (state.dateTo) params.set('dateTo', state.dateTo);
+      const params = filterParams();
       params.set('page', String(state.page));
       params.set('pageSize', String(state.pageSize));
 
@@ -141,6 +150,12 @@ function initAdminOrders() {
         syncChips();
         refresh();
       });
+    });
+
+    // A plain navigation: the session cookie goes with it, and the
+    // server answers with a file download.
+    els.exportButton.addEventListener('click', () => {
+      window.location.href = `${ORDERS_API_BASE}/export?${filterParams().toString()}`;
     });
 
     els.paginationPrev.addEventListener('click', () => {
@@ -192,7 +207,8 @@ function initAdminOrders() {
   function buildRow(item) {
     const row = document.createElement('tr');
     row.tabIndex = 0;
-    row.style.cursor = 'pointer';
+    row.className = 'order-row';
+    row.dataset.status = item.status;
     row.addEventListener('click', () => openDrawer(item.purchaseReference));
     row.addEventListener('keydown', (event) => {
       if (event.key === 'Enter' || event.key === ' ') {
@@ -214,8 +230,9 @@ function initAdminOrders() {
     const productCell = document.createElement('td');
     productCell.textContent = item.productTitle;
 
-    const emailCell = document.createElement('td');
-    emailCell.textContent = item.customerEmail || '—';
+    const customerCell = twoLineCell(item.customerEmail || '—', item.location);
+    const deviceCell = twoLineCell(item.client ? item.client.deviceName : '—', item.client && item.client.browser !== item.client.deviceName ? item.client.browser : null);
+    const sourceCell = twoLineCell(item.source || '—', null);
 
     const amountCell = document.createElement('td');
     amountCell.textContent = formatCurrency(item.amountPesewas, item.currency);
@@ -223,11 +240,37 @@ function initAdminOrders() {
     const statusCell = document.createElement('td');
     statusCell.appendChild(statusBadge(item.status));
 
-    const dateCell = document.createElement('td');
-    dateCell.textContent = formatDate(item.createdAt);
+    const dateCell = twoLineCell(formatDate(item.createdAt), formatTime(item.createdAt));
+    dateCell.classList.add('nowrap');
+    amountCell.classList.add('nowrap');
 
-    row.append(refCell, productCell, emailCell, amountCell, statusCell, dateCell);
+    row.append(refCell, dateCell, productCell, customerCell, deviceCell, sourceCell, amountCell, statusCell);
     return row;
+  }
+
+  function twoLineCell(main, sub) {
+    const cell = document.createElement('td');
+    cell.textContent = main;
+    if (sub) {
+      const line = document.createElement('span');
+      line.className = 'cell-sub';
+      line.textContent = sub;
+      cell.appendChild(line);
+    }
+    return cell;
+  }
+
+  /** Fills a <dl> from [label, value] pairs, leaving out any pair with no value. */
+  function fillDetails(list, pairs) {
+    list.innerHTML = '';
+    pairs.forEach(([label, value]) => {
+      if (!value) return;
+      const dt = document.createElement('dt');
+      dt.textContent = label;
+      const dd = document.createElement('dd');
+      dd.textContent = value;
+      list.append(dt, dd);
+    });
   }
 
   const STATUS_BADGE_VARIANTS = {
@@ -289,12 +332,29 @@ function initAdminOrders() {
 
   function renderDrawer(detail) {
     drawerEls.reference.textContent = detail.purchaseReference || '—';
-    drawerEls.meta.textContent = formatDate(detail.createdAt);
+    drawerEls.meta.textContent = formatDateTime(detail.createdAt);
     drawerEls.testFlag.hidden = !detail.isSyntheticTest;
     drawerEls.product.textContent = detail.productTitle;
     drawerEls.email.textContent = detail.customerEmail || '—';
     drawerEls.amount.textContent = formatCurrency(detail.amountPesewas, detail.currency);
     updateStatusBadge(drawerEls.statusBadge, detail.status);
+
+    const lastDownload = detail.deliveries.map((d) => d.lastDownloadAt).filter(Boolean).sort().pop();
+    fillDetails(drawerEls.timeline, [
+      ['Checkout started', formatDateTime(detail.createdAt)],
+      ['Paid', detail.verifiedAt ? `${formatDateTime(detail.verifiedAt)} (${timeBetween(detail.createdAt, detail.verifiedAt)} later)` : 'Not paid'],
+      ['Last download', lastDownload ? formatDateTime(lastDownload) : detail.status === 'verified' ? 'Not downloaded yet' : null],
+    ]);
+    const client = detail.client || {};
+    fillDetails(drawerEls.client, [
+      ['Device', client.deviceName],
+      ['System', client.os],
+      ['App or browser', client.browser],
+      ['Location', detail.location ? [detail.location, detail.region && !detail.location.includes(detail.region) ? detail.region : null].filter(Boolean).join(' · ') : 'Not recorded'],
+      ['IP address', detail.ipAddress],
+      ['Came from', detail.source],
+      ['Campaign', detail.campaign],
+    ]);
 
     renderTransactions(detail.transactions);
     renderDeliveries(detail.deliveries);
@@ -314,7 +374,7 @@ function initAdminOrders() {
       wrap.className = 'drawer__note';
       const meta = document.createElement('p');
       meta.className = 'drawer__note-meta';
-      meta.textContent = `${tx.eventType} · ${formatDate(tx.createdAt)}`;
+      meta.textContent = `${tx.eventType} · ${formatDateTime(tx.createdAt)}`;
       const body = document.createElement('p');
       body.textContent = `${tx.paystackReference} — ${formatCurrency(tx.amountPesewas, tx.currency)} (${labelize(tx.status)})`;
       wrap.append(meta, body);
@@ -333,7 +393,7 @@ function initAdminOrders() {
       const limit = delivery.maxDownloads === null ? 'unlimited' : `${delivery.downloadsUsed}/${delivery.maxDownloads}`;
       meta.textContent = `${delivery.assetId} · ${limit} downloads · ${labelize(delivery.status)}`;
       const body = document.createElement('p');
-      body.textContent = delivery.deliveredAt ? `Delivered ${formatDate(delivery.deliveredAt)}` : 'Not yet delivered';
+      body.textContent = delivery.deliveredAt ? `Delivered ${formatDateTime(delivery.deliveredAt)}` : 'Not yet delivered';
       wrap.append(meta, body);
       drawerEls.deliveries.appendChild(wrap);
     });
@@ -347,7 +407,7 @@ function initAdminOrders() {
       wrap.className = 'drawer__note';
       const meta = document.createElement('p');
       meta.className = 'drawer__note-meta';
-      meta.textContent = `${email.template} · ${formatDate(email.createdAt)}`;
+      meta.textContent = `${email.template} · ${formatDateTime(email.createdAt)}`;
       const body = document.createElement('p');
       body.textContent = `${email.recipient} — ${labelize(email.status)}`;
       wrap.append(meta, body);
@@ -377,9 +437,30 @@ function formatCurrency(amountPesewas, currency) {
   return `${symbol}${display}`;
 }
 
-function formatDate(isoString) {
-  const date = new Date(isoString.replace(' ', 'T') + 'Z');
-  return date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+/** The database stores UTC, which is also Ghana time. Pinning the zone keeps times the same for an admin travelling abroad. */
+function parseStored(value) {
+  return new Date(value.includes('T') ? value : value.replace(' ', 'T') + 'Z');
+}
+
+function formatDate(value) {
+  return parseStored(value).toLocaleDateString('en-GB', { timeZone: 'Africa/Accra', year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+function formatTime(value) {
+  return parseStored(value).toLocaleTimeString('en-GB', { timeZone: 'Africa/Accra', hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true });
+}
+
+function formatDateTime(value) {
+  return `${formatDate(value)}, ${formatTime(value)}`;
+}
+
+function timeBetween(from, to) {
+  const seconds = Math.max(0, Math.round((parseStored(to) - parseStored(from)) / 1000));
+  if (seconds < 60) return `${seconds} sec`;
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes} min ${seconds % 60} sec`;
+  const hours = Math.floor(minutes / 60);
+  return hours < 48 ? `${hours} hr ${minutes % 60} min` : `${Math.floor(hours / 24)} days`;
 }
 
 document.addEventListener('partials:loaded', initAdminOrders);

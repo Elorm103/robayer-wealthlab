@@ -24,6 +24,9 @@ import * as auditService from './auditService';
 import { revokePurchase } from '../orders/revocationService';
 import { ensureEntitlementsGranted } from '../fulfilmentService';
 import { buildFulfilmentUrl } from '../../utils/fulfilmentUrl';
+import { describeClient, describeLocation, type ClientInfo } from '../../utils/clientInfo';
+import { toCsv } from '../../utils/csv';
+import { describeSource } from './businessReportService';
 
 export const ORDER_STATUSES = ['pending', 'verified', 'failed', 'expired', 'cancelled', 'refunded'] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
@@ -67,6 +70,12 @@ export interface OrderListItem {
   status: OrderStatus;
   isSyntheticTest: boolean;
   createdAt: string;
+  verifiedAt: string | null;
+  client: ClientInfo;
+  /** e.g. 'Kumasi, Ghana'. null for orders placed before location was recorded. */
+  location: string | null;
+  /** Where the buyer came from, in plain words. */
+  source: string;
 }
 
 export interface ListOrdersQuery {
@@ -87,7 +96,8 @@ export interface ListOrdersResult {
 }
 
 const LIST_SELECT = `
-  SELECT id, purchase_reference, product_slug, product_title, customer_email, amount_pesewas, currency, status, created_at
+  SELECT id, purchase_reference, product_slug, product_title, customer_email, amount_pesewas, currency, status, created_at, verified_at,
+         client_user_agent, client_country, client_city, acquisition_source, utm_source, utm_medium
   FROM purchase_sessions
 `;
 
@@ -101,9 +111,37 @@ interface ListRow {
   currency: string;
   status: string;
   created_at: string;
+  verified_at: string | null;
+  client_user_agent: string | null;
+  client_country: string | null;
+  client_city: string | null;
+  acquisition_source: string | null;
+  utm_source: string | null;
+  utm_medium: string | null;
 }
 
-export async function listOrders(env: Env, query: ListOrdersQuery): Promise<ListOrdersResult> {
+function toListItem(r: ListRow): OrderListItem {
+  return {
+    id: r.id,
+    purchaseReference: r.purchase_reference,
+    productSlug: r.product_slug,
+    productTitle: r.product_title,
+    customerEmail: r.customer_email,
+    amountPesewas: r.amount_pesewas,
+    currency: r.currency,
+    status: r.status as OrderStatus,
+    isSyntheticTest: isSyntheticTestEmail(r.customer_email),
+    createdAt: r.created_at,
+    verifiedAt: r.verified_at,
+    client: describeClient(r.client_user_agent),
+    location: describeLocation(r.client_country, r.client_city),
+    source: describeSource({ acquisitionSource: r.acquisition_source, utmSource: r.utm_source, utmMedium: r.utm_medium }),
+  };
+}
+
+type OrderFilters = Omit<ListOrdersQuery, 'page' | 'pageSize'>;
+
+function buildWhere(query: OrderFilters): { whereClause: string; bindings: unknown[] } {
   const conditions: string[] = [];
   const bindings: unknown[] = [];
 
@@ -134,7 +172,11 @@ export async function listOrders(env: Env, query: ListOrdersQuery): Promise<List
     bindings.push(pattern, pattern);
   }
 
-  const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+  return { whereClause: conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '', bindings };
+}
+
+export async function listOrders(env: Env, query: ListOrdersQuery): Promise<ListOrdersResult> {
+  const { whereClause, bindings } = buildWhere(query);
   const offset = (query.page - 1) * query.pageSize;
 
   const [rows, countRow] = await Promise.all([
@@ -147,22 +189,46 @@ export async function listOrders(env: Env, query: ListOrdersQuery): Promise<List
   ]);
 
   return {
-    items: rows.results.map((r) => ({
-      id: r.id,
-      purchaseReference: r.purchase_reference,
-      productSlug: r.product_slug,
-      productTitle: r.product_title,
-      customerEmail: r.customer_email,
-      amountPesewas: r.amount_pesewas,
-      currency: r.currency,
-      status: r.status as OrderStatus,
-      isSyntheticTest: isSyntheticTestEmail(r.customer_email),
-      createdAt: r.created_at,
-    })),
+    items: rows.results.map(toListItem),
     total: countRow?.total ?? 0,
     page: query.page,
     pageSize: query.pageSize,
   };
+}
+
+/**
+ * Every order matching the filters, one per line, for the Orders page's
+ * download. The IP address is left out on purpose: a downloaded file
+ * travels, and it is available in the order itself when it is needed.
+ */
+export async function exportOrdersCsv(env: Env, query: OrderFilters): Promise<{ csv: string; count: number }> {
+  const { whereClause, bindings } = buildWhere(query);
+  const { results } = await env.DB.prepare(`${LIST_SELECT} ${whereClause} ORDER BY created_at DESC`)
+    .bind(...bindings)
+    .all<ListRow>();
+
+  const csv = toCsv(
+    ['Reference', 'Date started', 'Time started (GMT)', 'Date paid', 'Time paid (GMT)', 'Book', 'Email', 'Amount', 'Currency', 'Status', 'Came from', 'Device', 'System', 'App or browser', 'Location', 'Test order'],
+    results.map(toListItem).map((o) => [
+      o.purchaseReference,
+      o.createdAt.slice(0, 10),
+      o.createdAt.slice(11, 19),
+      o.verifiedAt?.slice(0, 10),
+      o.verifiedAt?.slice(11, 19),
+      o.productTitle,
+      o.customerEmail,
+      o.amountPesewas / 100,
+      o.currency,
+      o.status,
+      o.source,
+      o.client.deviceName,
+      o.client.os,
+      o.client.browser,
+      o.location,
+      o.isSyntheticTest ? 'Yes' : 'No',
+    ])
+  );
+  return { csv, count: results.length };
 }
 
 export interface OrderPaymentTransaction {
@@ -204,7 +270,10 @@ export interface OrderDetail extends OrderListItem {
   provider: string;
   providerReference: string | null;
   providerStatus: string | null;
-  verifiedAt: string | null;
+  /** Shown to editors and super admins only; the route blanks it for support staff. */
+  ipAddress: string | null;
+  region: string | null;
+  campaign: string | null;
   expiresAt: string;
   updatedAt: string;
   transactions: OrderPaymentTransaction[];
@@ -218,7 +287,9 @@ interface DetailRow extends ListRow {
   provider: string;
   provider_reference: string | null;
   provider_status: string | null;
-  verified_at: string | null;
+  client_ip_address: string | null;
+  client_region: string | null;
+  utm_campaign: string | null;
   expires_at: string;
   updated_at: string;
 }
@@ -227,7 +298,9 @@ export async function getOrderByReference(env: Env, reference: string): Promise<
   const row = await env.DB.prepare(
     `SELECT id, purchase_reference, product_slug, product_id, product_version, product_title,
             amount_pesewas, currency, status, provider, provider_reference, provider_status,
-            customer_email, verified_at, expires_at, created_at, updated_at
+            customer_email, verified_at, expires_at, created_at, updated_at,
+            client_user_agent, client_ip_address, client_country, client_region, client_city,
+            acquisition_source, utm_source, utm_medium, utm_campaign
      FROM purchase_sessions WHERE purchase_reference = ?`
   )
     .bind(reference)
@@ -277,23 +350,16 @@ export async function getOrderByReference(env: Env, reference: string): Promise<
   ]);
 
   return {
-    id: row.id,
-    purchaseReference: row.purchase_reference,
-    productSlug: row.product_slug,
+    ...toListItem(row),
     productId: row.product_id,
     productVersion: row.product_version,
-    productTitle: row.product_title,
-    customerEmail: row.customer_email,
-    amountPesewas: row.amount_pesewas,
-    currency: row.currency,
-    status: row.status as OrderStatus,
-    isSyntheticTest: isSyntheticTestEmail(row.customer_email),
+    ipAddress: row.client_ip_address,
+    region: row.client_region,
+    campaign: row.utm_campaign,
     provider: row.provider,
     providerReference: row.provider_reference,
     providerStatus: row.provider_status,
-    verifiedAt: row.verified_at,
     expiresAt: row.expires_at,
-    createdAt: row.created_at,
     updatedAt: row.updated_at,
     transactions: txRows.results.map((t) => ({
       id: t.id,

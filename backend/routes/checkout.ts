@@ -115,6 +115,9 @@ export async function handleCreateCheckoutSession(request: Request, env: Env, lo
   const cookies = parseCookies(request.headers.get('Cookie'));
   const clientIpAddress = request.headers.get('CF-Connecting-IP');
   const clientUserAgent = request.headers.get('User-Agent');
+  // Approximate location, worked out by Cloudflare from the connection.
+  // Mobile networks often report the town of their own equipment.
+  const { country: clientCountry, region: clientRegion, city: clientCity } = (request.cf ?? {}) as { country?: string; region?: string; city?: string };
   const fbc = cookies['_fbc'] ?? null;
   const fbp = cookies['_fbp'] ?? null;
 
@@ -160,6 +163,9 @@ export async function handleCreateCheckoutSession(request: Request, env: Env, lo
       couponCode: typeof couponCode === 'string' ? couponCode : null,
       clientIpAddress,
       clientUserAgent,
+      clientCountry: clientCountry ?? null,
+      clientRegion: clientRegion ?? null,
+      clientCity: clientCity ?? null,
       fbc,
       fbp,
       utmSource: utmSourceValue,

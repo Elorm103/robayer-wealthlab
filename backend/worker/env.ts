@@ -128,4 +128,10 @@ export interface Env {
   META_GRAPH_API_VERSION: string;
   /** Secret-adjacent, optional — set only while verifying in Meta's Test Events tool (Phase 12); never set in real production traffic. Not a true secret (it doesn't grant access to anything) but kept out of wrangler.jsonc anyway since its presence changes real event routing — see docs/v5.0-analytics-architecture.md's "Configuration." */
   META_TEST_EVENT_CODE?: string;
+  /** Secret. A Meta token limited to `ads_read`, used only by services/admin/adPlatformSpendService.ts to copy daily ad spend into reports. Absent means "not connected". */
+  META_ADS_ACCESS_TOKEN?: string;
+  /** Set with the token above, as a secret, because this repository is public. Digits only, with or without `act_`. */
+  META_AD_ACCOUNT_ID?: string;
+  /** Separate from META_GRAPH_API_VERSION: Meta retires Marketing API versions sooner. */
+  META_MARKETING_API_VERSION: string;
 }

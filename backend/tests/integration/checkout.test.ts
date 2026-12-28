@@ -55,6 +55,20 @@ describe('POST /api/checkout/sessions', () => {
     expect(body.error.code).toBe('CONSENT_REQUIRED');
   });
 
+  it("records the buyer's device and approximate location with the order", async () => {
+    const res = await SELF.fetch('https://example.com/api/checkout/sessions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'User-Agent': 'Test Phone', 'CF-Connecting-IP': '203.0.113.7' },
+      body: JSON.stringify({ productId: TEST_PRODUCT_SLUG, termsAccepted: true, licenseAccepted: true, email: 'checkout-test@example.com' }),
+      cf: { country: 'GH', region: 'Ashanti Region', city: 'Kumasi' },
+    } as RequestInit);
+    const body = await res.json<any>();
+    const row = await env.DB.prepare('SELECT client_country, client_region, client_city, client_user_agent, client_ip_address FROM purchase_sessions WHERE purchase_reference = ?')
+      .bind(body.data.purchaseReference)
+      .first<any>();
+    expect(row).toEqual({ client_country: 'GH', client_region: 'Ashanti Region', client_city: 'Kumasi', client_user_agent: 'Test Phone', client_ip_address: '203.0.113.7' });
+  });
+
   it('accepts a valid request with both consents true and stamps a purchase_sessions row with the current terms/license version', async () => {
     const res = await SELF.fetch('https://example.com/api/checkout/sessions', {
       method: 'POST',

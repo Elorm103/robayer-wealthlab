@@ -124,7 +124,9 @@
     // `wrangler secret put META_CAPI_ACCESS_TOKEN`).
     "META_PIXEL_ID": "1556171269307402",
     "META_GRAPH_API_BASE_URL": "https://graph.facebook.com",
-    "META_GRAPH_API_VERSION": "v21.0"
+    "META_GRAPH_API_VERSION": "v21.0",
+    // Reads daily ad spend. Its two secrets are in worker/env.ts.
+    "META_MARKETING_API_VERSION": "v27.0"
   },
 
   // D1 — structured data (Phase 2 schema: backend/database/schema.sql).

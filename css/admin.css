@@ -614,8 +614,8 @@
   min-width: 40%;
   margin: 0 auto;
   padding: var(--space-3) var(--space-4);
-  background-color: var(--color-bg-alt);
-  border: 0.5px solid var(--color-border);
+  background-color: var(--stage-color, var(--color-bg-alt));
+  color: var(--stage-ink, var(--color-text-heading));
   border-radius: var(--radius-sm);
   text-align: center;
 }
@@ -624,13 +624,13 @@
   font-family: var(--font-mono, monospace);
   font-size: 1.25rem;
   font-weight: var(--weight-medium);
-  color: var(--color-text-heading);
+  color: inherit;
   font-variant-numeric: tabular-nums;
 }
 
 .funnel-stage__label {
   font-size: var(--text-small);
-  color: var(--color-text-secondary);
+  color: inherit;
 }
 
 .funnel-connector {
@@ -747,12 +747,12 @@
    wide table's overflow otherwise (overflow-x: auto above gives it a
    scroll affordance instead of the old overflow: hidden, which just
    clipped columns off with no way to reach them). A long unbroken
-   value in a cell, e.g. a customer's email address, still needs its
-   own wrap rule since overflow-x scroll alone won't force a break
-   inside a table cell that hasn't hit its column's natural width yet. */
+   value in a cell, e.g. a customer's email address, may still break.
+   `break-word`, not `anywhere`: `anywhere` lets a phone squeeze every
+   column down to one letter per line instead of scrolling the table. */
 .admin-table-wrap .table td,
 .admin-table-wrap .table th {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .admin-table-wrap .table {
@@ -1116,6 +1116,7 @@
 
 .drawer__footer:not([hidden]) {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--space-2);
   padding: var(--space-4) var(--space-5);
@@ -2138,5 +2139,299 @@
 @media (max-width: 640px) {
   .drawer__field-row {
     flex-wrap: wrap;
+  }
+}
+
+/* ============================================================
+   STAGE COLOURS — one colour per step a buyer takes, the same on
+   every admin page: visitors navy, book views blue, checkouts gold,
+   sales green, money lost or spent red. Colour is always paired with
+   a written label, never used on its own.
+   ============================================================ */
+:root {
+  --stage-visitors: #4A5A78;
+  --stage-views: #3B6EA5;
+  --stage-checkout: var(--color-sika-gold);
+  --stage-sale: var(--color-growth-green);
+  --stage-spend: var(--color-kente-red);
+  --stage-ink-default: var(--color-white);
+}
+
+[data-theme="dark"] {
+  --stage-visitors: #9FB0CE;
+  --stage-views: #82B8ED;
+  --stage-sale: #53C679;
+  --stage-spend: #ED8B82;
+  --stage-ink-default: #10161F;
+}
+
+[data-stage="visitors"] { --stage-color: var(--stage-visitors); --stage-ink: var(--stage-ink-default); }
+[data-stage="views"]    { --stage-color: var(--stage-views);    --stage-ink: var(--stage-ink-default); }
+[data-stage="checkout"] { --stage-color: var(--stage-checkout); --stage-ink: #3A2A05; }
+[data-stage="sale"]     { --stage-color: var(--stage-sale);     --stage-ink: var(--stage-ink-default); }
+[data-stage="spend"]    { --stage-color: var(--stage-spend);    --stage-ink: var(--stage-ink-default); }
+
+.stat-card__label[data-stage]::before,
+.stage-key::before {
+  content: "";
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background-color: var(--stage-color);
+}
+
+.stage-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  font-size: var(--text-small);
+  color: var(--color-text-secondary);
+}
+
+.stage-key {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* ---------- Top bar on phones ----------
+   There is no room for the breadcrumb or the account name beside the
+   buttons. The page title and the account menu itself both stay. */
+@media (max-width: 767px) {
+  .admin-topbar__breadcrumbs,
+  .admin-topbar .dropdown__avatar + span,
+  .admin-topbar .dropdown__avatar ~ .icon {
+    display: none;
+  }
+
+  .admin-topbar {
+    padding-inline: var(--space-3);
+  }
+
+  .admin-topbar__end {
+    gap: var(--space-1);
+  }
+
+  .admin-topbar .dropdown__trigger {
+    padding-inline: var(--space-1);
+  }
+}
+
+/* ---------- Sidebar groups ---------- */
+.admin-sidebar__group-label {
+  padding: var(--space-3) var(--space-3) var(--space-1);
+  font-size: 0.75rem;
+  font-weight: var(--weight-medium);
+  color: rgba(255, 255, 255, 0.6);
+  white-space: nowrap;
+}
+
+@media (min-width: 1024px) {
+  .admin-shell[data-sidebar-collapsed="true"] .admin-sidebar__group-label {
+    height: 1px;
+    margin: var(--space-2) var(--space-3);
+    padding: 0;
+    overflow: hidden;
+    background-color: rgba(255, 255, 255, 0.16);
+  }
+}
+
+/* ---------- Orders ---------- */
+.order-row {
+  cursor: pointer;
+}
+
+.order-row > td:first-child {
+  box-shadow: inset 4px 0 0 var(--row-color, var(--color-border-strong));
+  white-space: nowrap;
+}
+
+.order-row[data-status="verified"]  { --row-color: var(--stage-sale); }
+.order-row[data-status="pending"]   { --row-color: var(--stage-checkout); }
+.order-row[data-status="failed"],
+.order-row[data-status="cancelled"] { --row-color: var(--stage-spend); }
+.order-row[data-status="refunded"]  { --row-color: var(--stage-views); }
+
+.order-row:hover > td,
+.order-row:focus-visible > td {
+  background-color: var(--color-bg-alt);
+}
+
+.cell-sub {
+  display: block;
+  font-size: var(--text-small);
+  color: var(--color-text-secondary);
+}
+
+.admin-table-wrap .table td.nowrap,
+.admin-table-wrap .table th.nowrap {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+.detail-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+}
+
+.detail-list dt {
+  color: var(--color-text-secondary);
+}
+
+.detail-list dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Business report ---------- */
+.report-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: var(--space-4);
+}
+
+.report-stats .stat-card__value {
+  font-size: var(--text-h3);
+  white-space: nowrap;
+}
+
+.stat-card__change {
+  font-weight: var(--weight-medium);
+}
+
+.stat-card__change[data-tone="good"] { color: var(--color-success); }
+.stat-card__change[data-tone="bad"]  { color: var(--color-error); }
+
+:root:not([data-theme="dark"]) .stat-card__change[data-tone="good"] {
+  color: var(--color-growth-green);
+}
+
+.column-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-1);
+  height: 200px;
+  overflow-x: auto;
+}
+
+.column-chart__period {
+  flex: 1 0 18px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.column-chart__bars {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.column-chart__bar {
+  flex: 0 1 22px;
+  min-width: 4px;
+  border-radius: 3px 3px 0 0;
+  background-color: var(--stage-color);
+}
+
+.column-chart__label {
+  height: 1.5rem;
+  padding-top: var(--space-1);
+  font-size: 0.6875rem;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--color-text-secondary);
+}
+
+.breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.breakdown__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin-bottom: var(--space-1);
+}
+
+.breakdown__label {
+  overflow-wrap: anywhere;
+}
+
+.breakdown__figures {
+  flex-shrink: 0;
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-secondary);
+}
+
+.breakdown__bar {
+  height: 7px;
+  min-width: 2px;
+  margin-top: 2px;
+  border-radius: 3px;
+  background-color: var(--stage-color);
+}
+
+.report-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  align-items: start;
+  gap: var(--space-4);
+}
+
+.report-rate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.report-rate .field__input {
+  width: 8rem;
+}
+
+[data-report-root][aria-busy="true"] [data-report-body] {
+  opacity: 0.5;
+}
+
+@media print {
+  .admin-sidebar,
+  .admin-sidebar-backdrop,
+  .admin-topbar,
+  .skip-link,
+  [data-print-hide] {
+    display: none !important;
+  }
+
+  .stat-card,
+  .card,
+  .admin-table-wrap {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+
+  /* Without this, printers drop the coloured bars. */
+  [data-stage],
+  [data-stage]::before {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .admin-table-wrap,
+  .column-chart {
+    overflow: visible;
   }
 }

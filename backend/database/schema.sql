@@ -1258,3 +1258,35 @@ CREATE TABLE coupon_redemptions (
 CREATE INDEX idx_coupon_redemptions_coupon ON coupon_redemptions(coupon_id);
 
 CREATE INDEX idx_customer_password_tokens_customer ON customer_password_tokens(customer_id);
+
+-- ============================================================
+-- AD PLATFORM SPEND (migration 0066)
+-- purchase_sessions also gains client_country, client_region and
+-- client_city in that migration.
+-- ============================================================
+CREATE TABLE ad_platform_spend_daily (
+  id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+  source              TEXT NOT NULL DEFAULT 'meta' CHECK (source IN ('meta', 'google', 'linkedin', 'other')),
+  entry_date          TEXT NOT NULL,
+  campaign_id         TEXT NOT NULL DEFAULT '',
+  campaign_name       TEXT NOT NULL,
+  amount_minor_units  INTEGER NOT NULL CHECK (amount_minor_units >= 0),
+  currency            TEXT NOT NULL,
+  impressions         INTEGER NOT NULL DEFAULT 0,
+  link_clicks         INTEGER NOT NULL DEFAULT 0,
+  reported_purchases  INTEGER NOT NULL DEFAULT 0,
+  origin              TEXT NOT NULL CHECK (origin IN ('api', 'file')),
+  synced_at           TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (source, entry_date, campaign_id, campaign_name)
+);
+
+CREATE INDEX idx_ad_platform_spend_date ON ad_platform_spend_daily(entry_date);
+
+CREATE VIEW ad_spend_effective AS
+SELECT p.entry_date, p.source, COALESCE(NULLIF(p.campaign_id, ''), p.campaign_name) AS campaign_label, p.amount_minor_units, p.currency
+FROM ad_platform_spend_daily p
+UNION ALL
+SELECT e.entry_date, e.source, e.campaign_label, e.amount_minor_units, e.currency
+FROM ad_spend_entries e
+WHERE e.deleted_at IS NULL
+  AND NOT EXISTS (SELECT 1 FROM ad_platform_spend_daily p WHERE p.source = e.source AND p.entry_date = e.entry_date);

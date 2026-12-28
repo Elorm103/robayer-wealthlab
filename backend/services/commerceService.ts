@@ -131,6 +131,10 @@ export interface CreateCheckoutSessionInput {
    */
   clientIpAddress: string | null;
   clientUserAgent: string | null;
+  /** Approximate location from Cloudflare (migration 0066). For support and reports only; never sent to Meta. */
+  clientCountry?: string | null;
+  clientRegion?: string | null;
+  clientCity?: string | null;
   fbc: string | null;
   fbp: string | null;
   /**
@@ -420,6 +424,9 @@ export async function createCheckoutSession(
     customerEmail,
     clientIpAddress: input.clientIpAddress,
     clientUserAgent: input.clientUserAgent,
+    clientCountry: input.clientCountry ?? null,
+    clientRegion: input.clientRegion ?? null,
+    clientCity: input.clientCity ?? null,
     fbc: input.fbc,
     fbp: input.fbp,
     utmSource: input.utmSource,
@@ -558,6 +565,9 @@ interface InsertPurchaseSessionInput {
   /** Version 5.0 (Customer Acquisition Phase 1, Event Match Quality) — see CreateCheckoutSessionInput's own doc comment. */
   clientIpAddress: string | null;
   clientUserAgent: string | null;
+  clientCountry: string | null;
+  clientRegion: string | null;
+  clientCity: string | null;
   fbc: string | null;
   fbp: string | null;
   /** P0-C (Attribution Continuity) — see CreateCheckoutSessionInput's own doc comment and computeAttributionConfidence(). */
@@ -606,8 +616,9 @@ async function insertPurchaseSession(env: Env, input: InsertPurchaseSessionInput
        (purchase_reference, product_slug, product_id, product_version, product_title, amount_pesewas, currency, status, provider, expires_at,
         terms_accepted_at, terms_version, license_accepted_at, license_version, marketing_opt_in, coupon_id, discount_pesewas, customer_email,
         client_ip_address, client_user_agent, fbc, fbp, utm_source, utm_medium, utm_campaign, utm_content, attribution_confidence,
-        acquisition_source, affiliate_id, affiliate_commission_percent, data_classification, access_token)
-     VALUES (NULL, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, datetime('now'), ?, datetime('now'), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        acquisition_source, affiliate_id, affiliate_commission_percent, data_classification, access_token,
+        client_country, client_region, client_city)
+     VALUES (NULL, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, datetime('now'), ?, datetime('now'), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   )
     .bind(
       input.productSlug,
@@ -640,7 +651,10 @@ async function insertPurchaseSession(env: Env, input: InsertPurchaseSessionInput
       // Classified from the configured Paystack key mode at insert time,
       // instead of defaulting to migration 0028's 'UNKNOWN' forever.
       paystackKeyToDataClassification(env.PAYSTACK_SECRET_KEY),
-      accessToken
+      accessToken,
+      input.clientCountry,
+      input.clientRegion,
+      input.clientCity
     )
     .run();
 

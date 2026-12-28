@@ -192,6 +192,7 @@ import {
 import {
   handleOrdersMeta,
   handleOrdersList,
+  handleOrdersExport,
   handleOrderGet,
   handleOrderResendReceipt,
   handleOrderResendDownload,
@@ -341,6 +342,8 @@ import { handleAdminAdSpendList, handleAdminAdSpendCreate, handleAdminAdSpendUpd
 // spend) + P0-C (attribution). See routes/admin/profitability.ts's own
 // header comment.
 import { handleProfitabilitySummary, handleProfitabilityCampaigns } from '../routes/admin/profitability';
+import { handleBusinessReport, handleBusinessReportExport, handleSetExchangeRate, handleSyncAdSpend, handleImportAdSpend } from '../routes/admin/reports';
+import { syncRecentMetaAdSpend, isMetaAdsConnected } from '../services/admin/adPlatformSpendService';
 // Version 3.3 Milestone M5C (Activation, Analytics and Customer
 // Reconciliation) — historical guest-purchase account claiming. See
 // docs/v3.3-m5c-customer-reconciliation-architecture.md. A second,
@@ -581,6 +584,7 @@ const ROUTES: Route[] = [
   // same reasoning as consultations/contacts above.
   { pattern: new URLPattern({ pathname: '/api/admin/orders/meta' }), method: 'GET', handler: handleOrdersMeta },
   { pattern: new URLPattern({ pathname: '/api/admin/orders' }), method: 'GET', handler: handleOrdersList },
+  { pattern: new URLPattern({ pathname: '/api/admin/orders/export' }), method: 'GET', handler: handleOrdersExport },
   { pattern: new URLPattern({ pathname: '/api/admin/orders/:reference' }), method: 'GET', handler: handleOrderGet },
   { pattern: new URLPattern({ pathname: '/api/admin/orders/:reference/resend-receipt' }), method: 'POST', handler: handleOrderResendReceipt },
   { pattern: new URLPattern({ pathname: '/api/admin/orders/:reference/resend-download' }), method: 'POST', handler: handleOrderResendDownload },
@@ -841,6 +845,11 @@ const ROUTES: Route[] = [
   // P0-D — read-only, open to all authenticated admin roles (see routes/admin/profitability.ts's own header comment).
   { pattern: new URLPattern({ pathname: '/api/admin/profitability/summary' }), method: 'GET', handler: handleProfitabilitySummary },
   { pattern: new URLPattern({ pathname: '/api/admin/profitability/campaigns' }), method: 'GET', handler: handleProfitabilityCampaigns },
+  { pattern: new URLPattern({ pathname: '/api/admin/reports/business' }), method: 'GET', handler: handleBusinessReport },
+  { pattern: new URLPattern({ pathname: '/api/admin/reports/business/export' }), method: 'GET', handler: handleBusinessReportExport },
+  { pattern: new URLPattern({ pathname: '/api/admin/reports/exchange-rate' }), method: 'PUT', handler: handleSetExchangeRate },
+  { pattern: new URLPattern({ pathname: '/api/admin/reports/ad-spend/sync' }), method: 'POST', handler: handleSyncAdSpend },
+  { pattern: new URLPattern({ pathname: '/api/admin/reports/ad-spend/import' }), method: 'POST', handler: handleImportAdSpend },
 
   // Affiliate Programme: public click-tracking (unauthenticated).
   { pattern: new URLPattern({ pathname: '/api/affiliates/click' }), method: 'POST', handler: handleAffiliateClick },
@@ -1047,6 +1056,10 @@ export default {
           });
         })
     );
+
+    // Yesterday's ad spend for the business report. Records its own
+    // success or failure, and does nothing until Meta is connected.
+    if (isMetaAdsConnected(env)) ctx.waitUntil(syncRecentMetaAdSpend(env, logger));
 
     // Newsletter campaigns scheduled for a set time (migration 0065).
     runScheduledCampaigns(env, logger, ctx);
