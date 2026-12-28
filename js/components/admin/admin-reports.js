@@ -189,17 +189,72 @@ function initAdminReports() {
 
     const charged = totals.adSpendByCurrency.filter((s) => s.amountMinorUnits > 0);
     const foreign = charged.filter((s) => s.currency !== 'GHS').map((s) => money(s.amountMinorUnits, s.currency)).join(' + ');
-    stat('adSpend', totals.adSpendPesewas === null ? foreign : money(totals.adSpendPesewas), charged.length === 0 ? 'None recorded' : totals.adSpendPesewas === null ? 'Not yet in cedis' : [foreign ? `${foreign} charged. ` : null, change(totals.adSpendPesewas, previous.adSpendPesewas, null)]);
+    renderProfit(report);
+    stat('adSpend', totals.adSpendPesewas === null ? foreign : money(totals.adSpendPesewas), charged.length === 0 ? 'None recorded' : totals.adSpendPesewas === null ? 'Not yet in cedis' : [foreign ? `${foreign} before tax. ` : null, change(totals.adSpendPesewas, previous.adSpendPesewas, null)]);
     stat('costPerSale', money(totals.costPerAdSalePesewas), `${count(totals.adPurchases)} sold through ads`);
-    stat('leftover', money(totals.leftoverPesewas), totals.leftoverPesewas === null ? 'Needs your dollar rate' : 'Before tax and other costs');
 
-    show('rate-notice', totals.adSpendPesewas === null ? (charged.some((s) => s.currency !== 'GHS' && s.currency !== 'USD') ? 'Some ad spend is in a currency other than cedis or dollars, so the cedi totals are left blank.' : 'Your ads are charged in dollars. Save your dollar rate under Advertising to see ad spend and what is left in cedis.') : '');
+    show('rate-notice', totals.adSpendPesewas === null ? (charged.some((s) => s.currency !== 'GHS' && s.currency !== 'USD') ? 'Some ad spend is in a currency other than cedis or dollars, so the cedi totals are left blank.' : 'Your ads are charged in dollars. Save your dollar rate under Advertising to see your profit or loss.') : '');
     show('fee-notice', totals.salesWithoutFee ? `${count(totals.salesWithoutFee)} ${totals.salesWithoutFee === 1 ? 'sale has' : 'sales have'} no Paystack fee recorded, so the real fees are a little higher than shown.` : '');
 
     renderFunnel(totals);
     renderPeriods(report);
     renderAdvertising(report, usdRate);
     Object.entries(report.breakdowns).forEach(([key, items]) => renderBreakdown(key, items));
+  }
+
+  /** The headline answer, then the sum behind it, line by line. */
+  function renderProfit(report) {
+    const { totals, previous } = report;
+    // Sales from ads with no ad cost beside them would look like pure profit.
+    const missingAds = (f) => f.adPurchases > 0 && f.adSpendPesewas === 0;
+    const noAdCost = missingAds(totals);
+    const profit = totals.profitPesewas;
+    const result = $('pl-result');
+    const known = profit !== null && !noAdCost;
+    result.textContent = !known ? 'Not known yet' : profit === 0 ? 'You broke even' : `${profit > 0 ? 'Profit' : 'Loss'} of ${money(Math.abs(profit))}`;
+    result.dataset.tone = !known || profit === 0 ? 'none' : profit > 0 ? 'good' : 'bad';
+
+    $('pl-note').textContent = known && totals.adSpendPesewas > 0
+      ? `For every GH₵1.00 spent on ads, tax included, GH₵${(totals.revenuePesewas / totals.adSpendPesewas).toFixed(2)} came in from all sales.`
+      : '';
+    show('pl-warning', noAdCost
+      ? `${count(totals.adPurchases)} ${totals.adPurchases === 1 ? 'sale' : 'sales'} came from ads, but no ad spend is recorded for these dates. Connect Meta or upload an Ads Manager file under Advertising to see the real result.`
+      : profit === null
+        ? 'Your ads are charged in another currency. Save your dollar rate under Advertising to see the result.'
+        : totals.adPurchasesWithoutSpend > 0
+          ? `${count(totals.adPurchasesWithoutSpend)} of the ad sales were on days with no ad spend recorded. If your ads ran on those days, some cost is missing and the real result is lower.`
+          : '');
+
+    const cost = (value) => (value === null ? null : -value);
+    const costs = (f) => (f.adSpendPesewas === null || missingAds(f) ? null : -(f.feesPesewas + f.adSpendPesewas));
+    const ads = (f) => (f.adSpendPesewas === null || missingAds(f) ? null : -(f.adSpendPesewas - f.adTaxPesewas));
+    const tax = (f) => (missingAds(f) ? null : cost(f.adTaxPesewas));
+    const finalFigure = (f) => (missingAds(f) ? null : f.profitPesewas);
+    const rows = [
+      ['in', `Sales (${count(totals.purchases)} ${totals.purchases === 1 ? 'book' : 'books'})`, totals.revenuePesewas, previous.revenuePesewas],
+      ['out', 'Paystack fees', cost(totals.feesPesewas), cost(previous.feesPesewas)],
+      ['out', 'Ads', ads(totals), ads(previous)],
+      ['out', `Tax Meta adds to ads (${report.adTaxPercent}%)`, tax(totals), tax(previous)],
+      ['total', 'Total costs', costs(totals), costs(previous)],
+      ['result', 'Profit or loss', finalFigure(totals), finalFigure(previous)],
+    ];
+    const body = $('pl');
+    body.textContent = '';
+    rows.forEach(([kind, label, now, before]) => {
+      const row = el('tr');
+      row.dataset.kind = kind;
+      const head = el('th', '', label);
+      head.scope = 'row';
+      row.append(head, amountCell(now, kind === 'result'), amountCell(before, kind === 'result'));
+      body.append(row);
+    });
+  }
+
+  /** Adding 0 turns a minus zero into a plain zero. */
+  function amountCell(value, coloured) {
+    const cell = el('td', 'numeric nowrap', money(value === null ? null : value + 0));
+    if (coloured && value) cell.dataset.tone = value > 0 ? 'good' : 'bad';
+    return cell;
   }
 
   function renderFunnel(totals) {
@@ -256,8 +311,10 @@ function initAdminReports() {
       const row = el('tr');
       const head = el('th', 'nowrap', label);
       head.scope = 'row';
-      row.append(head);
-      [count(p.visitors), count(p.checkouts), count(p.purchases), money(p.revenuePesewas), money(p.feesPesewas), money(p.adSpendPesewas), money(p.leftoverPesewas)].forEach((text) => {
+      const result = amountCell(p.profitPesewas, true);
+      if (tag) result.style.fontWeight = 'var(--weight-semibold)';
+      row.append(head, result);
+      [count(p.visitors), count(p.checkouts), count(p.purchases), money(p.revenuePesewas), money(p.feesPesewas), money(p.adSpendPesewas)].forEach((text) => {
         const cell = el('td', 'numeric nowrap');
         cell.append(tag ? el(tag, '', text) : text);
         row.append(cell);
@@ -292,7 +349,9 @@ function initAdminReports() {
 
     const input = root.querySelector('#report-rate');
     if (document.activeElement !== input) input.value = usdRate.value === null ? '' : usdRate.value;
-    $('rate-note').textContent = usdRate.value === null ? 'Use the rate your bank or card really charged you.' : `Saved ${longDay(usdRate.updatedAt.slice(0, 10))}. All dollar ad spend on this page uses this one rate.`;
+    const tax = root.querySelector('#report-ad-tax');
+    if (document.activeElement !== tax) tax.value = report.adTaxPercent;
+    $('rate-note').textContent = usdRate.value === null ? 'Use the rate your bank or card really charged you.' : `Saved ${longDay(usdRate.updatedAt.slice(0, 10))}. All dollar ad spend on this page uses this one rate. Meta shows spend before tax, so the tax is added here.`;
   }
 
   function renderBreakdown(key, items) {
@@ -365,8 +424,8 @@ function initAdminReports() {
   $('rate-form').addEventListener('submit', (event) => {
     event.preventDefault();
     change(event.target.querySelector('button'), async () => {
-      await send('/exchange-rate', 'PUT', { rate: Number(root.querySelector('#report-rate').value) });
-      return 'Dollar rate saved.';
+      await send('/exchange-rate', 'PUT', { rate: Number(root.querySelector('#report-rate').value), adTaxPercent: Number(root.querySelector('#report-ad-tax').value) });
+      return 'Dollar rate and tax saved.';
     });
   });
 

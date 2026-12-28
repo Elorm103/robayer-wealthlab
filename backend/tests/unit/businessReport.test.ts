@@ -3,7 +3,7 @@
  * aggregation, device wording, CSV safety, and reading Meta's rows.
  */
 import { describe, it, expect } from 'vitest';
-import { aggregate, describeSource, isValidRate, periodStart, periodsInRange, type ReportOrderRow, type ReportSpendRow } from '../../services/admin/businessReportService';
+import { aggregate, describeSource, isValidRate, isValidTaxPercent, periodStart, periodsInRange, type ReportOrderRow, type ReportSpendRow } from '../../services/admin/businessReportService';
 import { mapMetaInsightsRow, parseImportRows } from '../../services/admin/adPlatformSpendService';
 import { describeClient, describeLocation } from '../../utils/clientInfo';
 import { toCsv } from '../../utils/csv';
@@ -27,7 +27,8 @@ function order(overrides: Partial<ReportOrderRow> = {}): ReportOrderRow {
     ...overrides,
   };
 }
-const usd = (entryDate: string, amountMinorUnits: number): ReportSpendRow => ({ entryDate, campaignLabel: 'c', currency: 'USD', amountMinorUnits });
+const usd = (entryDate: string, amountMinorUnits: number): ReportSpendRow => ({ entryDate, campaignLabel: 'c', currency: 'USD', amountMinorUnits, beforeTax: false });
+const costs = (usdRate: number | null = null, adTaxPercent = 0) => ({ usdRate, adTaxPercent });
 const DECEMBER = { from: '2026-12-01', to: '2026-12-31' };
 
 describe('periods', () => {
@@ -46,44 +47,60 @@ describe('periods', () => {
 describe('aggregate', () => {
   it('counts a sale on the day it was paid and a checkout on the day it was started', () => {
     const late = order({ createdAt: '2026-12-07 23:58:00', verifiedAt: '2026-12-08 00:03:00' });
-    const { periods, totals } = aggregate([late], [], DECEMBER, 'day', null);
+    const { periods, totals } = aggregate([late], [], DECEMBER, 'day', costs());
     expect(periods.find((p) => p.start === '2026-12-07')).toMatchObject({ checkouts: 1, purchases: 0 });
     expect(periods.find((p) => p.start === '2026-12-08')).toMatchObject({ checkouts: 0, purchases: 1, revenuePesewas: 5000 });
     expect(totals).toMatchObject({ checkouts: 1, purchases: 1 });
   });
 
   it('never counts pending, failed or refunded orders as sales', () => {
-    const { totals } = aggregate([order(), order({ status: 'refunded' }), order({ status: 'pending', verifiedAt: null }), order({ status: 'failed', verifiedAt: null })], [], DECEMBER, 'month', null);
+    const { totals } = aggregate([order(), order({ status: 'refunded' }), order({ status: 'pending', verifiedAt: null }), order({ status: 'failed', verifiedAt: null })], [], DECEMBER, 'month', costs());
     expect(totals).toMatchObject({ checkouts: 4, purchases: 1, revenuePesewas: 5000, refunds: 1 });
   });
 
   it('leaves cedi figures empty when dollar spend has no exchange rate', () => {
-    const { totals } = aggregate([order()], [usd('2026-12-07', 200)], DECEMBER, 'month', null);
+    const { totals } = aggregate([order()], [usd('2026-12-07', 200)], DECEMBER, 'month', costs());
     expect(totals.adSpendPesewas).toBeNull();
-    expect(totals.leftoverPesewas).toBeNull();
+    expect(totals.profitPesewas).toBeNull();
     expect(totals.costPerAdSalePesewas).toBeNull();
     expect(totals.adSpendByCurrency).toEqual([{ currency: 'USD', amountMinorUnits: 200 }]);
   });
 
   it('converts dollar spend with the saved rate and takes fees and ads off sales', () => {
-    const { totals } = aggregate([order({ acquisitionSource: 'paid' })], [usd('2026-12-07', 200)], DECEMBER, 'month', 12.5);
-    expect(totals).toMatchObject({ adSpendPesewas: 2500, leftoverPesewas: 5000 - 100 - 2500, adPurchases: 1, costPerAdSalePesewas: 2500 });
+    const { totals } = aggregate([order({ acquisitionSource: 'paid' })], [usd('2026-12-07', 200)], DECEMBER, 'month', costs(12.5));
+    expect(totals).toMatchObject({ adSpendPesewas: 2500, profitPesewas: 5000 - 100 - 2500, adPurchases: 1, costPerAdSalePesewas: 2500 });
+  });
+
+  it("adds Meta's tax to Meta's own figures but not to amounts typed by hand", () => {
+    const spend = [{ ...usd('2026-12-07', 200), beforeTax: true }, usd('2026-12-08', 100)];
+    const { totals } = aggregate([order()], spend, DECEMBER, 'month', costs(10, 20));
+    // $2.00 + 20% tax + $1.00, at 10 cedis to the dollar.
+    expect(totals).toMatchObject({ adSpendPesewas: 3400, adTaxPesewas: 400, profitPesewas: 5000 - 100 - 3400 });
+  });
+
+  it('reports a loss as a figure below zero', () => {
+    expect(aggregate([order()], [usd('2026-12-07', 1000)], DECEMBER, 'month', costs(12.5)).totals.profitPesewas).toBe(5000 - 100 - 12500);
+  });
+
+  it('counts ad sales on days with no ad spend recorded', () => {
+    const rows = [order({ acquisitionSource: 'paid' }), order({ acquisitionSource: 'paid', verifiedAt: '2026-12-09 10:00:00' }), order()];
+    expect(aggregate(rows, [usd('2026-12-07', 100)], DECEMBER, 'month', costs(12)).totals.adPurchasesWithoutSpend).toBe(1);
   });
 
   it('never converts a currency it has no rate for', () => {
-    expect(aggregate([], [{ ...usd('2026-12-07', 200), currency: 'EUR' }], DECEMBER, 'month', 12.5).totals.adSpendPesewas).toBeNull();
+    expect(aggregate([], [{ ...usd('2026-12-07', 200), currency: 'EUR' }], DECEMBER, 'month', costs(12.5)).totals.adSpendPesewas).toBeNull();
   });
 
   it('makes every breakdown add up to the totals', () => {
     const rows = [order(), order({ productTitle: 'Book B', country: 'GH', city: 'Kumasi' }), order({ status: 'pending', verifiedAt: null })];
-    const { breakdowns } = aggregate(rows, [], DECEMBER, 'month', null);
+    const { breakdowns } = aggregate(rows, [], DECEMBER, 'month', costs());
     for (const items of Object.values(breakdowns)) expect(items.reduce((n, i) => n + i.purchases, 0)).toBe(2);
     expect(breakdowns.locations.map((l) => l.label)).toEqual(['Not recorded', 'Kumasi, Ghana']);
     expect(breakdowns.hours).toHaveLength(24);
   });
 
   it('reports sales whose fee was never recorded', () => {
-    expect(aggregate([order({ feePesewas: null })], [], DECEMBER, 'month', null).totals.salesWithoutFee).toBe(1);
+    expect(aggregate([order({ feePesewas: null })], [], DECEMBER, 'month', costs()).totals.salesWithoutFee).toBe(1);
   });
 });
 
@@ -132,5 +149,6 @@ describe('ad spend rows', () => {
 
   it('accepts only a sensible exchange rate', () => {
     expect([12.4, 0, 1240, NaN, '12.4'].map(isValidRate)).toEqual([true, false, false, false, false]);
+    expect([0, 20, -1, 51, '20'].map(isValidTaxPercent)).toEqual([true, true, false, false, false]);
   });
 });

@@ -18,7 +18,7 @@ import { requireAuth, type AdminAuthContext } from '../../middleware/requireAuth
 import { requireRole } from '../../middleware/requireRole';
 import { requireCsrf } from '../../middleware/csrf';
 import { isAnalyticsMode, parseAnalyticsMode, type AnalyticsMode } from '../../services/admin/executiveDashboardService';
-import { breakdownCsv, getBusinessReport, isReportGroup, isValidRate, setExchangeRate, summaryCsv, type ReportGroup } from '../../services/admin/businessReportService';
+import { breakdownCsv, getBusinessReport, isReportGroup, isValidRate, isValidTaxPercent, setCostSettings, summaryCsv, type ReportGroup } from '../../services/admin/businessReportService';
 import { importSpendRows, parseImportRows, syncMetaAdSpend, MAX_IMPORT_ROWS } from '../../services/admin/adPlatformSpendService';
 import { isValidEntryDate } from '../../services/admin/adSpendService';
 import * as auditService from '../../services/admin/auditService';
@@ -97,9 +97,10 @@ export async function handleBusinessReportExport(request: Request, env: Env, log
 export async function handleSetExchangeRate(request: Request, env: Env, logger: Logger): Promise<Response> {
   const gated = await gate(request, env, logger, 'write');
   if (!gated.ok) return gated.response;
-  const { rate } = await readBody(request);
+  const { rate, adTaxPercent = null } = await readBody(request);
   if (!isValidRate(rate)) return jsonError('VALIDATION_ERROR', 'Enter how many cedis one US dollar costs you, for example 12.40.');
-  await setExchangeRate(env, logger, gated.auth.adminId, rate);
+  if (adTaxPercent !== null && !isValidTaxPercent(adTaxPercent)) return jsonError('VALIDATION_ERROR', 'Enter the tax Meta adds as a percentage from 0 to 50, for example 20.');
+  await setCostSettings(env, logger, gated.auth.adminId, rate, adTaxPercent);
   return jsonSuccess({ rate });
 }
 

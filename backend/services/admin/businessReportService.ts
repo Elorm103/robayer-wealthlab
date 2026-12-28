@@ -6,8 +6,14 @@
  *   - A sale counts on the day it was PAID (verified_at). A checkout
  *     counts on the day it was STARTED (created_at).
  *   - Refunded orders are not sales; they are counted separately.
- *   - "Left after fees and ads" is sales minus Paystack fees minus ad
- *     spend. It is not profit: tax and other costs are not recorded.
+ *   - Profit or loss is sales minus Paystack fees minus advertising,
+ *     including the tax Meta adds. Income tax and costs that are not
+ *     recorded here (hosting, software) are not in it, and the page
+ *     says so.
+ *   - Meta reports ad spend before tax but charges it with tax on top
+ *     (20% on this account's December 2026 invoices). Spend copied from
+ *     Meta therefore has the tax added here; an amount typed by hand on
+ *     the Advertising Spend page is taken as what was really paid.
  *   - Money is stored in the currency it was charged in. Dollar ad spend
  *     is shown in cedis only through a rate the admin has set, and the
  *     rate used is returned with the figures. With no rate, the cedi
@@ -83,6 +89,14 @@ export interface ReportSpendRow {
   campaignLabel: string;
   currency: string;
   amountMinorUnits: number;
+  /** True for Meta's own figures, which leave out the tax it charges. */
+  beforeTax: boolean;
+}
+
+/** What turns spend in the platform's currency, before tax, into what it cost in cedis. */
+export interface CostSettings {
+  usdRate: number | null;
+  adTaxPercent: number;
 }
 
 export interface ReportFigures {
@@ -90,9 +104,14 @@ export interface ReportFigures {
   purchases: number;
   revenuePesewas: number;
   feesPesewas: number;
-  /** null when there is dollar spend and no exchange rate has been set. */
+  /** Advertising including tax. null when there is dollar spend and no exchange rate has been set. */
   adSpendPesewas: number | null;
-  leftoverPesewas: number | null;
+  /** The part of adSpendPesewas that is tax. */
+  adTaxPesewas: number | null;
+  /** Below zero is a loss. */
+  profitPesewas: number | null;
+  /** Sales that came from an ad. With no ad spend recorded beside them, the profit is not the real one. */
+  adPurchases: number;
 }
 
 export interface ReportPeriod extends ReportFigures {
@@ -106,7 +125,8 @@ export interface ReportTotals extends ReportFigures {
   refunds: number;
   /** Sales whose Paystack fee was never recorded. Their fee counts as zero, so the page must say so. */
   salesWithoutFee: number;
-  adPurchases: number;
+  /** Sales from ads on days with no ad spend recorded: a sign that some advertising cost is missing. */
+  adPurchasesWithoutSpend: number;
   /** Ad spend divided by sales that came from an ad. null when either is unknown or zero. */
   costPerAdSalePesewas: number | null;
   adSpendByCurrency: { currency: string; amountMinorUnits: number }[];
@@ -144,31 +164,36 @@ export function describeSource(row: Pick<ReportOrderRow, 'acquisitionSource' | '
 
 const CHANNELS: Record<string, string> = { mobile_money: 'Mobile Money', card: 'Card', bank: 'Bank', bank_transfer: 'Bank transfer', ussd: 'USSD' };
 
-function toPesewas(spend: ReportSpendRow[], usdRate: number | null): number | null {
-  let total = 0;
+function adCost(spend: ReportSpendRow[], costs: CostSettings): { total: number; tax: number } | null {
+  let net = 0;
+  let tax = 0;
   for (const row of spend) {
     if (row.amountMinorUnits === 0) continue;
-    if (row.currency === 'GHS') total += row.amountMinorUnits;
-    else if (row.currency === 'USD' && usdRate !== null) total += row.amountMinorUnits * usdRate;
-    else return null;
+    const rate = row.currency === 'GHS' ? 1 : row.currency === 'USD' ? costs.usdRate : null;
+    if (rate === null) return null;
+    const pesewas = row.amountMinorUnits * rate;
+    net += pesewas;
+    if (row.beforeTax) tax += (pesewas * costs.adTaxPercent) / 100;
   }
-  return Math.round(total);
+  return { total: Math.round(net + tax), tax: Math.round(tax) };
 }
 
 const inRange = (value: string | null, range: PeriodRange): value is string =>
   value !== null && value.slice(0, 10) >= range.from && value.slice(0, 10) <= range.to;
 
-function figures(started: ReportOrderRow[], sales: ReportOrderRow[], spend: ReportSpendRow[], usdRate: number | null): ReportFigures {
+function figures(started: ReportOrderRow[], sales: ReportOrderRow[], spend: ReportSpendRow[], costs: CostSettings): ReportFigures {
   const revenuePesewas = sales.reduce((sum, r) => sum + r.amountPesewas, 0);
   const feesPesewas = sales.reduce((sum, r) => sum + (r.feePesewas ?? 0), 0);
-  const adSpendPesewas = toPesewas(spend, usdRate);
+  const ads = adCost(spend, costs);
   return {
     checkouts: started.length,
     purchases: sales.length,
     revenuePesewas,
     feesPesewas,
-    adSpendPesewas,
-    leftoverPesewas: adSpendPesewas === null ? null : revenuePesewas - feesPesewas - adSpendPesewas,
+    adSpendPesewas: ads?.total ?? null,
+    adTaxPesewas: ads?.tax ?? null,
+    profitPesewas: ads ? revenuePesewas - feesPesewas - ads.total : null,
+    adPurchases: sales.filter((r) => r.acquisitionSource === 'paid').length,
   };
 }
 
@@ -200,11 +225,12 @@ export interface ReportBreakdowns {
   hours: BreakdownItem[];
 }
 
-export function aggregate(orders: ReportOrderRow[], spend: ReportSpendRow[], range: PeriodRange, group: ReportGroup, usdRate: number | null) {
+export function aggregate(orders: ReportOrderRow[], spend: ReportSpendRow[], range: PeriodRange, group: ReportGroup, costs: CostSettings) {
   const started = orders.filter((r) => inRange(r.createdAt, range));
   const sales = orders.filter((r) => r.status === 'verified' && inRange(r.verifiedAt, range));
-  const adPurchases = sales.filter((r) => r.acquisitionSource === 'paid').length;
-  const total = figures(started, sales, spend, usdRate);
+  const adSales = sales.filter((r) => r.acquisitionSource === 'paid');
+  const daysWithSpend = new Set(spend.filter((r) => r.amountMinorUnits > 0).map((r) => r.entryDate));
+  const total = figures(started, sales, spend, costs);
 
   const byPeriod = <T>(rows: T[], date: (row: T) => string): Map<string, T[]> => {
     const map = new Map<string, T[]>();
@@ -247,13 +273,13 @@ export function aggregate(orders: ReportOrderRow[], spend: ReportSpendRow[], ran
       ...total,
       refunds: orders.filter((r) => r.status === 'refunded' && inRange(r.verifiedAt, range)).length,
       salesWithoutFee: sales.filter((r) => r.feePesewas === null && r.amountPesewas > 0).length,
-      adPurchases,
-      costPerAdSalePesewas: total.adSpendPesewas && adPurchases > 0 ? Math.round(total.adSpendPesewas / adPurchases) : null,
+      adPurchasesWithoutSpend: adSales.filter((r) => !daysWithSpend.has((r.verifiedAt as string).slice(0, 10))).length,
+      costPerAdSalePesewas: total.adSpendPesewas && total.adPurchases > 0 ? Math.round(total.adSpendPesewas / total.adPurchases) : null,
       adSpendByCurrency: [...currencies].map(([currency, amountMinorUnits]) => ({ currency, amountMinorUnits })),
     },
     periods: periodsInRange(range, group).map((start) => ({
       start,
-      ...figures(startedBy.get(start) ?? [], salesBy.get(start) ?? [], spendBy.get(start) ?? [], usdRate),
+      ...figures(startedBy.get(start) ?? [], salesBy.get(start) ?? [], spendBy.get(start) ?? [], costs),
     })),
     breakdowns,
   };
@@ -287,13 +313,16 @@ async function loadOrders(env: Env, range: PeriodRange, mode: AnalyticsMode): Pr
 }
 
 async function loadSpend(env: Env, range: PeriodRange): Promise<ReportSpendRow[]> {
+  // In the view, a source and day the platform itself covers holds only
+  // the platform's rows, so that pair is enough to tell them apart.
   const { results } = await env.DB.prepare(
-    `SELECT entry_date AS entryDate, campaign_label AS campaignLabel, currency, amount_minor_units AS amountMinorUnits
-     FROM ad_spend_effective WHERE entry_date >= ? AND entry_date <= ?`
+    `SELECT v.entry_date AS entryDate, v.campaign_label AS campaignLabel, v.currency, v.amount_minor_units AS amountMinorUnits,
+            EXISTS (SELECT 1 FROM ad_platform_spend_daily p WHERE p.source = v.source AND p.entry_date = v.entry_date) AS beforeTax
+     FROM ad_spend_effective v WHERE v.entry_date >= ? AND v.entry_date <= ?`
   )
     .bind(range.from, range.to)
-    .all<ReportSpendRow>();
-  return results;
+    .all<Omit<ReportSpendRow, 'beforeTax'> & { beforeTax: number }>();
+  return results.map((r) => ({ ...r, beforeTax: r.beforeTax === 1 }));
 }
 
 /** Same definition as the Sales Funnel on the Analytics page: distinct browser sessions that viewed any page. */
@@ -347,10 +376,13 @@ async function loadCampaigns(env: Env, range: PeriodRange, orders: ReportOrderRo
 }
 
 // ============================================================
-// Exchange rate
+// Exchange rate and tax on ads
 // ============================================================
 
 const RATE_KEY = 'report_usd_ghs_rate';
+const AD_TAX_KEY = 'report_meta_ad_tax_percent';
+/** What Meta's invoices to this ad account show: $2.00 of ads, $0.40 tax. Editable on the report page. */
+const DEFAULT_AD_TAX_PERCENT = 20;
 
 export interface ExchangeRate {
   value: number | null;
@@ -362,26 +394,41 @@ export function isValidRate(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value >= 1 && value <= 100;
 }
 
+export function isValidTaxPercent(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 50;
+}
+
+async function getAdTaxPercent(env: Env): Promise<number> {
+  const row = await env.DB.prepare(`SELECT value FROM site_settings WHERE key = ?`).bind(AD_TAX_KEY).first<{ value: string }>();
+  const value = row ? Number(row.value) : null;
+  return isValidTaxPercent(value) ? value : DEFAULT_AD_TAX_PERCENT;
+}
+
 async function getExchangeRate(env: Env): Promise<ExchangeRate> {
   const row = await env.DB.prepare(`SELECT value, updated_at AS updatedAt FROM site_settings WHERE key = ?`).bind(RATE_KEY).first<{ value: string; updatedAt: string }>();
   const value = row ? Number(row.value) : null;
   return isValidRate(value) ? { value, updatedAt: row?.updatedAt ?? null } : { value: null, updatedAt: null };
 }
 
-export async function setExchangeRate(env: Env, logger: Logger, adminId: number, rate: number): Promise<void> {
-  const before = await getExchangeRate(env);
+export async function setCostSettings(env: Env, logger: Logger, adminId: number, rate: number, adTaxPercent: number | null): Promise<void> {
+  const [rateBefore, taxBefore] = await Promise.all([getExchangeRate(env), getAdTaxPercent(env)]);
+  await saveSetting(env, logger, adminId, RATE_KEY, rateBefore.value, rate);
+  if (adTaxPercent !== null) await saveSetting(env, logger, adminId, AD_TAX_KEY, taxBefore, adTaxPercent);
+}
+
+async function saveSetting(env: Env, logger: Logger, adminId: number, key: string, before: number | null, after: number): Promise<void> {
   await env.DB.prepare(
     `INSERT INTO site_settings (key, value, updated_by, updated_at) VALUES (?, ?, ?, datetime('now'))
      ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_by = excluded.updated_by, updated_at = excluded.updated_at`
   )
-    .bind(RATE_KEY, JSON.stringify(rate), adminId)
+    .bind(key, JSON.stringify(after), adminId)
     .run();
   await auditService.record(env, logger, {
     actorType: 'admin',
     actorId: adminId,
     action: 'settings.updated',
     entityType: 'site_settings',
-    metadata: { key: RATE_KEY, before: before.value, after: rate },
+    metadata: { key, before, after },
   });
 }
 
@@ -394,6 +441,7 @@ export interface BusinessReport {
   previousRange: PeriodRange;
   group: ReportGroup;
   usdRate: ExchangeRate;
+  adTaxPercent: number;
   metaSync: MetaSyncStatus;
   totals: ReportTotals;
   previous: ReportFigures;
@@ -404,26 +452,29 @@ export interface BusinessReport {
 
 export async function getBusinessReport(env: Env, range: PeriodRange, group: ReportGroup, mode: AnalyticsMode): Promise<BusinessReport> {
   const previousRange = previousPeriod(range);
-  const [orders, spend, previousOrders, previousSpend, visitors, usdRate, metaSync] = await Promise.all([
+  const [orders, spend, previousOrders, previousSpend, visitors, usdRate, adTaxPercent, metaSync] = await Promise.all([
     loadOrders(env, range, mode),
     loadSpend(env, range),
     loadOrders(env, previousRange, mode),
     loadSpend(env, previousRange),
     loadVisitors(env, range, group),
     getExchangeRate(env),
+    getAdTaxPercent(env),
     getMetaSyncStatus(env),
   ]);
-  const { totals, periods, breakdowns } = aggregate(orders, spend, range, group, usdRate.value);
-  const { checkouts, purchases, revenuePesewas, feesPesewas, adSpendPesewas, leftoverPesewas } = aggregate(previousOrders, previousSpend, previousRange, 'month', usdRate.value).totals;
+  const costs: CostSettings = { usdRate: usdRate.value, adTaxPercent };
+  const { totals, periods, breakdowns } = aggregate(orders, spend, range, group, costs);
+  const { checkouts, purchases, revenuePesewas, feesPesewas, adSpendPesewas, adTaxPesewas, profitPesewas, adPurchases } = aggregate(previousOrders, previousSpend, previousRange, 'month', costs).totals;
 
   return {
     range,
     previousRange,
     group,
     usdRate,
+    adTaxPercent,
     metaSync,
     totals: { ...totals, visitors: visitors.total, bookViews: visitors.bookViews },
-    previous: { checkouts, purchases, revenuePesewas, feesPesewas, adSpendPesewas, leftoverPesewas },
+    previous: { checkouts, purchases, revenuePesewas, feesPesewas, adSpendPesewas, adTaxPesewas, profitPesewas, adPurchases },
     periods: periods.map((p) => ({ ...p, visitors: visitors.byPeriod.get(p.start) ?? 0 })),
     breakdowns,
     campaigns: await loadCampaigns(env, range, orders),
@@ -445,11 +496,12 @@ export function summaryCsv(report: BusinessReport): string {
     cedis(f.revenuePesewas),
     cedis(f.feesPesewas),
     cedis(f.adSpendPesewas),
-    cedis(f.leftoverPesewas),
+    cedis(f.adTaxPesewas),
+    cedis(f.profitPesewas),
   ];
   const header = { day: 'Day', week: 'Week starting (Monday)', month: 'Month starting' }[report.group];
   return toCsv(
-    [header, 'Visitors', 'Checkouts started', 'Sales', 'Sales (GHS)', 'Paystack fees (GHS)', 'Ad spend (GHS)', 'Left after fees and ads (GHS)'],
+    [header, 'Visitors', 'Checkouts started', 'Sales', 'Sales (GHS)', 'Paystack fees (GHS)', 'Ads including tax (GHS)', 'Of which tax on ads (GHS)', 'Profit or loss (GHS)'],
     [...report.periods.map((p) => line(p.start, p)), line('Total', report.totals)]
   );
 }

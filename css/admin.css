@@ -2287,6 +2287,56 @@
 }
 
 /* ---------- Business report ---------- */
+.pl-result {
+  margin: 0 0 var(--space-1);
+  font-family: var(--font-display);
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-h2);
+  line-height: 1.2;
+  color: var(--color-text-heading);
+}
+
+.pl-result[data-tone="good"],
+[data-report-root] td[data-tone="good"] {
+  color: var(--stage-sale);
+}
+
+.pl-result[data-tone="bad"],
+[data-report-root] td[data-tone="bad"] {
+  color: var(--stage-spend);
+}
+
+[data-report-root] .table tbody th {
+  padding: var(--space-3);
+  font-weight: var(--weight-regular);
+  text-align: left;
+}
+
+[data-report-root] .pl-table tbody tr[data-kind="out"] th {
+  padding-left: var(--space-5);
+}
+
+@media (max-width: 599px) {
+  [data-report-root] .pl-table.table tr > * {
+    padding-inline: var(--space-2);
+    font-size: var(--text-small);
+  }
+
+  [data-report-root] .pl-table.table tbody tr[data-kind="out"] th {
+    padding-left: var(--space-3);
+  }
+}
+
+[data-report-root] .pl-table tr[data-kind="in"] > *,
+[data-report-root] .pl-table tr[data-kind="total"] > *,
+[data-report-root] .pl-table tr[data-kind="result"] > * {
+  font-weight: var(--weight-semibold);
+}
+
+.pl-table tr[data-kind="result"] > * {
+  border-top: 2px solid var(--color-border-strong);
+}
+
 .report-stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
