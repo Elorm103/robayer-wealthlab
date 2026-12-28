@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="/css/layout.css?v=a6fb0c7359">
   <link rel="stylesheet" href="/css/components.css?v=0ba26e4b29">
   <link rel="stylesheet" href="/css/utilities.css?v=406dfe7300">
-  <link rel="stylesheet" href="/css/admin.css?v=81e4ba465d">
+  <link rel="stylesheet" href="/css/admin.css?v=8ad9f6ff66">
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -68,6 +68,26 @@
         </div>
 
         <div data-report-body>
+          <section class="card mb-4" aria-labelledby="report-pl-title">
+            <h2 class="text-lg mb-2" id="report-pl-title">Profit and loss</h2>
+            <p class="pl-result" data-report-pl-result><span class="skeleton skeleton--title" aria-hidden="true"></span></p>
+            <p class="text-secondary mb-3" data-report-pl-note></p>
+            <p class="alert alert--warning" role="status" data-report-pl-warning hidden></p>
+            <div class="admin-table-wrap">
+              <table class="table pl-table" aria-label="Profit and loss">
+                <thead>
+                  <tr>
+                    <th scope="col">Money in and out</th>
+                    <th scope="col" class="numeric">These dates</th>
+                    <th scope="col" class="numeric">Period before</th>
+                  </tr>
+                </thead>
+                <tbody data-report-pl></tbody>
+              </table>
+            </div>
+            <p class="text-secondary text-small mt-3 mb-0">Not included, because they are not recorded here: income tax, bank charges on your card, and other costs such as hosting and software. Refunded orders are not counted as sales.</p>
+          </section>
+
           <div class="report-stats mb-4">
           <div class="stat-card">
             <p class="stat-card__label" data-stage="sale">Sales</p>
@@ -90,7 +110,7 @@
             <p class="stat-card__meta" data-report-meta="visitors"></p>
           </div>
           <div class="stat-card">
-            <p class="stat-card__label" data-stage="spend">Ad spend</p>
+            <p class="stat-card__label" data-stage="spend">Ads, with tax</p>
             <p class="stat-card__value" data-report-stat="adSpend"><span class="skeleton skeleton--title" aria-hidden="true"></span></p>
             <p class="stat-card__meta" data-report-meta="adSpend"></p>
           </div>
@@ -103,11 +123,6 @@
             <p class="stat-card__label" data-stage="spend">Paystack fees</p>
             <p class="stat-card__value" data-report-stat="fees"><span class="skeleton skeleton--title" aria-hidden="true"></span></p>
             <p class="stat-card__meta" data-report-meta="fees"></p>
-          </div>
-          <div class="stat-card">
-            <p class="stat-card__label" data-stage="sale">Left after fees and ads</p>
-            <p class="stat-card__value" data-report-stat="leftover"><span class="skeleton skeleton--title" aria-hidden="true"></span></p>
-            <p class="stat-card__meta" data-report-meta="leftover"></p>
           </div>
           </div>
 
@@ -135,13 +150,13 @@
                 <thead>
                   <tr>
                     <th scope="col" data-report-period-heading>Day</th>
+                    <th scope="col" class="numeric">Profit or loss</th>
                     <th scope="col" class="numeric">Visitors</th>
                     <th scope="col" class="numeric">Checkouts</th>
                     <th scope="col" class="numeric">Books sold</th>
                     <th scope="col" class="numeric">Sales</th>
                     <th scope="col" class="numeric">Fees</th>
-                    <th scope="col" class="numeric">Ad spend</th>
-                    <th scope="col" class="numeric">Left over</th>
+                    <th scope="col" class="numeric">Ads, with tax</th>
                   </tr>
                 </thead>
                 <tbody data-report-periods></tbody>
@@ -157,7 +172,7 @@
                 <thead>
                   <tr>
                     <th scope="col">Campaign</th>
-                    <th scope="col" class="numeric">Spent</th>
+                    <th scope="col" class="numeric">Spent, before tax</th>
                     <th scope="col" class="numeric">Times shown</th>
                     <th scope="col" class="numeric">Link clicks</th>
                     <th scope="col" class="numeric">Books sold</th>
@@ -181,7 +196,11 @@
                   <label class="field__label" for="report-rate">Cedis you pay for US$1</label>
                   <input type="number" id="report-rate" class="field__input" min="1" max="100" step="0.01" inputmode="decimal" required>
                 </div>
-                <button type="submit" class="btn btn--secondary">Save rate</button>
+                <div class="field">
+                  <label class="field__label" for="report-ad-tax">Tax Meta adds (%)</label>
+                  <input type="number" id="report-ad-tax" class="field__input" min="0" max="50" step="0.1" inputmode="decimal" required>
+                </div>
+                <button type="submit" class="btn btn--secondary">Save</button>
               </form>
               <p class="text-secondary text-small mb-0" data-report-rate-note></p>
             </div>
@@ -232,6 +251,6 @@
   <script src="/js/components/branding.js?v=483b048741"></script>
   <script src="/js/components/admin/admin-auth.js?v=bb1cec7934"></script>
   <script src="/js/components/admin/admin-shell.js?v=7233204897"></script>
-  <script src="/js/components/admin/admin-reports.js?v=c7c2e9907b"></script>
+  <script src="/js/components/admin/admin-reports.js?v=28d7741e27"></script>
 </body>
 </html>

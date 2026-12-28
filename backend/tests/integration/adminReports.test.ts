@@ -62,12 +62,17 @@ describe('business report', () => {
     expect((await (await importRows(writeHeaders, [spendRow])).json<any>()).data).toEqual({ rows: 1, days: 1 });
 
     const before = (await (await call(`reports/business?${RANGE}`, { headers })).json<any>()).data;
-    expect(before.totals).toMatchObject({ checkouts: 2, purchases: 1, adSpendPesewas: null, leftoverPesewas: null });
+    expect(before.totals).toMatchObject({ checkouts: 2, purchases: 1, adSpendPesewas: null, profitPesewas: null });
     expect(before.campaigns).toEqual([expect.objectContaining({ campaignId: '777', amountMinorUnits: 200, purchases: 1, revenuePesewas: 5000, reportedPurchases: 3 })]);
 
     await call('reports/exchange-rate', { method: 'PUT', headers: writeHeaders, body: JSON.stringify({ rate: 12 }) });
     const after = (await (await call(`reports/business?${RANGE}`, { headers })).json<any>()).data;
-    expect(after.totals).toMatchObject({ adSpendPesewas: 2400, leftoverPesewas: 2600 });
+    // $2.00 at 12 cedis, plus the 20% tax Meta adds.
+    expect(after).toMatchObject({ adTaxPercent: 20, totals: { adSpendPesewas: 2880, adTaxPesewas: 480, profitPesewas: 2120 } });
+
+    await call('reports/exchange-rate', { method: 'PUT', headers: writeHeaders, body: JSON.stringify({ rate: 12, adTaxPercent: 0 }) });
+    expect((await (await call(`reports/business?${RANGE}`, { headers })).json<any>()).data.totals.profitPesewas).toBe(2600);
+    expect((await call('reports/exchange-rate', { method: 'PUT', headers: writeHeaders, body: JSON.stringify({ rate: 12, adTaxPercent: 90 }) })).status).toBe(400);
   });
 
   it('ignores a hand-typed Meta entry for a day Meta itself covers, and keeps the rest', async () => {
@@ -97,7 +102,7 @@ describe('business report', () => {
     await seedOrder('RWL-2026-900001');
     const summary = await call(`reports/business/export?${RANGE}&group=month&type=summary`, { headers });
     expect(summary.headers.get('Content-Disposition')).toContain('wealthlab-summary-2026-12-01-to-2026-12-31.csv');
-    expect(await summary.text()).toContain('2026-12-01,0,1,1,50,0,0,50');
+    expect(await summary.text()).toContain('2026-12-01,0,1,1,50,0,0,0,50');
     expect(await (await call(`reports/business/export?${RANGE}&type=breakdown`, { headers })).text()).toContain('Location,"Kumasi, Ghana",1,1,50');
   });
 });
