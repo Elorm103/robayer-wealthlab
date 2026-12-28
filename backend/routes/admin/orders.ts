@@ -28,6 +28,8 @@ import { requireRole } from '../../middleware/requireRole';
 import { requireCsrf } from '../../middleware/csrf';
 import * as orderService from '../../services/admin/orderService';
 import { isValidOrderStatus } from '../../services/admin/orderService';
+import * as auditService from '../../services/admin/auditService';
+import { csvResponse } from '../../utils/csv';
 import { adminReprocessPurchase } from '../../services/commerceService';
 
 const EDITOR_ROLES = ['super_admin', 'editor'] as const;
@@ -79,6 +81,35 @@ export async function handleOrdersList(request: Request, env: Env, logger: Logge
   return jsonSuccess(result);
 }
 
+/** The Orders page's download: same filters as the list, every page of it. Holds customer emails, so it is limited to editors and logged. */
+export async function handleOrdersExport(request: Request, env: Env, logger: Logger): Promise<Response> {
+  const auth = await requireAuth(request, env, logger);
+  if (!auth.ok) return auth.response;
+  const roleFailure = await requireRole(request, env, logger, auth.auth, EDITOR_ROLES);
+  if (roleFailure) return roleFailure;
+  if (await isRateLimited(request, env, READ_RATE_LIMIT)) {
+    return jsonError('RATE_LIMITED', 'Too many requests. Please try again shortly.');
+  }
+
+  const params = new URL(request.url).searchParams;
+  const status = params.get('status');
+  const { csv, count } = await orderService.exportOrdersCsv(env, {
+    search: params.get('search'),
+    status: isValidOrderStatus(status) ? status : null,
+    productSlug: params.get('productSlug'),
+    dateFrom: params.get('dateFrom'),
+    dateTo: params.get('dateTo'),
+  });
+  await auditService.record(env, logger, {
+    actorType: 'admin',
+    actorId: auth.auth.adminId,
+    action: 'order.exported',
+    entityType: 'purchase_session',
+    metadata: { count, status, dateFrom: params.get('dateFrom'), dateTo: params.get('dateTo') },
+  });
+  return csvResponse(csv, `wealthlab-orders-${new Date().toISOString().slice(0, 10)}.csv`);
+}
+
 export async function handleOrderGet(request: Request, env: Env, logger: Logger, params: RouteParams): Promise<Response> {
   const auth = await requireAuth(request, env, logger);
   if (!auth.ok) return auth.response;
@@ -95,7 +126,7 @@ export async function handleOrderGet(request: Request, env: Env, logger: Logger,
   const order = await orderService.getOrderByReference(env, reference);
   if (!order) return jsonError('NOT_FOUND', 'This order could not be found.');
 
-  return jsonSuccess(order);
+  return jsonSuccess(auth.auth.role === 'support' ? { ...order, ipAddress: null } : order);
 }
 
 function resendErrorResponse(reason: 'not_found' | 'not_verified' | 'send_failed'): Response {

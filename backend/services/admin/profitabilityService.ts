@@ -106,8 +106,8 @@ export async function getPlatformProfitability(env: Env, range: PeriodRange, ana
       .first<PlatformAggregateRow>(),
     env.DB.prepare(
       `SELECT currency, COALESCE(SUM(amount_minor_units), 0) AS amountMinorUnits
-       FROM ad_spend_entries
-       WHERE deleted_at IS NULL AND entry_date >= ? AND entry_date <= ?
+       FROM ad_spend_effective
+       WHERE entry_date >= ? AND entry_date <= ?
        GROUP BY currency
        ORDER BY currency`
     )
@@ -227,8 +227,8 @@ export async function getCampaignProfitability(env: Env, range: PeriodRange, ana
     env.DB.prepare(
       `SELECT LOWER(TRIM(campaign_label)) AS campaignKey, TRIM(campaign_label) AS campaignLabel, currency,
               COALESCE(SUM(amount_minor_units), 0) AS amountMinorUnits
-       FROM ad_spend_entries
-       WHERE deleted_at IS NULL AND entry_date >= ? AND entry_date <= ?
+       FROM ad_spend_effective
+       WHERE entry_date >= ? AND entry_date <= ?
        GROUP BY campaignKey, currency`
     )
       .bind(range.from, range.to)

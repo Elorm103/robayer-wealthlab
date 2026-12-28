@@ -177,15 +177,15 @@ const CALCULATORS_SECTION = `
       <div class="container">
         <span class="eyebrow">Free tools</span>
         <h2 id="calculators-heading" class="mt-2 mb-3">Financial calculators</h2>
-        <p class="mb-5 text-secondary">Our first calculators are live. Try <a href="/calculators/">Compound Interest, Savings Goal, and Investment Growth</a> now, no login required. Not sure which one fits your situation? Try the <a href="/goal-planner/">Goal Planner</a>: pick a goal and get pointed to the right tool. More calculators are on the way, including these:</p>
+        <p class="mb-5 text-secondary">Our first calculators are live. Try <a href="/calculators/">Treasury Bills, Compound Interest, Savings Goal, and Investment Growth</a> now, no login required. Not sure which one fits your situation? Try the <a href="/goal-planner/">Goal Planner</a>: pick a goal and get pointed to the right tool. More tools are on the way.</p>
 
         <div class="grid grid--3">
-          <div class="resource-card resource-card--upcoming" data-category="investing" data-title="Treasury Bills Calculator">
+          <div class="resource-card" data-category="investing" data-title="Treasury Bills Calculator">
             <svg class="resource-card__icon icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/></svg>
-            <span class="badge badge--warning resource-card__format">Coming soon</span>
+            <span class="badge badge--success resource-card__format">Free tool</span>
             <p class="resource-card__title">Treasury Bills Calculator</p>
             <p class="text-secondary text-small mt-2 mb-3">See what a T-bill actually pays before you buy one.</p>
-            <a href="/newsletter/" class="btn btn--secondary">Get notified</a>
+            <a href="/calculators/treasury-bills/" class="btn btn--secondary">Open the calculator</a>
           </div>
           <div class="resource-card resource-card--upcoming" data-category="investing" data-title="Personal Net Worth Calculator">
             <svg class="resource-card__icon icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/></svg>
@@ -212,7 +212,7 @@ const FAQ_QA: Array<{ q: string; a: string }> = [
     a: "No. Just tap download, no sign-up required, though subscribing to the newsletter means you'll hear about new resources first.",
   },
   { q: 'What format are the downloads?', a: 'Most are simple, printable documents designed to work whether you prefer pen and paper or typing on your phone.' },
-  { q: 'When will the calculators be ready?', a: "We're building them now. Subscribe to the newsletter to be the first to try them when they launch." },
+  { q: 'Are the calculators ready to use?', a: 'Yes. The Treasury Bills, Compound Interest, Savings Goal and Investment Growth calculators are live and free, with no login. A net worth calculator is planned.' },
   { q: 'Can I suggest a resource?', a: 'Yes, reach out through the Contact page. Reader requests are exactly how new resources get made.' },
 ];
 

@@ -273,14 +273,6 @@ async function renderFreeGuideIndex(env: Env): Promise<Response> {
       </div>
     </section>
 
-    <section class="section bg-sand" aria-labelledby="testimonials-heading">
-      <div class="container text-center content-column">
-        <span class="eyebrow">What readers say</span>
-        <h2 id="testimonials-heading" class="mt-2 mb-4">Reader stories, coming soon</h2>
-        <p class="text-secondary">This guide just launched, so we don't have reader stories to share yet. We'd rather leave this section honestly empty than invent ones. Once real readers share their experience, we'll feature them here.</p>
-      </div>
-    </section>
-
     <section class="section" aria-labelledby="faq-heading">
       <div class="container content-column">
         <span class="eyebrow text-center">Questions</span>

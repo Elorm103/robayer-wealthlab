@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="/css/layout.css?v=a6fb0c7359">
   <link rel="stylesheet" href="/css/components.css?v=0ba26e4b29">
   <link rel="stylesheet" href="/css/utilities.css?v=406dfe7300">
-  <link rel="stylesheet" href="/css/admin.css?v=2314b5b33d">
+  <link rel="stylesheet" href="/css/admin.css?v=81e4ba465d">
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -110,21 +110,21 @@
         </div>
         <div class="grid grid--4 mb-5">
           <div class="stat-card">
-            <p class="stat-card__label">Today's revenue</p>
+            <p class="stat-card__label" data-stage="sale">Today's revenue</p>
             <p class="stat-card__value" data-kpi-revenue-today><span class="skeleton skeleton--title" aria-hidden="true"></span></p>
             <p class="stat-card__meta" data-kpi-revenue-today-meta></p>
           </div>
           <div class="stat-card">
-            <p class="stat-card__label">Yesterday's revenue</p>
+            <p class="stat-card__label" data-stage="sale">Yesterday's revenue</p>
             <p class="stat-card__value" data-kpi-revenue-yesterday><span class="skeleton skeleton--title" aria-hidden="true"></span></p>
           </div>
           <div class="stat-card">
-            <p class="stat-card__label">This month's revenue</p>
+            <p class="stat-card__label" data-stage="sale">This month's revenue</p>
             <p class="stat-card__value" data-kpi-revenue-month><span class="skeleton skeleton--title" aria-hidden="true"></span></p>
             <p class="stat-card__meta" data-kpi-revenue-month-meta></p>
           </div>
           <div class="stat-card">
-            <p class="stat-card__label">Lifetime revenue</p>
+            <p class="stat-card__label" data-stage="sale">Lifetime revenue</p>
             <p class="stat-card__value" data-kpi-revenue-lifetime><span class="skeleton skeleton--title" aria-hidden="true"></span></p>
           </div>
 
@@ -137,16 +137,16 @@
             <p class="stat-card__value" data-kpi-orders-month><span class="skeleton skeleton--title" aria-hidden="true"></span></p>
           </div>
           <div class="stat-card">
-            <p class="stat-card__label">Completed orders</p>
+            <p class="stat-card__label" data-stage="sale">Completed orders</p>
             <p class="stat-card__value" data-kpi-orders-completed><span class="skeleton skeleton--title" aria-hidden="true"></span></p>
           </div>
           <div class="stat-card">
-            <p class="stat-card__label">Pending orders</p>
+            <p class="stat-card__label" data-stage="checkout">Pending orders</p>
             <p class="stat-card__value" data-kpi-orders-pending><span class="skeleton skeleton--title" aria-hidden="true"></span></p>
           </div>
 
           <div class="stat-card">
-            <p class="stat-card__label">Refunds</p>
+            <p class="stat-card__label" data-stage="spend">Refunds</p>
             <p class="stat-card__value" data-kpi-refunds><span class="skeleton skeleton--title" aria-hidden="true"></span></p>
           </div>
           <div class="stat-card">

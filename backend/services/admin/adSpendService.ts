@@ -31,7 +31,10 @@ export function isValidAdSpendSource(value: unknown): value is AdSpendSource {
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 export function isValidEntryDate(value: unknown): value is string {
-  return typeof value === 'string' && DATE_PATTERN.test(value);
+  if (typeof value !== 'string' || !DATE_PATTERN.test(value)) return false;
+  // The pattern alone accepts days that do not exist, such as 2026-13-01.
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
 
 /** ISO 4217, matches products.currency's own convention (schema.sql) — not restricted to GHS, since ad spend is often in the ad platform's own billing currency. */

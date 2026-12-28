@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="/css/layout.css?v=a6fb0c7359">
   <link rel="stylesheet" href="/css/components.css?v=0ba26e4b29">
   <link rel="stylesheet" href="/css/utilities.css?v=406dfe7300">
-  <link rel="stylesheet" href="/css/admin.css?v=2314b5b33d">
+  <link rel="stylesheet" href="/css/admin.css?v=81e4ba465d">
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -47,6 +47,7 @@
           </div>
           <div class="toolbar__group">
             <span class="text-small text-secondary" data-orders-result-count></span>
+            <button type="button" class="btn btn--secondary" data-orders-export hidden>Download these orders (CSV)</button>
           </div>
         </div>
 
@@ -71,11 +72,13 @@
             <thead>
               <tr>
                 <th scope="col">Reference</th>
+                <th scope="col">Date and time (GMT)</th>
                 <th scope="col">Product</th>
-                <th scope="col">Customer email</th>
+                <th scope="col">Customer</th>
+                <th scope="col">Device</th>
+                <th scope="col">Came from</th>
                 <th scope="col">Amount</th>
                 <th scope="col">Status</th>
-                <th scope="col">Date</th>
               </tr>
             </thead>
             <tbody data-orders-table-body></tbody>
@@ -122,6 +125,17 @@
         </div>
 
         <div class="drawer__section">
+          <p class="drawer__section-title">What happened, and when (GMT)</p>
+          <dl class="detail-list" data-order-drawer-timeline></dl>
+        </div>
+
+        <div class="drawer__section">
+          <p class="drawer__section-title">Device and location</p>
+          <dl class="detail-list" data-order-drawer-client></dl>
+          <p class="text-small text-secondary mt-2 mb-0">Location is approximate. Mobile networks often report the town where their own equipment is, not where the buyer is.</p>
+        </div>
+
+        <div class="drawer__section">
           <p class="drawer__section-title">Payment transactions</p>
           <div data-order-drawer-transactions></div>
           <p class="text-small text-secondary" data-order-drawer-transactions-empty hidden>No payment transactions recorded.</p>
@@ -151,6 +165,6 @@
   <script src="/js/components/branding.js?v=483b048741"></script>
   <script src="/js/components/admin/admin-auth.js?v=bb1cec7934"></script>
   <script src="/js/components/admin/admin-shell.js?v=7233204897"></script>
-  <script src="/js/components/admin/admin-orders.js?v=51bc95a6e1"></script>
+  <script src="/js/components/admin/admin-orders.js?v=5718e2e668"></script>
 </body>
 </html>

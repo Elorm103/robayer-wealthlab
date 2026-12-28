@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Business Report | Robayer WealthLab Admin</title>
+  <meta name="description" content="Sales, checkouts, advertising spend and buyers for any week, month or year.">
+  <link rel="canonical" href="https://robayerwealthlab.com/admin/reports/">
+  <meta name="robots" content="noindex, nofollow">
+
+  <link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,600;1,500&family=Space+Grotesk:wght@500&family=Work+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/css/tokens.css?v=2706187f0b">
+  <link rel="stylesheet" href="/css/base.css?v=57a963bc6f">
+  <link rel="stylesheet" href="/css/layout.css?v=a6fb0c7359">
+  <link rel="stylesheet" href="/css/components.css?v=0ba26e4b29">
+  <link rel="stylesheet" href="/css/utilities.css?v=406dfe7300">
+  <link rel="stylesheet" href="/css/admin.css?v=81e4ba465d">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <div class="admin-shell" data-sidebar-collapsed="false">
+    <div class="admin-include" data-include="/partials/admin-sidebar.html"></div>
+
+    <div class="admin-main">
+      <div class="admin-include" data-include="/partials/admin-topbar.html"></div>
+
+      <main class="admin-content" id="main-content" data-report-root>
+        <div class="mb-4">
+          <h1 class="mt-1 mb-1">Business Report</h1>
+          <p class="text-secondary text-small mb-0" data-report-range-label></p>
+        </div>
+
+        <p class="alert alert--error" role="alert" data-report-error hidden></p>
+        <p class="alert alert--success" role="status" data-report-success hidden></p>
+
+        <div class="toolbar mb-4" data-print-hide>
+          <div class="toolbar__group">
+            <button type="button" class="media-filter-chip" aria-pressed="false" data-report-preset="week">This week</button>
+            <button type="button" class="media-filter-chip" aria-pressed="false" data-report-preset="month">This month</button>
+            <button type="button" class="media-filter-chip" aria-pressed="false" data-report-preset="lastMonth">Last month</button>
+            <button type="button" class="media-filter-chip" aria-pressed="false" data-report-preset="year">This year</button>
+          </div>
+          <div class="toolbar__group">
+            <input type="date" class="field__input" aria-label="From date" data-report-from>
+            <span class="text-secondary text-small">to</span>
+            <input type="date" class="field__input" aria-label="To date" data-report-to>
+            <select class="field__select" aria-label="Show figures by" data-report-group>
+              <option value="day">By day</option>
+              <option value="week">By week</option>
+              <option value="month">By month</option>
+            </select>
+          </div>
+          <div class="toolbar__group">
+            <button type="button" class="btn btn--secondary" data-report-download="summary" hidden>Download figures</button>
+            <button type="button" class="btn btn--secondary" data-report-download="breakdown" hidden>Download breakdown</button>
+            <button type="button" class="btn btn--secondary" data-report-download="orders" hidden>Download orders</button>
+            <button type="button" class="btn btn--secondary" data-report-print>Print or save as PDF</button>
+          </div>
+        </div>
+
+        <div data-report-body>
+          <div class="report-stats mb-4">
+          <div class="stat-card">
+            <p class="stat-card__label" data-stage="sale">Sales</p>
+            <p class="stat-card__value" data-report-stat="revenue"><span class="skeleton skeleton--title" aria-hidden="true"></span></p>
+            <p class="stat-card__meta" data-report-meta="revenue"></p>
+          </div>
+          <div class="stat-card">
+            <p class="stat-card__label" data-stage="sale">Books sold</p>
+            <p class="stat-card__value" data-report-stat="purchases"><span class="skeleton skeleton--title" aria-hidden="true"></span></p>
+            <p class="stat-card__meta" data-report-meta="purchases"></p>
+          </div>
+          <div class="stat-card">
+            <p class="stat-card__label" data-stage="checkout">Checkouts started</p>
+            <p class="stat-card__value" data-report-stat="checkouts"><span class="skeleton skeleton--title" aria-hidden="true"></span></p>
+            <p class="stat-card__meta" data-report-meta="checkouts"></p>
+          </div>
+          <div class="stat-card">
+            <p class="stat-card__label" data-stage="visitors">Visitors</p>
+            <p class="stat-card__value" data-report-stat="visitors"><span class="skeleton skeleton--title" aria-hidden="true"></span></p>
+            <p class="stat-card__meta" data-report-meta="visitors"></p>
+          </div>
+          <div class="stat-card">
+            <p class="stat-card__label" data-stage="spend">Ad spend</p>
+            <p class="stat-card__value" data-report-stat="adSpend"><span class="skeleton skeleton--title" aria-hidden="true"></span></p>
+            <p class="stat-card__meta" data-report-meta="adSpend"></p>
+          </div>
+          <div class="stat-card">
+            <p class="stat-card__label" data-stage="spend">Ad cost for each ad sale</p>
+            <p class="stat-card__value" data-report-stat="costPerSale"><span class="skeleton skeleton--title" aria-hidden="true"></span></p>
+            <p class="stat-card__meta" data-report-meta="costPerSale"></p>
+          </div>
+          <div class="stat-card">
+            <p class="stat-card__label" data-stage="spend">Paystack fees</p>
+            <p class="stat-card__value" data-report-stat="fees"><span class="skeleton skeleton--title" aria-hidden="true"></span></p>
+            <p class="stat-card__meta" data-report-meta="fees"></p>
+          </div>
+          <div class="stat-card">
+            <p class="stat-card__label" data-stage="sale">Left after fees and ads</p>
+            <p class="stat-card__value" data-report-stat="leftover"><span class="skeleton skeleton--title" aria-hidden="true"></span></p>
+            <p class="stat-card__meta" data-report-meta="leftover"></p>
+          </div>
+          </div>
+
+          <p class="alert alert--warning" role="status" data-report-rate-notice hidden></p>
+          <p class="alert alert--warning" role="status" data-report-fee-notice hidden></p>
+
+          <section class="card mb-4">
+            <h2 class="text-lg mb-3">From visitor to buyer</h2>
+            <div class="funnel-chain" data-report-funnel></div>
+          </section>
+
+          <section class="card mb-4">
+            <h2 class="text-lg mb-2">Checkouts and sales over time</h2>
+            <div class="stage-keys mb-3">
+              <span class="stage-key" data-stage="checkout">Checkouts started</span>
+              <span class="stage-key" data-stage="sale">Books sold</span>
+            </div>
+            <div class="column-chart" data-report-chart role="img" tabindex="0"></div>
+          </section>
+
+          <section class="card mb-4">
+            <h2 class="text-lg mb-3">Figures for each period</h2>
+            <div class="admin-table-wrap">
+              <table class="table" aria-label="Figures for each period">
+                <thead>
+                  <tr>
+                    <th scope="col" data-report-period-heading>Day</th>
+                    <th scope="col" class="numeric">Visitors</th>
+                    <th scope="col" class="numeric">Checkouts</th>
+                    <th scope="col" class="numeric">Books sold</th>
+                    <th scope="col" class="numeric">Sales</th>
+                    <th scope="col" class="numeric">Fees</th>
+                    <th scope="col" class="numeric">Ad spend</th>
+                    <th scope="col" class="numeric">Left over</th>
+                  </tr>
+                </thead>
+                <tbody data-report-periods></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card mb-4">
+            <h2 class="text-lg mb-2">Advertising</h2>
+            <p class="text-secondary text-small mb-3" data-report-sync-status></p>
+            <div class="admin-table-wrap mb-3" data-report-campaigns-wrap hidden>
+              <table class="table" aria-label="Ad campaigns">
+                <thead>
+                  <tr>
+                    <th scope="col">Campaign</th>
+                    <th scope="col" class="numeric">Spent</th>
+                    <th scope="col" class="numeric">Times shown</th>
+                    <th scope="col" class="numeric">Link clicks</th>
+                    <th scope="col" class="numeric">Books sold</th>
+                    <th scope="col" class="numeric">Sales</th>
+                    <th scope="col" class="numeric">Purchases Meta claims</th>
+                  </tr>
+                </thead>
+                <tbody data-report-campaigns></tbody>
+              </table>
+            </div>
+            <p class="text-secondary text-small mb-3" data-report-campaigns-note hidden>Books sold are our own paid orders whose ad link carried that campaign's number. Meta also claims people who only saw the ad, so its count can be higher.</p>
+            <div class="stack gap-3" data-report-manage data-print-hide hidden>
+              <div class="cluster gap-2">
+                <button type="button" class="btn btn--primary" data-report-sync hidden>Update from Meta now</button>
+                <button type="button" class="btn btn--secondary" data-report-import>Upload an Ads Manager file</button>
+                <input type="file" accept=".csv,text/csv" aria-label="Ads Manager CSV file" data-report-import-file hidden>
+              </div>
+              <p class="text-secondary text-small mb-0">For a file: in Ads Manager choose Breakdown, By time, Day, then export as CSV. A new file replaces the days it covers.</p>
+              <form class="report-rate" data-report-rate-form>
+                <div class="field">
+                  <label class="field__label" for="report-rate">Cedis you pay for US$1</label>
+                  <input type="number" id="report-rate" class="field__input" min="1" max="100" step="0.01" inputmode="decimal" required>
+                </div>
+                <button type="submit" class="btn btn--secondary">Save rate</button>
+              </form>
+              <p class="text-secondary text-small mb-0" data-report-rate-note></p>
+            </div>
+          </section>
+
+          <div class="stage-keys mb-3">
+            <span class="stage-key" data-stage="checkout">Checkouts started</span>
+            <span class="stage-key" data-stage="sale">Books sold</span>
+          </div>
+          <div class="report-panels">
+            <section class="card">
+              <h2 class="text-lg mb-3">Books</h2>
+              <ul class="breakdown" data-report-breakdown="products"></ul>
+            </section>
+            <section class="card">
+              <h2 class="text-lg mb-3">Where buyers came from</h2>
+              <ul class="breakdown" data-report-breakdown="sources"></ul>
+            </section>
+            <section class="card">
+              <h2 class="text-lg mb-3">Devices</h2>
+              <ul class="breakdown" data-report-breakdown="devices"></ul>
+            </section>
+            <section class="card">
+              <h2 class="text-lg mb-3">Apps and browsers</h2>
+              <ul class="breakdown" data-report-breakdown="browsers"></ul>
+            </section>
+            <section class="card">
+              <h2 class="text-lg mb-3">Locations</h2>
+              <p class="text-secondary text-small mb-3">Approximate. Recorded for orders placed after this report was launched.</p>
+              <ul class="breakdown" data-report-breakdown="locations"></ul>
+            </section>
+            <section class="card">
+              <h2 class="text-lg mb-3">How they paid</h2>
+              <ul class="breakdown" data-report-breakdown="payments"></ul>
+            </section>
+            <section class="card">
+              <h2 class="text-lg mb-3">Hour of the day (GMT)</h2>
+              <ul class="breakdown" data-report-breakdown="hours"></ul>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/includes.js?v=cba95d9aa1"></script>
+  <script src="/js/components/theme-toggle.js?v=eebe98960c"></script>
+  <script src="/js/components/branding.js?v=483b048741"></script>
+  <script src="/js/components/admin/admin-auth.js?v=bb1cec7934"></script>
+  <script src="/js/components/admin/admin-shell.js?v=7233204897"></script>
+  <script src="/js/components/admin/admin-reports.js?v=c7c2e9907b"></script>
+</body>
+</html>

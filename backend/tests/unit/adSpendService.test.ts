@@ -47,6 +47,7 @@ describe('validators', () => {
     expect(isValidEntryDate('2026-08-12')).toBe(true);
     expect(isValidEntryDate('08/12/2026')).toBe(false);
     expect(isValidEntryDate('2026-8-12')).toBe(false);
+    expect(isValidEntryDate('2026-02-30')).toBe(false);
   });
 
   it('accepts only 3-letter uppercase currency codes', () => {

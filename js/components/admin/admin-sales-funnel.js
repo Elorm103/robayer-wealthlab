@@ -20,10 +20,10 @@
 const SALES_FUNNEL_API = '/api/admin/analytics/funnel';
 
 const STAGES = [
-  { key: 'visitors', label: 'Visitors' },
-  { key: 'bookViews', label: 'Book Views' },
-  { key: 'checkoutStarts', label: 'Checkout Starts' },
-  { key: 'purchases', label: 'Purchases' },
+  { key: 'visitors', color: 'visitors', label: 'Visitors' },
+  { key: 'bookViews', color: 'views', label: 'Book Views' },
+  { key: 'checkoutStarts', color: 'checkout', label: 'Checkout Starts' },
+  { key: 'purchases', color: 'sale', label: 'Purchases' },
 ];
 
 function initAdminSalesFunnel() {
@@ -105,6 +105,7 @@ function initAdminSalesFunnel() {
         stageEl.className = 'funnel-stage';
         const bar = document.createElement('div');
         bar.className = 'funnel-stage__bar';
+        bar.dataset.stage = stage.color;
         bar.style.width = widthPercent + '%';
         bar.innerHTML = `<span class="funnel-stage__value">${value.toLocaleString()}</span><span class="funnel-stage__label">${stage.label}</span>`;
         stageEl.appendChild(bar);

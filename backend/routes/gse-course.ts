@@ -22,7 +22,7 @@ const FALLBACK_BOOK_TITLE = 'Understanding the Ghana Stock Exchange';
 
 const TITLE = 'Buy Your First GSE Share: Free 5-Day Email Course | Robayer WealthLab';
 const DESCRIPTION =
-  'A free 5-day email course for Ghanaians: what a share is, who the GSE, SEC, CSD and brokers are, how to open your account, and how to place your first order. One short lesson each morning.';
+  'A free 5-day email course for Ghanaians: what a share is, who runs the market, how to open your account, and how to place your first order.';
 
 const DAYS: Array<{ title: string; detail: string }> = [
   { title: 'What you really own when you buy a share', detail: 'Dividends, price changes, and the one rule about which money never goes into shares.' },
