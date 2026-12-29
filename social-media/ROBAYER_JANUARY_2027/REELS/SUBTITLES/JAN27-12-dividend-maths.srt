@@ -1,0 +1,99 @@
+1
+00:00:00,000 --> 00:00:01,806
+How much do dividends really
+
+2
+00:00:01,806 --> 00:00:02,309
+pay?
+
+3
+00:00:02,309 --> 00:00:04,237
+Let's do the maths together.
+
+4
+00:00:04,297 --> 00:00:05,489
+Say you own five hundred
+
+5
+00:00:05,489 --> 00:00:06,948
+shares of a company.
+
+6
+00:00:07,008 --> 00:00:09,012
+The company declares a dividend
+
+7
+00:00:09,012 --> 00:00:11,173
+of GH₵0.10 per share.
+
+8
+00:00:11,233 --> 00:00:13,709
+Five hundred times ten pesewas
+
+9
+00:00:13,709 --> 00:00:15,447
+is GH₵50.
+
+10
+00:00:15,507 --> 00:00:16,287
+Then tax.
+
+11
+00:00:16,287 --> 00:00:18,418
+8% comes off dividends before
+
+12
+00:00:18,418 --> 00:00:19,354
+you're paid.
+
+13
+00:00:19,354 --> 00:00:20,717
+That's GH₵4.
+
+14
+00:00:20,777 --> 00:00:23,103
+So GH₵46 reaches you.
+
+15
+00:00:23,163 --> 00:00:24,684
+If you paid GH₵2 per
+
+16
+00:00:24,684 --> 00:00:27,376
+share, you invested GH₵1,000.
+
+17
+00:00:27,376 --> 00:00:29,893
+So this dividend is 4.6%
+
+18
+00:00:29,893 --> 00:00:31,283
+of your money.
+
+19
+00:00:31,343 --> 00:00:32,703
+And no company must pay
+
+20
+00:00:32,703 --> 00:00:33,667
+every year.
+
+21
+00:00:33,667 --> 00:00:34,800
+If profit drops,
+
+22
+00:00:34,800 --> 00:00:36,387
+the dividend can be cut,
+
+23
+00:00:36,387 --> 00:00:37,684
+or cancelled.
+
+24
+00:00:37,744 --> 00:00:38,826
+Save this, and try it
+
+25
+00:00:38,826 --> 00:00:40,257
+with your own numbers.

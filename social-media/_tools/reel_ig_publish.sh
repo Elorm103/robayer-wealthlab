@@ -8,9 +8,16 @@ cov=""; [ -n "$1" ] && cov=$(curl -sfg "$G/$1/thumbnails?fields=is_preferred,uri
 CV=(); [ -n "$cov" ] && CV=(--form-string "cover_url=$cov")
 [ -z "$cov" ] && [ -n "${THUMB_OFFSET:-}" ] && CV=(-F "thumb_offset=$THUMB_OFFSET")
 if [ -n "${3:-}" ]; then
-  c=$(curl -sf -X POST "$G/$IG/media" -F media_type=REELS -F upload_type=resumable --form-string "caption=$cap" -F share_to_feed=true "${CV[@]}" | python3 -c 'import json,sys;print(json.load(sys.stdin)["id"])')
-  up=$(curl -s -X POST "https://rupload.facebook.com/ig-api-upload/v27.0/$c" -H "offset: 0" -H "file_size: $(stat -c%s "$3")" --data-binary @"$3")
-  echo "$up" | grep -q '"success":true' || { echo "IG UPLOAD ERROR: $up"; exit 1; }
+  # Instagram's upload host fails at random (seen 29 Dec 2026, about half the tries): new container per try, up to 10
+  ok=""
+  for try in $(seq 10); do
+    c=$(curl -s -m 40 -X POST "$G/$IG/media" -F media_type=REELS -F upload_type=resumable --form-string "caption=$cap" -F share_to_feed=true "${CV[@]}" | python3 -c 'import json,sys;print(json.load(sys.stdin).get("id",""))' || true)
+    [ -z "$c" ] && { sleep 5; continue; }
+    up=$(curl -s -m 120 -X POST "https://rupload.facebook.com/ig-api-upload/v27.0/$c" -H "offset: 0" -H "file_size: $(stat -Lc%s "$3")" --data-binary @"$3" || true)
+    echo "$up" | grep -q '"success":true' && { ok=1; break; }
+    sleep 4
+  done
+  [ -n "$ok" ] || { echo "IG UPLOAD ERROR after 10 tries: $up"; exit 1; }
 else
   url=$(curl -sf "$G/$1?fields=source" | python3 -c 'import json,sys;print(json.load(sys.stdin)["source"])')
   c=$(curl -sf -X POST "$G/$IG/media" -F media_type=REELS --form-string "video_url=$url" --form-string "caption=$cap" -F share_to_feed=true "${CV[@]}" | python3 -c 'import json,sys;print(json.load(sys.stdin)["id"])')
