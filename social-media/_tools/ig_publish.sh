@@ -9,6 +9,8 @@ G=https://graph.facebook.com/v27.0; PAGE=1174058309131272; IG=17841480143993615
 d="$1"; s="$2"
 # Option 1 (approved 2026-12-08): if this slot has an approved, scheduled Reel, post the Reel instead of the image.
 if ls reels/"$d"-"$s"-*.fbid >/dev/null 2>&1; then exec _tools/reel_ig_slot.sh "$d" "$s"; fi
+# Instagram-only approved Reel (no Facebook copy yet): marker <reel>.igonly
+if ls reels/"$d"-"$s"-*.igonly >/dev/null 2>&1; then exec _tools/reel_ig_slot.sh "$d" "$s"; fi
 img=$(ls "$d"/"$s"-*.jpg 2>/dev/null | head -1 || true)
 cap="${img%.jpg}.ig.txt"
 [ -n "$img" ] && [ -f "$cap" ] || { echo "SKIP $d slot $s: no approved Instagram post"; exit 0; }

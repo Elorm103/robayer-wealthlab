@@ -4,8 +4,9 @@ set -euo pipefail
 G=https://graph.facebook.com/v27.0; IG=17841480143993615
 cap=$(sed -E 's#https?://(robayerwealthlab\.com[^ ]*)#\1 (🔗 link in bio)#' "$2")
 # custom cover: the Page video's preferred thumbnail (set by cover_render.py upload) as a public URL
-cov=$(curl -sfg "$G/$1/thumbnails?fields=is_preferred,uri" | python3 -c 'import json,sys;print(next((x["uri"] for x in json.load(sys.stdin)["data"] if x["is_preferred"]),""))' || true)
+cov=""; [ -n "$1" ] && cov=$(curl -sfg "$G/$1/thumbnails?fields=is_preferred,uri" | python3 -c 'import json,sys;print(next((x["uri"] for x in json.load(sys.stdin)["data"] if x["is_preferred"]),""))' || true)
 CV=(); [ -n "$cov" ] && CV=(--form-string "cover_url=$cov")
+[ -z "$cov" ] && [ -n "${THUMB_OFFSET:-}" ] && CV=(-F "thumb_offset=$THUMB_OFFSET")
 if [ -n "${3:-}" ]; then
   c=$(curl -sf -X POST "$G/$IG/media" -F media_type=REELS -F upload_type=resumable --form-string "caption=$cap" -F share_to_feed=true "${CV[@]}" | python3 -c 'import json,sys;print(json.load(sys.stdin)["id"])')
   up=$(curl -s -X POST "https://rupload.facebook.com/ig-api-upload/v27.0/$c" -H "offset: 0" -H "file_size: $(stat -c%s "$3")" --data-binary @"$3")
