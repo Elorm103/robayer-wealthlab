@@ -1,0 +1,15 @@
+This line confuses every beginner. After today, not you 👇
+
+🔤 Ticker: the company's short name
+⏮️ Previous close: last trading day's price
+⏹️ Close: where today ended
+↕️ Change: the difference
+👥 Volume: how many shares changed hands
+
+Low volume means you may wait before you can sell. ("SMPL" is a made up company.)
+
+Save this, then open today's market report 🔖
+
+Education only. Not investment advice or a recommendation to buy or sell.
+
+#SharesFromZero #GhanaStockExchange #RobayerWealthLab #FinancialLiteracy #Ghana
