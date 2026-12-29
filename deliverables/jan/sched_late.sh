@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Schedule the Jan 29 and Jan 31 albums (17:00 UTC) and the Jan 30 Reel. Facebook only allows 30 days ahead,
-# so this runs on or after Jan 2. Skips anything already in the queue. Usage: sched_late.sh <path to j2-r7.mp4> <cover.png>
+# plus the Jan 28 and Jan 30 Reels. Runs on or after Jan 2. Skips anything already queued. Usage: sched_late.sh <folder with the Reel mp4s>
 set -euo pipefail
 J="$(cd "$(dirname "$0")" && pwd)"; P=493146757216211; G=https://graph.facebook.com/v21.0
 T=$(curl -s "$G/$P?fields=access_token" | python3 -c "import sys,json;print(json.load(sys.stdin)['access_token'])")
@@ -16,8 +16,11 @@ for D in 2027-01-29 2027-01-31; do
   CAP=$(python3 -c "import json;print(json.load(open('$J/slides_j2.json'))['$D']['caption'])")
   curl -s -X POST "$G/$P/feed" "${ARGS[@]}" --form-string "message=$CAP" --form-string "published=false" --form-string "scheduled_publish_time=$TS" --form-string "access_token=$T"; echo " $D album $i photos"
 done
-TS=$(date -u -d "2027-01-30T17:00:00Z" +%s)
-if [ "$(has $TS)" = True ]; then echo "Jan 30 Reel already scheduled"; elif [ -f "${1:-}" ]; then
-  curl -s -X POST "$G/$P/videos" -F "source=@$1" -F "thumb=@$2" --form-string "title=Today Is the Day" \
-    --form-string "description=$(cat "$J/j2r7_cap.txt")" --form-string "published=false" --form-string "scheduled_publish_time=$TS" --form-string "access_token=$T"; echo " Jan 30 Reel"
-else echo "Jan 30 Reel file not found: ${1:-none}"; fi
+R=${1:-}   # folder holding j2-r6.mp4, j2-r7.mp4 and their _cover.png
+for x in "2027-01-28 j2-r6 No More Tears" "2027-01-30 j2-r7 Today Is the Day"; do
+  read D ID TITLE <<<"$x"; TS=$(date -u -d "${D}T17:00:00Z" +%s)
+  if [ "$(has $TS)" = True ]; then echo "$D Reel already scheduled"; continue; fi
+  [ -f "$R/$ID.mp4" ] || { echo "$D Reel file not found: $R/$ID.mp4"; continue; }
+  curl -s -X POST "$G/$P/videos" -F "source=@$R/$ID.mp4" -F "thumb=@$R/${ID}_cover.png" --form-string "title=$TITLE" \
+    --form-string "description=$(cat "$J/${ID/-/}_cap.txt")" --form-string "published=false" --form-string "scheduled_publish_time=$TS" --form-string "access_token=$T"; echo " $D Reel"
+done
