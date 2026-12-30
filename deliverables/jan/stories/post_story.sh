@@ -10,7 +10,10 @@ SLOT="${2:-$( [ "$(date -u +%H)" -lt 12 ] && echo am || echo pm )}"
 F="$DIR/story_${DATE}_${SLOT}.jpg"
 [ -f "$F" ] || { echo "no story for $DATE $SLOT"; exit 0; }
 G=https://graph.facebook.com/v21.0
-TOK=$(curl -s "$G/$PAGE?fields=access_token" | python3 -c "import sys,json;print(json.load(sys.stdin)['access_token'])")
+TOK=$(curl -s "$G/$PAGE?fields=access_token" | python3 -c "import sys,json;print(json.load(sys.stdin).get('access_token',''))")
+# Fallback: the page token saved in this session's scratchpad (never printed)
+[ -n "$TOK" ] || { K=/tmp/claude-0/s/652789878293/scratchpad/wp_tok; [ -f "$K" ] && TOK=$(cat "$K"); }
+[ -n "$TOK" ] || { echo "no page token available"; exit 1; }
 PID=$(curl -s -X POST "$G/$PAGE/photos" -F "source=@$F" --form-string "published=false" --form-string "access_token=$TOK" \
       | python3 -c "import sys,json;print(json.load(sys.stdin)['id'])")
 curl -s -X POST "$G/$PAGE/photo_stories" --form-string "photo_id=$PID" --form-string "access_token=$TOK"; echo

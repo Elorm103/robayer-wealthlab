@@ -3,7 +3,9 @@
 # plus the Jan 28 and Jan 30 Reels. Runs on or after Jan 2. Skips anything already queued. Usage: sched_late.sh <folder with the Reel mp4s>
 set -euo pipefail
 J="$(cd "$(dirname "$0")" && pwd)"; P=493146757216211; G=https://graph.facebook.com/v21.0
-T=$(curl -s "$G/$P?fields=access_token" | python3 -c "import sys,json;print(json.load(sys.stdin)['access_token'])")
+T=$(curl -s "$G/$P?fields=access_token" | python3 -c "import sys,json;print(json.load(sys.stdin).get('access_token',''))")
+[ -n "$T" ] || { K=/tmp/claude-0/s/652789878293/scratchpad/wp_tok; [ -f "$K" ] && T=$(cat "$K"); }
+[ -n "$T" ] || { echo "no page token available"; exit 1; }
 Q=$(curl -sg "$G/$P/scheduled_posts?fields=scheduled_publish_time&limit=100&access_token=$T")
 has(){ python3 -c "import json,sys;print(any(int(p['scheduled_publish_time'])==$1 for p in json.loads(sys.argv[1])['data']))" "$Q"; }
 for D in 2027-01-29 2027-01-31; do
