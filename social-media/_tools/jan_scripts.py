@@ -155,6 +155,24 @@ S = {
  "So give each cedi a job. Savings, for emergencies. Treasury bills, for money you need on a date.",
  "And shares, for money you can leave for years, knowing you can lose some of it.",
  "That was a month of shares, from zero. Which lesson stayed with you? Tell me, and I'll plan February around it."]),
+'ye': ('first-share-2027-steps', [
+ "You said, this year I'll start investing. Now the year is over. So let's plan {2027|twenty twenty seven} properly, step by step.",
+ "Step one. Emergency money first. If your phone breaks, or your child falls sick, you shouldn't have to sell shares to pay for it.",
+ "Step two. Know what you're buying. A share is a small part of a real company.",
+ "It can gain value, and it may pay you a dividend. But it can also fall, and you can lose money.",
+ "Step three. Choose a licensed stockbroker. Check the name with the {SEC|S E C}, before you send anybody money.",
+ "Step four. Open your account. Your broker helps you open one at the Central Securities Depository. Your shares are kept there, in your own name.",
+ "Step five. Decide your amount, and ask about the fees first. Fees come out of your money too.",
+ "Step six. Read before you buy. Is the company making profit? How much does it owe? Open the annual report.",
+ "Step seven. Place your order, and ask for your contract note. Settlement takes three working days.",
+ "And don't stop there. {GH₵100|One hundred cedis} every month is {GH₵1,200|one thousand two hundred cedis} in a year, before any gain or loss.",
+ "Now, three mistakes to leave behind in {2026|twenty twenty six}. One. Using rent or school fees to buy shares.",
+ "Two. Buying because somebody said so in a WhatsApp group.",
+ "Three. Sending money to anyone who promises you a high, fixed return.",
+ "Now, some news. We wrote a whole book about these steps. Understanding the Ghana Stock Exchange.",
+ "And the second edition is coming. Follow Robayer WealthLab, so you hear about it first.",
+ "So tell me. Which step are you on? One to seven. Write your number below.",
+ "And Happy New Year in advance, from Robayer WealthLab."]),
 }
 S.update({
 '10': ('check-your-ssnit', [
