@@ -7,7 +7,8 @@ import { SELF, env } from 'cloudflare:test';
 import { findOrCreateCustomer } from '../../services/customer/identityService';
 import { GSE_ORIGINAL_SLUG, GSE_SECOND_EDITION_SLUG, otherEditionSlug } from '../../services/bookEditions';
 
-const REVIEW = 'Wow, it helped me actually start investing. I bought my first 30 MTN Ghana shares and 10 GCB shares.';
+const REVIEW =
+  'Wow, it helped me actually start investing. I had searched online several times about shares and investing in Ghana, but the information I found was scattered. This book was different. I bought my first 30 MTN Ghana shares and 10 GCB shares.';
 
 async function cleanup(): Promise<void> {
   await env.DB.exec('DELETE FROM product_reviews');
@@ -44,15 +45,17 @@ describe('two editions of the GSE book', () => {
     expect(otherEditionSlug('treasury-bills-made-simple')).toBeNull();
   });
 
-  it('shows the Second Edition at the top of the original page, before its own Buy box, with live prices', async () => {
+  it('shows the Second Edition at the top of the original page, before its own Buy box, and keeps prices out of the comparison', async () => {
     await seed(GSE_ORIGINAL_SLUG, 'Understanding the Ghana Stock Exchange', 8000, { sale: 4999 });
     await seed(GSE_SECOND_EDITION_SLUG, 'Understanding the Ghana Stock Exchange: Second Edition', 8000);
     const html = await page(GSE_ORIGINAL_SLUG);
     const callout = html.indexOf('data-new-edition-callout');
     expect(callout).toBeGreaterThan(-1);
     expect(callout).toBeLessThan(html.indexOf('id="buy"'));
-    expect(html).toContain('See the Second Edition (GH₵80.00)');
-    expect(html).toMatch(/Price today<\/th><td[^>]*>GH₵49\.99<\/td><td[^>]*>GH₵80\.00<\/td>/);
+    expect(html).toContain('>See the Second Edition</a>');
+    const comparison = html.slice(html.indexOf('id="editions"'), html.indexOf('</section>', html.indexOf('id="editions"')));
+    expect(comparison).toContain('Who paid dividends in 2026');
+    expect(comparison).not.toContain('GH₵');
     // The original keeps its own checkout.
     expect(html).toContain(`data-product-slug="${GSE_ORIGINAL_SLUG}"`);
     expect(html).not.toContain(`data-product-slug="${GSE_SECOND_EDITION_SLUG}"`);
@@ -63,11 +66,15 @@ describe('two editions of the GSE book', () => {
     await seed(GSE_SECOND_EDITION_SLUG, 'Understanding the Ghana Stock Exchange: Second Edition', 8000);
     await seed('financial-literacy-bundle', 'Bundle', 13997, { bundle: 1 });
     const second = await page(GSE_SECOND_EDITION_SLUG);
-    expect(second).toContain('data-original-edition-note');
+    expect(second).toContain('Updated 30 December 2026.');
     expect(second).toContain('id="editions"');
     expect(second).toContain(`href="/books/${GSE_ORIGINAL_SLUG}/"`);
     expect(second).not.toContain('data-new-edition-callout');
     expect(second).not.toContain('data-bundle-cross-sell');
+    expect(second).not.toContain('Already own the original');
+    // Its own closing Buy section, and no exit to the free article.
+    expect(second.indexOf('id="cta-heading"')).toBeGreaterThan(-1);
+    expect(second).not.toContain('Want the free overview first?');
     expect(await page(GSE_ORIGINAL_SLUG)).toContain('data-bundle-cross-sell');
   });
 
@@ -94,7 +101,11 @@ describe('two editions of the GSE book', () => {
       .run();
     const second = await page(GSE_SECOND_EDITION_SLUG);
     expect(second).toContain('Verified buyer of the original edition');
+    expect(second).toContain('What readers said about the original edition');
+    expect(second).not.toContain('No reviews yet');
     expect(second).not.toContain('AggregateRating');
-    expect(await page(GSE_ORIGINAL_SLUG)).not.toContain('Verified buyer of the original edition');
+    const original = await page(GSE_ORIGINAL_SLUG);
+    expect(original).not.toContain('Verified buyer of the original edition');
+    expect(original).not.toContain('What readers said about the original edition');
   });
 });
