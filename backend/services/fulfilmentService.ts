@@ -524,6 +524,10 @@ async function computeBundleUpsell(env: Env, session: PurchaseSessionSummaryRow)
  * actually cover. A source book with no entry here gets no suggestion.
  */
 const NEXT_BOOK_AFTER: Readonly<Record<string, { slug: string; pitch: string }>> = {
+  'understanding-the-ghana-stock-exchange-second-edition': {
+    slug: 'treasury-bills-made-simple',
+    pitch: "Shares can rise and fall in value. Treasury Bills are Ghana's lower-risk, fixed-return option, and this guide shows you how to buy your first one.",
+  },
   'understanding-the-ghana-stock-exchange': {
     slug: 'treasury-bills-made-simple',
     pitch: "Shares can rise and fall in value. Treasury Bills are Ghana's lower-risk, fixed-return option, and this guide shows you how to buy your first one.",

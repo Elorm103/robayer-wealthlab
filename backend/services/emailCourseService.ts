@@ -26,8 +26,12 @@ import { getOrCreateUnsubscribeToken } from './unsubscribeService';
 export const GSE_COURSE_SLUG = 'gse-first-share';
 
 const GSE_BOOK_SLUG = 'understanding-the-ghana-stock-exchange';
-/** Licenses for either product mean the person already has the GSE book. */
-const GSE_BOOK_PRODUCT_IDS = ['prod-understanding-the-ghana-stock-exchange', 'prod-financial-literacy-bundle'];
+/** Licenses for any of these products mean the person already has the GSE book. */
+const GSE_BOOK_PRODUCT_IDS = [
+  'prod-understanding-the-ghana-stock-exchange',
+  'prod-understanding-the-ghana-stock-exchange-second-edition',
+  'prod-financial-literacy-bundle',
+];
 
 /** Same public API origin newsletterService.ts uses for the List-Unsubscribe header. */
 const API_BASE_URL = 'https://robayer-wealthlab-api.robayerwealthlab.workers.dev';
