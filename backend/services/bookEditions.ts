@@ -47,7 +47,7 @@ export function renderNewEditionCallout(second: EditionProduct, coverUrl: string
         <div style="flex:1 1 220px;min-width:0;">
           <p class="mb-1 text-small" style="color:var(--color-sika-gold);font-weight:600;">New: the Second Edition is here</p>
           <h2 id="new-edition-heading" class="mb-1" style="color:#fff;font-size:1.25rem;line-height:1.3;">Now with all 37 companies on the exchange</h2>
-          <p class="mb-0 text-small" style="color:rgba(255,255,255,0.85);">You are looking at the original edition. The new one adds a company directory and everything that changed in 2026.</p>
+          <p class="mb-0 text-small" style="color:rgba(255,255,255,0.85);">You are looking at the original edition. The new one adds a company directory, the 2026 dividend list and everything that changed this year.</p>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center;">
           <a href="${href}" class="btn btn--accent">See the Second Edition (${priceNow(second)})</a>
@@ -65,6 +65,7 @@ export function renderOriginalEditionNote(): string {
 const COMPARISON: readonly (readonly [string, string, string])[] = [
   ['Best if you want', 'The basics and the steps to your first share', 'The same steps, plus a guide to every company'],
   ['Companies covered', 'About a dozen, as examples', 'All 37, one by one'],
+  ['Who paid dividends in 2026', 'Not covered', 'Full list, compared with share prices'],
   ['Who joined and left', 'Not covered', 'Covered, to December 2026'],
   ['Lessons from 2026', 'Not covered', 'In six chapters'],
   ['14 step-by-step chapters', 'Yes', 'Yes, updated'],
