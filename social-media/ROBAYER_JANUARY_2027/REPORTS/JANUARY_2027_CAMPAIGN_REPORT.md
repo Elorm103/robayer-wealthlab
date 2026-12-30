@@ -32,5 +32,8 @@ As of 30 December 2026.
 
 ## Please review
 
-- **20 January, MTN Ghana annual report.** Real company, education only. The most sensitive post under SEC Ghana rules.
-- **17 and 29 January.** Land and next of kin: general information, not legal advice.
+- **20 January, MTN Ghana annual report.** Kept by Robert on 30 December. Real company, education only. The most sensitive post under SEC Ghana rules.
+
+## Changed on 30 December
+
+Land (17 January) and next of kin (29 January) were replaced with mutual funds and emergency funds, because the platform does not deal with those subjects. One line about land was replaced in the 24 January Reel.

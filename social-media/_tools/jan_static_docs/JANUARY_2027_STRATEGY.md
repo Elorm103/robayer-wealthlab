@@ -12,7 +12,7 @@
 | 2. How it works | 11 to 16 Jan | Why prices move, dividends, gains and losses, the 10% rule, reading a price, common myths |
 | 3. Understanding companies | 18 to 23 Jan | Five checks, revenue and profit, an annual report, P/E, debt and cash |
 | 4. Risks and behaviour | 25 to 27 Jan | Panic, beginner mistakes, money you must not invest |
-| 5. Other money lessons | 3, 8, 10, 17, 24, 28 to 31 Jan | Spending, scams, SSNIT, land, elders' lessons, T-bills, next of kin, loan apps, inflation |
+| 5. Other money lessons | 3, 8, 10, 17, 24, 28 to 31 Jan | Spending, scams, SSNIT, mutual funds, elders' lessons, T-bills, emergency funds, loan apps, inflation |
 
 31 posts: 25 Reels (21 new, 4 made in December) and 6 carousels. 22 of the 31 are about shares and companies.
 
@@ -38,7 +38,8 @@ Seven videos were studied from still frames. Their audio was not transcribed. On
 
 1. The first frame shows the question or the problem.
 2. One idea per post.
-3. Local examples: Makola, kenkey, school fees, rent, land.
+3. Local examples: Makola, kenkey, school fees, rent.
 4. Every real number has a source and a date. Every made up number says so.
 5. No tips, price predictions, promises or "buy this". One-on-one consultations are not promoted.
 6. The full Robayer WealthLab logo is on every video, slide and Story.
+7. **Stay on the Robayer platform's topics.** Before a topic is chosen, find its page on robayerwealthlab.com: budgeting, saving, debt, emergency funds, T-bills, bonds, money market and mutual funds, the Ghana Stock Exchange, fixed deposits, SSNIT and pensions, small business money, or one of the books. No page, no post. No land or property, wills or other outside subjects.

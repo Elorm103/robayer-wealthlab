@@ -13,9 +13,9 @@ All sources accessed 29 December 2026. The GSE, CSD, SEC, SSNIT and news website
 | Inflation 5.4% in the year to November 2026 | Ghana Statistical Service, through gna.org.gh and graphic.com.gh | 31 Jan |
 | MTN Ghana 2025: revenue GH₵24.43bn, profit after tax GH₵7.84bn, earnings per share GH₵0.5923, dividends GH₵0.48 | Scancom PLC 2025 Financial Report and Annual Report, mtn.com.gh/wp-content/uploads/2026/03/SCANCOM-PLC-MTN-GHANA-2025-Financial-Report.pdf and /2026/04/2025-ANNUAL-REPORT.pdf | 20 Jan |
 | Monthly pension at 60 needs 180 months of contributions; fewer gives a lump sum | ssnit.org.gh/old-age-benefit/ | 10, 24 Jan |
-| Land is sold to more than one buyer; search first; a clean search is not a guarantee | Lands Commission statements in graphic.com.gh; lc.gov.gh | 17 Jan |
-| Next of kin does not automatically own a bank balance; probate or letters of administration are needed | Bank of Ghana Notice BG/GOV/SEC/2024/22, August 2024 | 29 Jan |
 | SEC Ghana licenses and publishes its licensees | licensees.sec.gov.gh | 5 Jan |
+| How mutual funds work, their risks and fees; check SEC licence | Robayer Investment Centre, robayerwealthlab.com/investment-centre/mutual-funds/ | 17 Jan |
+| What an emergency fund is and where to keep it | Robayer Investment Centre, robayerwealthlab.com/investment-centre/emergency-funds/ | 29 Jan |
 
 ## Our own sums
 

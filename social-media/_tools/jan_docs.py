@@ -52,7 +52,7 @@ for r in row:
             n=sc[i+1][0] if i+1<len(sc) else len(bt); tt=re.sub(r'\s+',' ',re.sub(r'<br>',' ',h)); tt=' / '.join(dict.fromkeys(x.strip() for x in re.sub(r'<[^>]+>','|',tt).split('|') if x.strip()))[:260].replace('|','/')
             o+=f"| {i+1} | {' '.join(sh(b) for b in bt[fb:n])} | {tt} |\n"
         w(f"REELS/STORYBOARDS/{r['cid']}.md",o)
-w('DISCLAIMERS/DISCLAIMERS.md',f'# Disclaimers\n\n**Long form** (profile, website, long captions):\n\n{DIS}\n\n**Short form on every video and slide:** Education only. Not investment advice.\n\n**Short form in every caption:** Education only. Not investment advice or a recommendation to buy or sell.\n\n**Land and next of kin posts:** General information, not legal advice.\n\n**Made up examples:** say "Example numbers only" or "made up company" on screen or in the caption.')
+w('DISCLAIMERS/DISCLAIMERS.md',f'# Disclaimers\n\n**Long form** (profile, website, long captions):\n\n{DIS}\n\n**Short form on every video and slide:** Education only. Not investment advice.\n\n**Short form in every caption:** Education only. Not investment advice or a recommendation to buy or sell.\n\n**Made up examples:** say "Example numbers only" or "made up company" on screen or in the caption.')
 for f in glob.glob(f'{HERE}/jan_static_docs/*'):
     n=os.path.basename(f); t={'JANUARY_2027_STRATEGY.md':'CONTENT_STRATEGY','RESEARCH_REGISTER.md':'RESEARCH','BRAND_STYLE_GUIDE.md':'BRAND_ASSETS','JANUARY_2027_PERFORMANCE_REVIEW_TEMPLATE.md':'REPORTS'}[n]; shutil.copy(f,f'{R}/{t}/{n}')
 print(sum(r['done'] for r in row),'finished',sum(bool(r['fb']) for r in row),'on Facebook')

@@ -201,37 +201,17 @@ R['10'] = ('sim','',[
  (6, tx(70,350,940,'Check yours<br>this week',110,GR)+who(120,680,520,shirt='#3b6fb5',wave=True)+who(600,680,520,shirt=GD,girl=True,b=0,d=.2)+pill(180,1220,720,'Send to a new worker 👇',b=0,d=.55))])
 # 17 story: land
 plot=svg(120,760,840,420,f'<path d="M80,400 L200,60 L780,60 L840,400z" fill="#c98e4d" stroke="#fff" stroke-width="8" stroke-dasharray="26 16"/><text x="490" y="260" text-anchor="middle" font-size="110">🏗️</text>',a='fade')
-R['17'] = ('story','',[
- (0, plot+who(60,800,460,shirt='#3b6fb5',mood='wow')+who(690,800,460,shirt=RD,mood='sad',b=0,d=.4,a='right')+tx(60,330,960,'SAME LAND',120,NV)+tx(60,470,960,'2 BUYERS',150,RD,a='stamp',b=0,d=.55)),
- (1, tx(60,340,960,'1 plot. Sold again.<br>And again.',90,NV)+plot+''.join(emo(230+i*230,620,130,'📄',a='down',b=0,d=.35+i*.17) for i in range(3))+pill(230,1190,620,'Lands Commission warning ⚠️',bg=RD,col=W,b=0,d=.1)),
- (2, tx(60,400,960,'Before you pay',100,NV)+''.join(tx(110+i*300,600,280,str(i+1),300,[GR,'#b8860b',RD][i],a='pop',b=0,d=.35+i*.17) for i in range(3))+pill(290,1080,500,'🛑 No money yet',bg=NV,col=W,b=0,d=.2)),
- (3, tx(60,330,960,'1. Search',120,GR)+card(170,520,740,520,tx(0,40,740,'LANDS COMMISSION',54,NV)+tx(60,160,620,'📐 Site plan',60,'#444','Oswald','left',b=0,d=.15)+tx(60,260,620,'🔎 Official search',60,'#444','Oswald','left',b=0,d=.45)+tx(60,360,620,'👤 Whose name?',60,RD,'Oswald','left',b=0,d=.75),a='up')+who(400,960,380,shirt='#3b6fb5',a='up',b=0,d=.2)),
- (4, tx(60,330,960,'2. Ask neighbours',92,'#8a6400')+who(60,800,460,shirt='#3b6fb5')+who(400,800,460,shirt=GD,girl=True,b=0,d=.15)+who(730,800,460,shirt='#7a4a9c',old=True,b=0,d=.25)+card(420,500,560,220,tx(0,50,560,'“There is a court<br>case on it…”',56,RD,'Oswald'),b=0,d=.5)),
- (5, tx(60,330,960,'3. Lawyer first',110,RD)+who(120,800,470,shirt=NV)+emo(560,760,260,'⚖️',b=0,d=.3)+pill(170,560,740,'Check papers  →  then pay',bg=GR,col=W,h=120,size=60,b=0,d=.6)),
- (6, tx(60,340,960,'After you buy',90,NV)+pill(110,520,860,'✓ Get it stamped',bg=W,h=150,size=64,a='left',b=0,d=.3)+pill(110,710,860,'✓ Register it',bg=W,h=150,size=64,a='left',b=0,d=.45)+pill(110,900,860,'✕ Not “in the drawer”',bg=RD,col=W,h=150,size=64,a='left',b=0,d=.75)),
- (7, tx(60,420,960,'Clean search?',90,NV)+tx(60,560,960,'Good. Not 100%.',90,GR,b=0,d=.25)+tx(60,760,960,'No search?',90,NV,b=0,d=.55)+tx(60,890,960,'BIG RISK',150,RD,a='stamp',b=0,d=.75)),
- (8, plot+who(110,800,480,shirt='#3b6fb5',wave=True)+who(620,800,480,shirt=GD,girl=True,b=0,d=.2)+tx(60,370,960,'Saving for land?',100,GR)+pill(260,560,560,'Send this to them 👇',b=0,d=.45))])
 # 24 presenter: elder
 def elder(mood='happy',wave=False): return who(330,850,560,shirt='#7a4a9c',mood=mood,wave=wave,old=True,a='fade')+el(120,1290,840,120,'',a='fade',style='background:linear-gradient(#8a5a2e,#6a4220);border-radius:16px 16px 0 0')
 def wish(n,big,sub,e): return elder()+card(100,290,880,520,tx(40,30,200,str(n),170,RD,al='left')+emo(620,40,150,e,b=0,d=.15)+tx(30,240,820,big,72,GR,b=0,d=.3)+tx(30,410,820,sub,46,'#445','Oswald',b=0,d=.65))
 R['24'] = ('talk','',[
  (0, elder()+card(100,290,880,480,tx(0,50,880,'At 60, they say:',62,'#667','Oswald')+tx(0,150,880,'“I wish I knew<br>this at 22”',100,RD))),
  (1, wish(1,'Start small','don’t wait for big money','🌱')),(2, wish(2,'Emergency money','before helping everybody','🚨')),
- (3, wish(3,'Check my pension','while still working','📋')),(4, wish(4,'Put it in writing','land, loans, family business','✍🏾')),
+ (3, wish(3,'Check my pension','while still working','📋')),(4, wish(4,'Track my money','where it comes from, where it goes','📒')),
  (5, wish(5,'Learn investing','before the “quick money” people come','📚')),
  (6, elder(wave=True)+card(100,290,880,480,tx(0,60,880,'Pick ONE',130,GR)+tx(0,250,880,'Start this month',80,NV,b=0,d=.6))),
  (7, elder(wave=True)+card(100,290,880,480,tx(0,50,880,'Ask an elder<br>at home',100,NV)+tx(0,330,880,'What would they add? 👇',64,RD,'Oswald',b=0,d=.45)))])
 # 29 quick: next of kin
-R['29'] = ('quick','',[
- (0, full(NV, big(430,'NEXT OF KIN',122,Y)+big(620,'gets your money?',90,W,font='Oswald')+tx(60,820,960,'NOT<br>AUTOMATICALLY',84,'#ff8a80',a='stamp',b=0,d=.72))),
- (1, full(GR, big(400,'Next of kin =',90,W,font='Oswald')+big(540,'CONTACT<br>PERSON',150,Y,b=0,d=.45)+big(940,'not automatic owner',84,W,font='Oswald',b=0,d=.72))+tx(60,1250,960,'Source: Bank of Ghana notice, August 2024',32,W,'Space Grotesk',a='fade')),
- (2, full('#3b2a7a', emo(150,480,270,'🏦')+emo(620,480,270,'⚖️',b=0,d=.35)+big(900,'COURT PAPERS<br>FIRST',118,W,b=0,d=.45))),
- (3, full(RD, big(480,'No will?',150,W)+big(740,'The LAW<br>decides',150,'#ffe1a0',b=0,d=.45))),
- (4, full(GR, big(430,'1',260,Y)+big(760,'Write a will',130,W,b=0,d=.5)+big(930,'with a lawyer’s help',70,W,font='Oswald',b=0,d=.75))),
- (5, full('#0f5a73', big(380,'2',200,Y)+big(620,'Make a list',115,W,b=0,d=.1)+pill(140,800,800,'🏦 Accounts',bg=W,h=100,size=54,a='left',b=0,d=.2)+pill(140,920,800,'📈 Investments',bg=W,h=100,size=54,a='left',b=0,d=.32)+pill(140,1040,800,'☂️ Insurance',bg=W,h=100,size=54,a='left',b=0,d=.44)+big(1190,'Tell 1 person you trust',70,Y,font='Oswald',b=0,d=.65))),
- (6, full(RD, big(500,'PIN?',240,W)+big(860,'NEVER.',200,'#ffe1a0',a='stamp',b=0,d=.35))),
- (7, full(NV, big(440,'Not a bad omen.',88,W,font='Oswald')+big(600,'It’s CARE.',150,Y,b=0,d=.3)+who(200,850,470,shirt='#7a4a9c',old=True,b=0,d=.4,a='up')+who(540,850,470,shirt=GD,girl=True,b=0,d=.45,a='up')))])
-
 # 18 mind map (replaces the notebook version, 12 keeps the notebook)
 MC=['#2fbf71','#f2b705','#ff6b5e','#38b6ff','#ff8fd0']
 MN=[(50,310),(590,310),(50,900),(590,900),(320,1150)]
@@ -256,3 +236,27 @@ R['21'] = ('chalk','',[
  (5, ck(360,'Low P/E',170,W,b=0,d=0)+ck(600,'≠ always good',140,CP,b=0,d=.22)+emo(430,800,180,'⚠️',b=0,d=.5)+ck(1080,'People may expect trouble',96,CY,b=0,d=.65)),
  (6, ck(420,'✓ Compare similar',120,CG,b=0,d=.05)+ck(560,'businesses',120,CG,b=0,d=.3)+ck(820,'✓ Always ask',120,W,b=0,d=.6)+ck(960,'WHY',230,CY,b=0,d=.78)),
  (7, tx(80,360,920,'P/E = price ÷ earnings<br>per share',104,CY,a='fade')+ck(740,'Save this 🔖',160,W,b=0,d=.05)+ck(1010,'for your first annual report',86,CG,b=0,d=.45)+tx(80,1230,920,'A and B are made up examples',44,W,a='fade'))])
+
+# 17 sketch: mutual fund pot
+def pot(x,y,w,lvl=.5,**k): return svg(x,y,w,int(w*.8),f'<path d="M30,70 q-14,250 80,250 h180 q94,0 80,-250z" fill="#3a4a5e"/><ellipse cx="200" cy="70" rx="172" ry="42" fill="#222e3d"/><ellipse cx="200" cy="{74}" rx="150" ry="30" fill="{GD}" opacity="{lvl}"/><rect x="0" y="120" width="34" height="60" rx="14" fill="#222e3d"/><rect x="366" y="120" width="34" height="60" rx="14" fill="#222e3d"/>',vb='0 0 400 320',**k)
+def ppl(b=0): return who(20,900,390,shirt='#3b6fb5',a='fade')+who(270,900,390,shirt=GD,girl=True,b=b,d=.35)+who(540,900,390,shirt=GR,b=b,d=.55)+who(790,900,390,shirt='#7a4a9c',old=True,b=b,d=.65)
+def itm(x,y,e,t,**k): return emo(x+35,y,150,e,**k)+tx(x,y+190,260,t,56,NV,'Oswald',**k)
+R['17'] = ('sketch','',[
+ (0, tx(60,330,960,'You: GH₵200',130,GR)+who(60,820,470,shirt='#3b6fb5',mood='wow')+''.join(emo(430+(i%3)*190,560+(i//3)*200,130,e,b=0,d=.1+i*.06) for i,e in enumerate('🏢🏭🏬🏦🏨🏪'))+tx(430,1010,580,'All of them?',100,RD,b=0,d=.65)),
+ (1, tx(60,320,960,'1 big pot',150,NV)+pot(320,560,440,a='fade')+ppl(0)+''.join(coin(180+i*230,820,90,b=0,d=.35+i*.12,mv=[(0,.42+i*.12,(1.5-i)*140,-210,.6)],out=(0,min(.98,.55+i*.12))) for i in range(4))),
+ (2, tx(60,320,960,'MUTUAL FUND',150,GR,a='stamp',b=0,d=0)+pot(100,760,420,a='fade')+who(620,780,500,shirt=NV,b=0,d=.2)+pill(590,1220,430,'Licensed manager',bg=NV,col=W,b=0,d=.25)+emo(90,540,130,'📈',b=0,d=.6)+tx(75,712,200,'shares',56,NV,b=0,d=.6)+emo(350,540,130,'📜',b=0,d=.75)+tx(335,712,200,'bonds',56,NV,b=0,d=.75)),
+ (3, tx(60,320,960,'You own UNITS',140,NV)+pot(290,820,500,lvl=1,a='fade')+itm(60,520,'🏢','Company A',b=0,d=.25)+itm(300,520,'🏦','Company B',b=0,d=.35)+itm(540,520,'🏭','Company C',b=0,d=.45)+itm(780,520,'📜','Bonds',b=0,d=.55)+pill(330,1210,420,'Your part of it all',b=0,d=.7)),
+ (4, tx(60,320,960,'One falls…',130,RD)+''.join(bar(120+i*220,1120,150,h,c,l,c,60,b=0,d=.05+i*.08) for i,(h,c,l) in enumerate([(330,GR,'▲'),(110,RD,'▼'),(300,GR,'▲'),(260,GR,'▲')]))+tx(60,480,960,'others can balance it',90,GR,b=0,d=.6)+tx(60,1170,960,'Illustration only',44,NV,a='fade')),
+ (5, tx(60,320,960,'But know this',130,NV)+card(100,520,880,250,tx(30,60,820,'📉 You can lose money',84,RD,b=0,d=.3),a='left',b=0,d=.2)+card(100,830,880,250,tx(30,60,820,'💸 Fees are charged',84,'#8a6400',b=0,d=.75),a='left',b=0,d=.7)),
+ (6, tx(60,320,960,'Before you join',130,NV)+card(100,520,880,250,tx(30,60,820,'🛡️ Licensed by SEC?',84,GR,b=0,d=.3),a='left',b=0,d=.2)+card(100,830,880,250,tx(30,60,820,'📄 Read the fact sheet',84,GR,b=0,d=.7),a='left',b=0,d=.6)),
+ (7, tx(60,340,960,'Which one are you?',120,NV)+pill(80,540,440,'🙋🏾 I pick myself',bg='#3b6fb5',col=W,h=140,size=62,b=0,d=.05)+pill(560,540,440,'👔 A manager',bg=GR,col=W,h=140,size=62,b=0,d=.4)+who(120,820,480,shirt='#3b6fb5',wave=True)+who(620,820,480,shirt=GD,girl=True,b=0,d=.2)+pill(330,730,420,'Tell me below 👇',b=0,d=.75))])
+# 29 quick: emergency fund
+R['29'] = ('quick','',[
+ (0, full(RD, big(330,'1 MONTH.',150,W)+''.join(emo(e[0],560,230,e[1],b=0,d=e[2]) for e in [(80,'📱',0),(390,'🤒',.18),(700,'🏠',.36)])+big(940,'Where’s the<br>money?',140,'#ffe1a0',b=0,d=.65))),
+ (1, full(NV, big(400,'“I’ll borrow”',110,W,b=0,d=.1)+big(580,'“I’ll sell my shares”',84,W,b=0,d=.35)+big(820,'STOP.',260,'#ff8a80',a='stamp',b=0,d=.7))),
+ (2, full(GR, emo(410,360,200,'🚨')+big(660,'EMERGENCY<br>FUND',122,Y,b=0,d=.1)+big(1070,'only when something goes wrong',66,W,font='Oswald',b=0,d=.5))),
+ (3, full('#0f5a73', big(340,'What you MUST pay',84,W)+''.join(pill(140,510+i*165,800,t,bg=W,h=135,size=66,a='left',b=0,d=.4+i*.14) for i,t in enumerate(['🍲 Food','🏠 Rent','🚌 Transport','💡 Light bill'])))),
+ (4, full('#3b2a7a', big(350,'Example: 1 month',80,W,font='Oswald')+big(480,'GH₵1,500',180,Y,b=0,d=.1)+el(140,850,800,110,'',a='fade',style='background:rgba(255,255,255,.22);border-radius:55px')+el(140,850,270,110,'',a='wide',b=0,d=.45,style='background:#E6AF19;border-radius:55px')+tx(140,985,270,'1st target',52,W,'Oswald',b=0,d=.55)+tx(480,985,460,'keep building →',52,W,'Oswald',b=0,d=.8))),
+ (5, full(GR, big(360,'Keep it close',110,W)+pill(120,580,840,'✓ Savings account',bg=W,h=170,size=80,a='left',b=0,d=.35)+pill(120,820,840,'✕ Not in shares',bg=RD,col=W,h=170,size=80,a='left',b=0,d=.75))),
+ (6, full(Y, big(380,'GH₵10 a day',140,NV)+big(600,'× 30 days',110,NV,font='Oswald',b=0,d=.35)+big(790,'= GH₵300',150,RD,a='stamp',b=0,d=.6))),
+ (7, full(NV, big(370,'Free Goal Planner',88,Y)+pill(130,540,820,'robayerwealthlab.com',bg=W,h=130,size=68,b=0,d=.15)+big(850,'Your last<br>surprise bill?',118,W,b=0,d=.6)+emo(430,1130,150,'👇',b=0,d=.8)))])
