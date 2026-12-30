@@ -19,6 +19,9 @@ All sources accessed 29 December 2026. The GSE, CSD, SEC, SSNIT and news website
 | 2026 dividend payment dates: MTN Ghana, GCB, Fan Milk, Unilever, Ecobank Ghana, BOPP, GOIL, Enterprise, TotalEnergies, Standard Chartered, Societe Generale, Camelot, SIC, Access | stockanalysis.com/quote/ghse/<ticker>/dividend/ and ghanastocks.net/dividend-calendar, both opened 30 December 2026; MTN, GCB, Ecobank, Standard Chartered and TotalEnergies dates also in Graphic Online and MyJoyOnline | 31 Dec 2026 |
 | Dividends paid on the GSE in 2026: estimated GH₵9.95 billion, MTN Ghana plus 15 others; excludes ETI, AngloGold Ashanti and Trust Bank Gambia. GCB paid for the first time since 2022 | Black Star Analytics, in Graphic Online, 22 December 2026 | 31 Dec 2026 |
 | Left out: First Atlantic Bank (sources differ, 21 or 22 May 2026) and Guinness Ghana (no 2026 payment found) | | 31 Dec 2026 |
+| GSE trading began 12 November 1990 with 11 listed companies | GSE, 30 years of stock market in Ghana (gse.com.gh PDF), via search extract, 30 December 2026 | YouTube long video 1 |
+| Trading hours Monday to Friday 10:00 to 15:00 GMT; settlement T+3; access through Licensed Dealing Members; CSD account opened through a broker | GSE information bulletin and How To Buy and Sell Shares (gse.com.gh PDFs), CSD FAQs, via search extracts, 30 December 2026 | YouTube long video 1 |
+| GCB Bank ex-dividend date 28 April 2026, paid 30 June 2026 | Graphic Online, 22 December 2026, and stockanalysis.com | YouTube long video 1 |
 
 ## Our own sums
 
