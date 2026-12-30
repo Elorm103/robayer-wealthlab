@@ -1,6 +1,6 @@
 Which companies on the Ghana Stock Exchange paid dividends in 2026, and when? 📅
 
-MTN Ghana: 10 April, 18 June, 17 September, 10 December
+MTN Ghana: 10 April (final for 2025), then quarterly on 18 June, 17 September and 10 December
 GCB Bank: 30 June
 Fan Milk: 30 June
 Unilever Ghana: 6 July
@@ -15,12 +15,15 @@ Camelot Ghana: 1 October
 SIC Insurance: 12 October
 Access Bank: 5 November
 
-This is a record of what happened, not a full list and not a recommendation. Dates change every year, and a company can pay less or nothing.
+Together, listed companies paid an estimated GH₵9.95 billion in 2026, according to Black Star Analytics, reported by Graphic Online on 22 December.
+
+This is a record of selected companies in 2026, not a full list, not a recommendation and not a forecast for 2027. A company can pay less or nothing.
 
 How shares work:
 ▪️ A share is a small part of a real company. Its price can rise or fall, and you can lose money
 ▪️ Orders go through a stockbroker licensed by SEC Ghana
-▪️ Shares are recorded in your name at the Central Securities Depository
+▪️ Your contract note confirms the trade. Settlement is separate: three working days after the trade
+▪️ Shares are recorded electronically in your name at the Central Securities Depository
 ▪️ A dividend goes to people who own the shares before the ex-dividend date
 
 Our vision: a Ghana where the stock exchange is as familiar as mobile money.
