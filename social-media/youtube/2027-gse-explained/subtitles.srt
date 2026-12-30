@@ -1,0 +1,975 @@
+1
+00:00:00,000 --> 00:00:01,763
+You buy their airtime.
+
+2
+00:00:01,763 --> 00:00:03,025
+You buy their milk.
+
+3
+00:00:03,025 --> 00:00:04,288
+You buy their fuel.
+
+4
+00:00:04,288 --> 00:00:05,398
+But did you know that
+
+5
+00:00:05,398 --> 00:00:06,660
+ordinary people can also
+
+6
+00:00:06,660 --> 00:00:07,670
+own a small part of
+
+7
+00:00:07,670 --> 00:00:08,799
+the company?
+
+8
+00:00:08,859 --> 00:00:11,154
+In 2026, companies on the
+
+9
+00:00:11,154 --> 00:00:12,574
+Ghana Stock Exchange paid
+
+10
+00:00:12,574 --> 00:00:14,322
+their shareholders an estimated
+
+11
+00:00:14,322 --> 00:00:16,453
+GH₵9.95 billion,
+
+12
+00:00:16,453 --> 00:00:18,858
+according to Black Star Analytics.
+
+13
+00:00:18,918 --> 00:00:20,495
+Still, for many people,
+
+14
+00:00:20,495 --> 00:00:21,861
+the stock exchange sounds
+
+15
+00:00:21,861 --> 00:00:23,647
+like something for the rich.
+
+16
+00:00:23,647 --> 00:00:25,338
+Or a kind of gambling.
+
+17
+00:00:25,398 --> 00:00:26,633
+If it has always confused
+
+18
+00:00:26,633 --> 00:00:28,344
+you, that's understandable.
+
+19
+00:00:28,344 --> 00:00:29,531
+It's rarely explained in
+
+20
+00:00:29,531 --> 00:00:30,749
+plain language.
+
+21
+00:00:30,809 --> 00:00:31,918
+So let's take it one
+
+22
+00:00:31,918 --> 00:00:33,028
+step at a time.
+
+23
+00:00:33,028 --> 00:00:34,190
+What a share is.
+
+24
+00:00:34,190 --> 00:00:35,934
+How a trade really happens.
+
+25
+00:00:35,934 --> 00:00:37,307
+How people make money,
+
+26
+00:00:37,307 --> 00:00:38,954
+and how they lose it.
+
+27
+00:00:39,014 --> 00:00:39,968
+And at the end,
+
+28
+00:00:39,968 --> 00:00:41,325
+some of the companies that
+
+29
+00:00:41,325 --> 00:00:43,334
+paid dividends in 2026,
+
+30
+00:00:43,334 --> 00:00:44,389
+with the dates.
+
+31
+00:00:44,389 --> 00:00:45,997
+This is Robayer WealthLab.
+
+32
+00:00:45,997 --> 00:00:46,970
+Let's go.
+
+33
+00:00:47,030 --> 00:00:48,741
+Start with a small bakery,
+
+34
+00:00:48,741 --> 00:00:51,193
+worth GH₵4,500.
+
+35
+00:00:51,193 --> 00:00:52,504
+Cut it into forty five
+
+36
+00:00:52,504 --> 00:00:53,588
+equal pieces.
+
+37
+00:00:53,588 --> 00:00:55,070
+Each piece is a share,
+
+38
+00:00:55,070 --> 00:00:56,325
+and each one is worth
+
+39
+00:00:56,325 --> 00:00:57,799
+GH₵100.
+
+40
+00:00:57,859 --> 00:00:58,918
+Own one piece,
+
+41
+00:00:58,918 --> 00:01:00,095
+and you own one out
+
+42
+00:01:00,095 --> 00:01:01,273
+of forty five.
+
+43
+00:01:01,273 --> 00:01:03,332
+It's small, but it's real.
+
+44
+00:01:03,332 --> 00:01:04,863
+Big companies do the same
+
+45
+00:01:04,863 --> 00:01:07,437
+thing, with millions of shares.
+
+46
+00:01:07,497 --> 00:01:08,894
+The Ghana Stock Exchange
+
+47
+00:01:08,894 --> 00:01:10,347
+is the market where those
+
+48
+00:01:10,347 --> 00:01:11,799
+shares change hands.
+
+49
+00:01:11,799 --> 00:01:13,252
+Trading began in November
+
+50
+00:01:13,252 --> 00:01:15,432
+1990, with eleven listed
+
+51
+00:01:15,432 --> 00:01:16,546
+companies.
+
+52
+00:01:16,606 --> 00:01:17,781
+Like any market,
+
+53
+00:01:17,781 --> 00:01:19,367
+it has opening hours.
+
+54
+00:01:19,367 --> 00:01:20,600
+Monday to Friday,
+
+55
+00:01:20,600 --> 00:01:22,010
+from ten in the morning
+
+56
+00:01:22,010 --> 00:01:23,772
+to three in the afternoon,
+
+57
+00:01:23,772 --> 00:01:25,872
+except on public holidays.
+
+58
+00:01:25,932 --> 00:01:27,559
+Now, here's what surprises
+
+59
+00:01:27,559 --> 00:01:28,265
+people.
+
+60
+00:01:28,265 --> 00:01:29,404
+When you buy a share
+
+61
+00:01:29,404 --> 00:01:30,977
+there, your money usually
+
+62
+00:01:30,977 --> 00:01:32,333
+goes to another investor
+
+63
+00:01:32,333 --> 00:01:33,472
+who is selling.
+
+64
+00:01:33,472 --> 00:01:35,048
+Not to the company.
+
+65
+00:01:35,108 --> 00:01:36,537
+The company raises money
+
+66
+00:01:36,537 --> 00:01:38,310
+when it sells new shares.
+
+67
+00:01:38,310 --> 00:01:39,625
+The first time it does
+
+68
+00:01:39,625 --> 00:01:41,054
+that with the public,
+
+69
+00:01:41,054 --> 00:01:42,769
+it's called an initial public
+
+70
+00:01:42,769 --> 00:01:43,627
+offering.
+
+71
+00:01:43,627 --> 00:01:44,590
+An IPO.
+
+72
+00:01:44,650 --> 00:01:45,646
+So how does a trade
+
+73
+00:01:45,646 --> 00:01:46,643
+really happen?
+
+74
+00:01:46,643 --> 00:01:47,788
+You can't just walk in
+
+75
+00:01:47,788 --> 00:01:48,486
+and buy.
+
+76
+00:01:48,486 --> 00:01:49,731
+Every order goes through
+
+77
+00:01:49,731 --> 00:01:51,395
+a licensed stockbroker.
+
+78
+00:01:51,455 --> 00:01:52,944
+The Securities and Exchange
+
+79
+00:01:52,944 --> 00:01:54,485
+Commission licenses them,
+
+80
+00:01:54,485 --> 00:01:56,027
+and publishes the list.
+
+81
+00:01:56,027 --> 00:01:57,196
+So anyone can check a
+
+82
+00:01:57,196 --> 00:01:58,525
+name before handing over
+
+83
+00:01:58,525 --> 00:01:59,383
+money.
+
+84
+00:01:59,443 --> 00:02:00,895
+The broker opens an account
+
+85
+00:02:00,895 --> 00:02:02,089
+for you at the Central
+
+86
+00:02:02,089 --> 00:02:03,541
+Securities Depository.
+
+87
+00:02:03,541 --> 00:02:04,423
+Think of it as a
+
+88
+00:02:04,423 --> 00:02:06,136
+secure electronic register.
+
+89
+00:02:06,136 --> 00:02:07,433
+Your shares are recorded
+
+90
+00:02:07,433 --> 00:02:09,157
+there, in your name.
+
+91
+00:02:09,217 --> 00:02:10,645
+Then comes the order.
+
+92
+00:02:10,645 --> 00:02:12,231
+The buyer names a price.
+
+93
+00:02:12,231 --> 00:02:13,870
+The seller names a price.
+
+94
+00:02:13,870 --> 00:02:15,456
+When the two prices match,
+
+95
+00:02:15,456 --> 00:02:16,945
+the trade happens.
+
+96
+00:02:17,005 --> 00:02:18,447
+That also means a share
+
+97
+00:02:18,447 --> 00:02:20,429
+isn't always quick to sell.
+
+98
+00:02:20,429 --> 00:02:21,811
+If nobody wants to buy
+
+99
+00:02:21,811 --> 00:02:23,432
+at your price that day,
+
+100
+00:02:23,432 --> 00:02:24,553
+you wait.
+
+101
+00:02:24,613 --> 00:02:26,188
+Every trade has fees too.
+
+102
+00:02:26,188 --> 00:02:27,356
+Part of the money pays
+
+103
+00:02:27,356 --> 00:02:29,134
+the broker and other charges.
+
+104
+00:02:29,134 --> 00:02:30,506
+They differ from broker to
+
+105
+00:02:30,506 --> 00:02:31,979
+broker, so people ask for
+
+106
+00:02:31,979 --> 00:02:33,519
+the full list first.
+
+107
+00:02:33,579 --> 00:02:34,618
+After the trade,
+
+108
+00:02:34,618 --> 00:02:35,813
+the broker gives you a
+
+109
+00:02:35,813 --> 00:02:36,852
+contract note.
+
+110
+00:02:36,852 --> 00:02:38,202
+It confirms the price,
+
+111
+00:02:38,202 --> 00:02:39,501
+the number of shares,
+
+112
+00:02:39,501 --> 00:02:40,708
+and the fees.
+
+113
+00:02:40,768 --> 00:02:42,060
+Settlement is a separate
+
+114
+00:02:42,060 --> 00:02:42,629
+step.
+
+115
+00:02:42,629 --> 00:02:43,921
+Three working days after
+
+116
+00:02:43,921 --> 00:02:45,575
+the trade, the shares become
+
+117
+00:02:45,575 --> 00:02:46,415
+yours.
+
+118
+00:02:46,475 --> 00:02:48,024
+So how do shareholders make
+
+119
+00:02:48,024 --> 00:02:48,687
+money?
+
+120
+00:02:48,687 --> 00:02:49,959
+There are two ways,
+
+121
+00:02:49,959 --> 00:02:51,451
+and one big risk.
+
+122
+00:02:51,511 --> 00:02:52,656
+The first way is the
+
+123
+00:02:52,656 --> 00:02:53,310
+price.
+
+124
+00:02:53,310 --> 00:02:54,619
+Say you own one hundred
+
+125
+00:02:54,619 --> 00:02:56,528
+shares, at two cedis each.
+
+126
+00:02:56,528 --> 00:02:58,109
+That's GH₵200.
+
+127
+00:02:58,109 --> 00:02:59,363
+If the price climbs to
+
+128
+00:02:59,363 --> 00:03:03,183
+GH₵2.50, they're worth GH₵250.
+
+129
+00:03:03,243 --> 00:03:04,304
+But if it drops to
+
+130
+00:03:04,304 --> 00:03:07,935
+GH₵1.50, they're worth GH₵150.
+
+131
+00:03:07,935 --> 00:03:09,220
+Sell at that price,
+
+132
+00:03:09,220 --> 00:03:11,007
+and you've lost GH₵50.
+
+133
+00:03:11,007 --> 00:03:12,124
+That's the risk,
+
+134
+00:03:12,124 --> 00:03:13,797
+and it's a real one.
+
+135
+00:03:13,857 --> 00:03:14,858
+The second way is a
+
+136
+00:03:14,858 --> 00:03:15,610
+dividend.
+
+137
+00:03:15,610 --> 00:03:17,063
+That's when a company shares
+
+138
+00:03:17,063 --> 00:03:18,315
+part of its profit.
+
+139
+00:03:18,315 --> 00:03:19,467
+If it pays ten pesewas
+
+140
+00:03:19,467 --> 00:03:21,020
+a share, one hundred shares
+
+141
+00:03:21,020 --> 00:03:22,223
+bring you ten cedis,
+
+142
+00:03:22,223 --> 00:03:23,294
+before tax.
+
+143
+00:03:23,354 --> 00:03:24,833
+So what moves the price?
+
+144
+00:03:24,833 --> 00:03:26,311
+Mostly, what people expect
+
+145
+00:03:26,311 --> 00:03:27,494
+from the business.
+
+146
+00:03:27,494 --> 00:03:28,332
+Its profit.
+
+147
+00:03:28,332 --> 00:03:29,071
+Its debt.
+
+148
+00:03:29,071 --> 00:03:29,958
+The economy.
+
+149
+00:03:29,958 --> 00:03:31,114
+And the news.
+
+150
+00:03:31,174 --> 00:03:32,832
+That's why listed companies
+
+151
+00:03:32,832 --> 00:03:34,786
+must publish their results.
+
+152
+00:03:34,786 --> 00:03:36,443
+The annual report shows the
+
+153
+00:03:36,443 --> 00:03:37,864
+profit, the debt,
+
+154
+00:03:37,864 --> 00:03:39,107
+and the dividend,
+
+155
+00:03:39,107 --> 00:03:41,044
+and anyone can read it.
+
+156
+00:03:41,104 --> 00:03:42,370
+This next part is easy
+
+157
+00:03:42,370 --> 00:03:43,141
+to miss.
+
+158
+00:03:43,141 --> 00:03:44,462
+You can own a company's
+
+159
+00:03:44,462 --> 00:03:45,619
+shares on the day it
+
+160
+00:03:45,619 --> 00:03:46,720
+pays a dividend,
+
+161
+00:03:46,720 --> 00:03:48,481
+and still get nothing.
+
+162
+00:03:48,541 --> 00:03:50,284
+The reason is the ex-dividend
+
+163
+00:03:50,284 --> 00:03:50,923
+date.
+
+164
+00:03:50,923 --> 00:03:52,550
+The dividend goes to people
+
+165
+00:03:52,550 --> 00:03:54,526
+who bought before that date.
+
+166
+00:03:54,526 --> 00:03:55,862
+Buy on it, or after
+
+167
+00:03:55,862 --> 00:03:57,315
+it, and you miss that
+
+168
+00:03:57,315 --> 00:03:58,348
+payment.
+
+169
+00:03:58,408 --> 00:03:59,824
+Here's a real example.
+
+170
+00:03:59,824 --> 00:04:02,353
+In 2026, GCB Bank's ex-dividend
+
+171
+00:04:02,353 --> 00:04:03,870
+date was the 28th of
+
+172
+00:04:03,870 --> 00:04:04,477
+April.
+
+173
+00:04:04,477 --> 00:04:05,742
+It paid on the 30th
+
+174
+00:04:05,742 --> 00:04:06,450
+of June.
+
+175
+00:04:06,450 --> 00:04:07,765
+Someone who bought in May
+
+176
+00:04:07,765 --> 00:04:08,777
+got no part of that
+
+177
+00:04:08,777 --> 00:04:09,705
+payment.
+
+178
+00:04:09,765 --> 00:04:11,725
+So, who paid in 2026?
+
+179
+00:04:11,725 --> 00:04:12,681
+This is a record of
+
+180
+00:04:12,681 --> 00:04:14,020
+some of the companies.
+
+181
+00:04:14,020 --> 00:04:15,216
+It's not a full list,
+
+182
+00:04:15,216 --> 00:04:17,157
+and it's not a recommendation.
+
+183
+00:04:17,217 --> 00:04:18,714
+MTN Ghana paid a final
+
+184
+00:04:18,714 --> 00:04:20,151
+dividend in April.
+
+185
+00:04:20,151 --> 00:04:21,648
+Then quarterly dividends
+
+186
+00:04:21,648 --> 00:04:23,205
+in June, September,
+
+187
+00:04:23,205 --> 00:04:24,563
+and December.
+
+188
+00:04:24,623 --> 00:04:26,047
+In June and July,
+
+189
+00:04:26,047 --> 00:04:27,540
+it was GCB Bank,
+
+190
+00:04:27,540 --> 00:04:29,303
+Fan Milk, Unilever,
+
+191
+00:04:29,303 --> 00:04:30,524
+Ecobank Ghana,
+
+192
+00:04:30,524 --> 00:04:32,440
+and Benso Oil Palm.
+
+193
+00:04:32,500 --> 00:04:33,785
+In August, GOIL,
+
+194
+00:04:33,785 --> 00:04:34,959
+Enterprise Group,
+
+195
+00:04:34,959 --> 00:04:36,020
+Total Energies,
+
+196
+00:04:36,020 --> 00:04:37,861
+and Standard Chartered.
+
+197
+00:04:37,921 --> 00:04:39,044
+From September,
+
+198
+00:04:39,044 --> 00:04:40,285
+Societe Generale,
+
+199
+00:04:40,285 --> 00:04:42,177
+Camelot, SIC Insurance,
+
+200
+00:04:42,177 --> 00:04:43,478
+and Access Bank.
+
+201
+00:04:43,478 --> 00:04:45,251
+Then Total Energies again,
+
+202
+00:04:45,251 --> 00:04:46,536
+in December.
+
+203
+00:04:46,596 --> 00:04:48,012
+But look at how uneven
+
+204
+00:04:48,012 --> 00:04:48,813
+it was.
+
+205
+00:04:48,813 --> 00:04:50,414
+MTN Ghana alone made up
+
+206
+00:04:50,414 --> 00:04:52,139
+about seventy seven percent
+
+207
+00:04:52,139 --> 00:04:54,207
+of that estimated total.
+
+208
+00:04:54,267 --> 00:04:56,349
+And no dividend is guaranteed.
+
+209
+00:04:56,349 --> 00:04:58,663
+In 2026, GCB paid for
+
+210
+00:04:58,663 --> 00:05:01,150
+the first time since 2022.
+
+211
+00:05:01,150 --> 00:05:02,711
+A company can pay less,
+
+212
+00:05:02,711 --> 00:05:04,319
+or nothing at all.
+
+213
+00:05:04,379 --> 00:05:06,103
+So let's bring it together.
+
+214
+00:05:06,103 --> 00:05:07,096
+A share is a small
+
+215
+00:05:07,096 --> 00:05:08,610
+part of a real company.
+
+216
+00:05:08,610 --> 00:05:09,916
+A licensed broker places
+
+217
+00:05:09,916 --> 00:05:10,752
+the order.
+
+218
+00:05:10,752 --> 00:05:12,110
+The depository records it
+
+219
+00:05:12,110 --> 00:05:13,322
+in your name.
+
+220
+00:05:13,382 --> 00:05:14,705
+The price can rise,
+
+221
+00:05:14,705 --> 00:05:15,509
+or fall.
+
+222
+00:05:15,509 --> 00:05:16,889
+A dividend may come,
+
+223
+00:05:16,889 --> 00:05:18,039
+or it may not.
+
+224
+00:05:18,039 --> 00:05:19,476
+And the ex-dividend date
+
+225
+00:05:19,476 --> 00:05:21,191
+decides who gets it.
+
+226
+00:05:21,251 --> 00:05:22,570
+We explain all of this
+
+227
+00:05:22,570 --> 00:05:23,832
+in plain language,
+
+228
+00:05:23,832 --> 00:05:24,750
+in our book,
+
+229
+00:05:24,750 --> 00:05:26,471
+Understanding the Ghana Stock
+
+230
+00:05:26,471 --> 00:05:27,551
+Exchange.
+
+231
+00:05:27,611 --> 00:05:28,759
+And the second edition is
+
+232
+00:05:28,759 --> 00:05:29,333
+coming.
+
+233
+00:05:29,333 --> 00:05:30,745
+Subscribe, so you hear about
+
+234
+00:05:30,745 --> 00:05:31,627
+it first.
+
+235
+00:05:31,687 --> 00:05:32,900
+Our vision is a Ghana
+
+236
+00:05:32,900 --> 00:05:34,277
+where the stock exchange
+
+237
+00:05:34,277 --> 00:05:35,655
+is as familiar as mobile
+
+238
+00:05:35,655 --> 00:05:36,316
+money.
+
+239
+00:05:36,316 --> 00:05:37,860
+Where starting small is not
+
+240
+00:05:37,860 --> 00:05:39,403
+a barrier, but the first
+
+241
+00:05:39,403 --> 00:05:40,229
+step.
+
+242
+00:05:40,289 --> 00:05:41,297
+So which part was new
+
+243
+00:05:41,297 --> 00:05:41,893
+to you?
+
+244
+00:05:41,893 --> 00:05:43,489
+Tell us in the comments.
