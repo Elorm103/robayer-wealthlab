@@ -257,24 +257,23 @@ Education only. Not investment advice or a recommendation to buy or sell.
 
 #SharesFromZero #MythOrFact #GhanaStockExchange #RobayerWealthLab #FinancialLiteracy #Ghana
 
-## JAN27-17-before-you-pay-for-land
+## JAN27-17-what-is-a-mutual-fund
 
-He paid for the land. Then another buyer came with papers for the same plot 😳
+Only GH₵200, but you want a piece of many companies? 🍲
 
-Before you pay anything:
-1️⃣ Get the site plan and do a search at the Lands Commission
-2️⃣ Talk to the neighbours. A court case may not show in the search
-3️⃣ Let a lawyer check the documents first
+Think of one big pot. Thousands of people put money in, and a licensed fund manager uses it to buy shares, bonds, or both. You own units: a small part of everything in the pot.
 
-After you buy, get it stamped and registered.
+⚠️ The value can go down and you can lose money
+⚠️ The manager charges fees, and each fund sets its own minimum
+✅ Check that the manager is licensed by SEC Ghana, and read the fund's fact sheet first
 
-Even a clean search is not a full guarantee. General information, not legal advice.
+Learn more, free: https://robayerwealthlab.com/investment-centre/mutual-funds/
 
-Send this to someone saving for land 👇
+Pick your own shares, or let a manager do it? 👇
 
 Education only. Not investment advice or a recommendation to buy or sell.
 
-#LandInGhana #LandsCommission #GhanaRealEstate #RobayerWealthLab #FinancialLiteracy #Ghana
+#MutualFunds #InvestingBasics #RobayerWealthLab #FinancialLiteracy #Ghana
 
 ## JAN27-18-five-questions-before-you-buy
 
@@ -380,7 +379,7 @@ Things you'd rather know at 22 than at 60 👴🏾
 1. Start small. Don't wait for big money
 2. Emergency money first, before helping everybody
 3. Check your pension record while you're still working
-4. Put it in writing: land, loans, family business
+4. Write down where your money goes every month
 5. Learn how investing works before somebody promises you quick money
 
 Ask an elder at home: what would they add? 👇
@@ -459,25 +458,24 @@ Education only. Not financial advice.
 
 #TBills #TreasuryBills #RobayerWealthLab #InvestInGhana #FinancialLiteracy #Ghana
 
-## JAN27-29-next-of-kin-myth
+## JAN27-29-emergency-fund-first
 
-You wrote a next of kin at the bank. You think they'll get the money? Not automatically 😳
+Phone breaks. Child falls sick. Landlord calls. All in one month 😩 Where will the money come from?
 
-The Bank of Ghana made it clear in 2024: next of kin is a contact person, not an automatic owner. Your family will need papers from the court first.
+Before shares, before T-bills, build this first: an emergency fund.
 
-While you're well:
-1️⃣ Write a will, with a lawyer's help
-2️⃣ List your accounts, investments and insurance, and tell one person you trust where the list is
+1️⃣ Write down what you must pay every month
+2️⃣ Make one month your first target, then keep building
+3️⃣ Keep it where you can reach it quickly, not in shares
+4️⃣ Start small: GH₵10 a day is GH₵300 in 30 days
 
-🔒 Never write your PIN on it.
+Find your own number with our free Goal Planner: https://robayerwealthlab.com/goal-planner/
 
-General information, not legal advice.
-
-Send this to your parents ❤️
+What was your last surprise bill? 👇
 
 Education only. Not investment advice or a recommendation to buy or sell.
 
-#NextOfKin #FamilyMoney #EstatePlanning #RobayerWealthLab #FinancialLiteracy #Ghana
+#EmergencyFund #SavingMoney #RobayerWealthLab #FinancialLiteracy #Ghana
 
 ## JAN27-30-loan-app-trap
 

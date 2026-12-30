@@ -8,6 +8,4 @@
 
 **Short form in every caption:** Education only. Not investment advice or a recommendation to buy or sell.
 
-**Land and next of kin posts:** General information, not legal advice.
-
 **Made up examples:** say "Example numbers only" or "made up company" on screen or in the caption.

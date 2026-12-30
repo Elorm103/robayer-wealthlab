@@ -20,7 +20,7 @@ One main post a day at 19:30 Ghana time on Facebook and Instagram, plus one Stor
 | Thu 14 Jan | Reel | "This share will double by tomorrow!" | J Quick lesson | Shares | [JAN27-14-ten-percent-rule](../../reels/2027-01-14-5-evening-ten-percent-rule.mp4) | Scheduled |
 | Fri 15 Jan | Reel | How to read a share price | C Data infographic | Shares | [JAN27-15-read-a-share-price](../../reels/2027-01-15-5-evening-read-a-share-price.mp4) | Scheduled |
 | Sat 16 Jan | Reel | Listed = safe? Myth or fact | F Myth versus fact | Shares | [JAN27-16-listed-does-not-mean-safe](../../reels/2027-01-16-5-evening-listed-does-not-mean-safe.mp4) | Scheduled |
-| Sun 17 Jan | Reel | Before you pay for land | E Ghanaian story | Long-term wealth | [JAN27-17-before-you-pay-for-land](../../reels/2027-01-17-5-evening-before-you-pay-for-land.mp4) | Scheduled |
+| Sun 17 Jan | Reel | What is a mutual fund? | E Hand-drawn sketch story | Mutual funds | [JAN27-17-what-is-a-mutual-fund](../../reels/2027-01-17-5-evening-what-is-a-mutual-fund.mp4) | Scheduled |
 | Mon 18 Jan | Reel | 5 questions before you buy any share | B Mind map | Shares | [JAN27-18-five-questions-before-you-buy](../../reels/2027-01-18-5-evening-five-questions-before-you-buy.mp4) | Scheduled |
 | Tue 19 Jan | Carousel | Revenue is not profit | Carousel (kenkey) | Shares | [JAN27-19-revenue-is-not-profit](../../carousels/2027-01-19-5-evening-revenue-is-not-profit/slide-1.jpg) | Scheduled |
 | Wed 20 Jan | Reel | Inside an annual report | I Company breakdown | Shares | [JAN27-20-inside-an-annual-report](../../reels/2027-01-20-5-evening-inside-an-annual-report.mp4) | Scheduled |
@@ -32,7 +32,7 @@ One main post a day at 19:30 Ghana time on Facebook and Instagram, plus one Stor
 | Tue 26 Jan | Carousel | 5 beginner mistakes | Carousel (red) | Shares | [JAN27-26-5-beginner-mistakes](../../carousels/2027-01-26-5-evening-5-beginner-mistakes/slide-1.jpg) | Scheduled |
 | Wed 27 Jan | Reel | He invested the school fees | E Ghanaian story | Shares | [JAN27-27-never-invest-school-fees](../../reels/2027-01-27-5-evening-never-invest-school-fees.mp4) | Scheduled |
 | Thu 28 Jan | Reel | What a T-bill really is | E Story (cream) | Treasury bills | [JAN27-28-tbill-explained](../../reels/2027-01-28-5-evening-tbill-explained.mp4) | Queued |
-| Fri 29 Jan | Reel | Next of kin gets your money? Not automatically | J Quick lesson | Long-term wealth | [JAN27-29-next-of-kin-myth](../../reels/2027-01-29-5-evening-next-of-kin-myth.mp4) | Queued |
+| Fri 29 Jan | Reel | Where will the money come from? | J Quick lesson | Emergency fund | [JAN27-29-emergency-fund-first](../../reels/2027-01-29-5-evening-emergency-fund-first.mp4) | Queued |
 | Sat 30 Jan | Reel | The loan app trap | E Story (cream) | Budgeting and debt | [JAN27-30-loan-app-trap](../../reels/2027-01-30-5-evening-loan-app-trap.mp4) | Queued |
 | Sun 31 Jan | Reel | GH₵1,000 under the mattress | H Simulation | Inflation | [JAN27-31-money-under-the-mattress](../../reels/2027-01-31-5-evening-money-under-the-mattress.mp4) | Queued |
 
@@ -631,45 +631,44 @@ One main post a day at 19:30 Ghana time on Facebook and Instagram, plus one Stor
 > 
 > #SharesFromZero #MythOrFact #GhanaStockExchange #RobayerWealthLab #FinancialLiteracy #Ghana
 
-### Sunday 17 January: Before you pay for land
+### Sunday 17 January: What is a mutual fund?
 
 - **Publication date:** 2027-01-17
 - **Time ghana:** 19:30
-- **Content id:** JAN27-17-before-you-pay-for-land
-- **Content pillar:** Long-term wealth
-- **Topic:** Before you pay for land
+- **Content id:** JAN27-17-what-is-a-mutual-fund
+- **Content pillar:** Mutual funds
+- **Topic:** What is a mutual fund?
 - **Format:** Reel (9:16)
-- **Audience segment:** Young savers, diaspora, parents
-- **Objective:** Prevent land loss
-- **Opening hook:** He paid for the land. Then another buyer showed up, with papers for the same plot.
-- **Main message:** Search, ask neighbours, use a lawyer, then pay
-- **Cta:** Send this to someone saving for land 👇
-- **Hashtags:** #LandInGhana #LandsCommission #GhanaRealEstate #RobayerWealthLab #FinancialLiteracy #Ghana
-- **Creative style:** E Ghanaian story
+- **Audience segment:** Beginners with small amounts
+- **Objective:** Explain mutual funds and their risks
+- **Opening hook:** You want to invest in many companies, but you have only GH₵200. Is there a way?
+- **Main message:** Many people, one pot, a licensed manager
+- **Cta:** Pick your own shares, or let a manager do it? 👇
+- **Hashtags:** #MutualFunds #InvestingBasics #RobayerWealthLab #FinancialLiteracy #Ghana
+- **Creative style:** E Hand-drawn sketch story
 - **Visual instructions:** Ghanaian characters and places, one story, one mistake, one lesson
-- **Research sources:** Lands Commission statements in Graphic Online, MyJoyOnline, 3News
-- **Asset filename:** reels/2027-01-17-5-evening-before-you-pay-for-land.mp4
+- **Research sources:** Robayer Investment Centre: Mutual Funds
+- **Asset filename:** reels/2027-01-17-5-evening-what-is-a-mutual-fund.mp4
 - **Production status:** Finished
-- **Scheduling status:** Facebook: scheduled (2388718078586565); Instagram: published by the daily 19:30 run
+- **Scheduling status:** Facebook: scheduled (1470089241505196); Instagram: published by the daily 19:30 run
 - **Disclaimer:** short form on every asset and in every caption; long form in DISCLAIMERS/
 - **Caption:**
 
-> He paid for the land. Then another buyer came with papers for the same plot 😳
+> Only GH₵200, but you want a piece of many companies? 🍲
 > 
-> Before you pay anything:
-> 1️⃣ Get the site plan and do a search at the Lands Commission
-> 2️⃣ Talk to the neighbours. A court case may not show in the search
-> 3️⃣ Let a lawyer check the documents first
+> Think of one big pot. Thousands of people put money in, and a licensed fund manager uses it to buy shares, bonds, or both. You own units: a small part of everything in the pot.
 > 
-> After you buy, get it stamped and registered.
+> ⚠️ The value can go down and you can lose money
+> ⚠️ The manager charges fees, and each fund sets its own minimum
+> ✅ Check that the manager is licensed by SEC Ghana, and read the fund's fact sheet first
 > 
-> Even a clean search is not a full guarantee. General information, not legal advice.
+> Learn more, free: https://robayerwealthlab.com/investment-centre/mutual-funds/
 > 
-> Send this to someone saving for land 👇
+> Pick your own shares, or let a manager do it? 👇
 > 
 > Education only. Not investment advice or a recommendation to buy or sell.
 > 
-> #LandInGhana #LandsCommission #GhanaRealEstate #RobayerWealthLab #FinancialLiteracy #Ghana
+> #MutualFunds #InvestingBasics #RobayerWealthLab #FinancialLiteracy #Ghana
 
 ### Monday 18 January: 5 questions before you buy any share
 
@@ -905,7 +904,7 @@ One main post a day at 19:30 Ghana time on Facebook and Instagram, plus one Stor
 - **Audience segment:** Ages 18 to 35, and their parents
 - **Objective:** Pass on money lessons between generations
 - **Opening hook:** Ask someone who is sixty, what they wish they knew at twenty two. You may hear these five things.
-- **Main message:** Start small, keep emergency money, check pension, write things down, learn investing
+- **Main message:** Start small, keep emergency money, check pension, track spending, learn investing
 - **Cta:** Ask an elder at home: what would they add? 👇
 - **Hashtags:** #MoneyLessons #YoungGhanaians #WisdomFromElders #RobayerWealthLab #FinancialLiteracy #Ghana
 - **Creative style:** D Animated presenter (elder)
@@ -913,7 +912,7 @@ One main post a day at 19:30 Ghana time on Facebook and Instagram, plus one Stor
 - **Research sources:** Educational framing, not a survey
 - **Asset filename:** reels/2027-01-24-5-evening-what-elders-wish-they-knew.mp4
 - **Production status:** Finished
-- **Scheduling status:** Facebook: scheduled (1512906550975676); Instagram: published by the daily 19:30 run
+- **Scheduling status:** Facebook: scheduled (1227289449798392); Instagram: published by the daily 19:30 run
 - **Disclaimer:** short form on every asset and in every caption; long form in DISCLAIMERS/
 - **Caption:**
 
@@ -922,7 +921,7 @@ One main post a day at 19:30 Ghana time on Facebook and Instagram, plus one Stor
 > 1. Start small. Don't wait for big money
 > 2. Emergency money first, before helping everybody
 > 3. Check your pension record while you're still working
-> 4. Put it in writing: land, loans, family business
+> 4. Write down where your money goes every month
 > 5. Learn how investing works before somebody promises you quick money
 > 
 > Ask an elder at home: what would they add? 👇
@@ -1085,46 +1084,45 @@ One main post a day at 19:30 Ghana time on Facebook and Instagram, plus one Stor
 > 
 > #TBills #TreasuryBills #RobayerWealthLab #InvestInGhana #FinancialLiteracy #Ghana
 
-### Friday 29 January: Next of kin gets your money? Not automatically
+### Friday 29 January: Where will the money come from?
 
 - **Publication date:** 2027-01-29
 - **Time ghana:** 19:30
-- **Content id:** JAN27-29-next-of-kin-myth
-- **Content pillar:** Long-term wealth
-- **Topic:** Next of kin gets your money? Not automatically
+- **Content id:** JAN27-29-emergency-fund-first
+- **Content pillar:** Emergency fund
+- **Topic:** Where will the money come from?
 - **Format:** Reel (9:16)
-- **Audience segment:** Parents and working adults
-- **Objective:** Correct a costly belief
-- **Opening hook:** You wrote a next of kin at the bank. You think they will get your money. Not automatically.
-- **Main message:** Next of kin is a contact, not an automatic owner
-- **Cta:** Send this to your parents ❤️
-- **Hashtags:** #NextOfKin #FamilyMoney #EstatePlanning #RobayerWealthLab #FinancialLiteracy #Ghana
+- **Audience segment:** Young earners and parents
+- **Objective:** Get people to start an emergency fund
+- **Opening hook:** Your phone breaks. Your child falls sick. The landlord calls. All in one month. Where will the money come from?
+- **Main message:** Build a cushion before you invest
+- **Cta:** What was your last surprise bill? 👇
+- **Hashtags:** #EmergencyFund #SavingMoney #RobayerWealthLab #FinancialLiteracy #Ghana
 - **Creative style:** J Quick lesson
 - **Visual instructions:** One huge line per screen, colour changes on each point
-- **Research sources:** Bank of Ghana Notice BG/GOV/SEC/2024/22, Aug 2024
-- **Asset filename:** reels/2027-01-29-5-evening-next-of-kin-myth.mp4
+- **Research sources:** Robayer Investment Centre: Emergency Funds; example numbers
+- **Asset filename:** reels/2027-01-29-5-evening-emergency-fund-first.mp4
 - **Production status:** Finished
 - **Scheduling status:** Facebook: queued, dates over about 28 days ahead are scheduled by the daily run; Instagram: published by the daily 19:30 run
 - **Disclaimer:** short form on every asset and in every caption; long form in DISCLAIMERS/
 - **Caption:**
 
-> You wrote a next of kin at the bank. You think they'll get the money? Not automatically 😳
+> Phone breaks. Child falls sick. Landlord calls. All in one month 😩 Where will the money come from?
 > 
-> The Bank of Ghana made it clear in 2024: next of kin is a contact person, not an automatic owner. Your family will need papers from the court first.
+> Before shares, before T-bills, build this first: an emergency fund.
 > 
-> While you're well:
-> 1️⃣ Write a will, with a lawyer's help
-> 2️⃣ List your accounts, investments and insurance, and tell one person you trust where the list is
+> 1️⃣ Write down what you must pay every month
+> 2️⃣ Make one month your first target, then keep building
+> 3️⃣ Keep it where you can reach it quickly, not in shares
+> 4️⃣ Start small: GH₵10 a day is GH₵300 in 30 days
 > 
-> 🔒 Never write your PIN on it.
+> Find your own number with our free Goal Planner: https://robayerwealthlab.com/goal-planner/
 > 
-> General information, not legal advice.
-> 
-> Send this to your parents ❤️
+> What was your last surprise bill? 👇
 > 
 > Education only. Not investment advice or a recommendation to buy or sell.
 > 
-> #NextOfKin #FamilyMoney #EstatePlanning #RobayerWealthLab #FinancialLiteracy #Ghana
+> #EmergencyFund #SavingMoney #RobayerWealthLab #FinancialLiteracy #Ghana
 
 ### Saturday 30 January: The loan app trap
 
