@@ -4,33 +4,33 @@ One main post a day at 19:30 Ghana time on Facebook and Instagram, plus one Stor
 
 | Date | Format | Topic | Style | Pillar | Asset | Facebook |
 |---|---|---|---|---|---|---|
-| Fri 01 Jan | Reel | What is a share? | A Animated explainer | Shares | [JAN27-01-what-is-a-share](../../reels/2027-01-01-5-evening-what-is-a-share.mp4) | Queued |
+| Fri 01 Jan | Reel | What is a share? | A Animated explainer | Shares | [JAN27-01-what-is-a-share](../../reels/2027-01-01-5-evening-what-is-a-share.mp4) | Scheduled |
 | Sat 02 Jan | Carousel | Customer or owner? | Carousel (bread) | Shares | [JAN27-02-customer-or-owner](../../carousels/2027-01-02-5-evening-customer-or-owner/slide-1.jpg) | Scheduled |
 | Sun 03 Jan | Reel | Money Rule #3: wait 24 hours | E Story (cream) | Financial discipline | [JAN27-03-money-rule-03](../../reels/2027-01-03-5-evening-money-rule-03.mp4) | Scheduled |
-| Mon 04 Jan | Reel | The stock market is closer to Makola | A Animated explainer | Shares | [JAN27-04-stock-market-is-like-makola](../../reels/2027-01-04-5-evening-stock-market-is-like-makola.mp4) | Queued |
+| Mon 04 Jan | Reel | The stock market is closer to Makola | A Animated explainer | Shares | [JAN27-04-stock-market-is-like-makola](../../reels/2027-01-04-5-evening-stock-market-is-like-makola.mp4) | Scheduled |
 | Tue 05 Jan | Carousel | 5 names investors mix up | Infographic carousel (night) | Shares | [JAN27-05-who-does-what](../../carousels/2027-01-05-5-evening-who-does-what/slide-1.jpg) | Scheduled |
-| Wed 06 Jan | Reel | Loan or shares? Kofi's bakery | E Ghanaian story | Shares | [JAN27-06-why-companies-sell-shares](../../reels/2027-01-06-5-evening-why-companies-sell-shares.mp4) | Queued |
-| Thu 07 Jan | Reel | Savings, T-bills or shares? | C Data infographic | Shares | [JAN27-07-savings-tbills-or-shares](../../reels/2027-01-07-5-evening-savings-tbills-or-shares.mp4) | Queued |
+| Wed 06 Jan | Reel | Loan or shares? Kofi's bakery | E Ghanaian story | Shares | [JAN27-06-why-companies-sell-shares](../../reels/2027-01-06-5-evening-why-companies-sell-shares.mp4) | Scheduled |
+| Thu 07 Jan | Reel | Savings, T-bills or shares? | C Data infographic | Shares | [JAN27-07-savings-tbills-or-shares](../../reels/2027-01-07-5-evening-savings-tbills-or-shares.mp4) | Scheduled |
 | Fri 08 Jan | Reel | Scam or legit? Round 2 | F Quiz (cream) | Fraud safety | [JAN27-08-scam-or-legit-2](../../reels/2027-01-08-5-evening-scam-or-legit-2.mp4) | Scheduled |
-| Sat 09 Jan | Reel | I bought shares. Where is my certificate? | G Question and answer chat | Shares | [JAN27-09-where-is-my-certificate](../../reels/2027-01-09-5-evening-where-is-my-certificate.mp4) | Queued |
-| Sun 10 Jan | Reel | When last did you check your SSNIT? | H Simulation | Long-term wealth | [JAN27-10-check-your-ssnit](../../reels/2027-01-10-5-evening-check-your-ssnit.mp4) | Queued |
-| Mon 11 Jan | Reel | Why did the share price fall? | A Animated explainer | Shares | [JAN27-11-why-share-prices-move](../../reels/2027-01-11-5-evening-why-share-prices-move.mp4) | Queued |
-| Tue 12 Jan | Reel | What a dividend really pays | B Notebook | Shares | [JAN27-12-dividend-maths](../../reels/2027-01-12-5-evening-dividend-maths.mp4) | Queued |
+| Sat 09 Jan | Reel | I bought shares. Where is my certificate? | G Question and answer chat | Shares | [JAN27-09-where-is-my-certificate](../../reels/2027-01-09-5-evening-where-is-my-certificate.mp4) | Scheduled |
+| Sun 10 Jan | Reel | When last did you check your SSNIT? | H Simulation | Long-term wealth | [JAN27-10-check-your-ssnit](../../reels/2027-01-10-5-evening-check-your-ssnit.mp4) | Scheduled |
+| Mon 11 Jan | Reel | Why did the share price fall? | A Animated explainer | Shares | [JAN27-11-why-share-prices-move](../../reels/2027-01-11-5-evening-why-share-prices-move.mp4) | Scheduled |
+| Tue 12 Jan | Reel | What a dividend really pays | B Notebook | Shares | [JAN27-12-dividend-maths](../../reels/2027-01-12-5-evening-dividend-maths.mp4) | Scheduled |
 | Wed 13 Jan | Carousel | Gain or loss? | Carousel (mint) | Shares | [JAN27-13-gain-or-loss](../../carousels/2027-01-13-5-evening-gain-or-loss/slide-1.jpg) | Scheduled |
-| Thu 14 Jan | Reel | "This share will double by tomorrow!" | J Quick lesson | Shares | [JAN27-14-ten-percent-rule](../../reels/2027-01-14-5-evening-ten-percent-rule.mp4) | Queued |
-| Fri 15 Jan | Reel | How to read a share price | C Data infographic | Shares | [JAN27-15-read-a-share-price](../../reels/2027-01-15-5-evening-read-a-share-price.mp4) | Queued |
-| Sat 16 Jan | Reel | Listed = safe? Myth or fact | F Myth versus fact | Shares | [JAN27-16-listed-does-not-mean-safe](../../reels/2027-01-16-5-evening-listed-does-not-mean-safe.mp4) | Queued |
-| Sun 17 Jan | Reel | Before you pay for land | E Ghanaian story | Long-term wealth | [JAN27-17-before-you-pay-for-land](../../reels/2027-01-17-5-evening-before-you-pay-for-land.mp4) | Queued |
-| Mon 18 Jan | Reel | 5 questions before you buy any share | B Mind map | Shares | [JAN27-18-five-questions-before-you-buy](../../reels/2027-01-18-5-evening-five-questions-before-you-buy.mp4) | Queued |
+| Thu 14 Jan | Reel | "This share will double by tomorrow!" | J Quick lesson | Shares | [JAN27-14-ten-percent-rule](../../reels/2027-01-14-5-evening-ten-percent-rule.mp4) | Scheduled |
+| Fri 15 Jan | Reel | How to read a share price | C Data infographic | Shares | [JAN27-15-read-a-share-price](../../reels/2027-01-15-5-evening-read-a-share-price.mp4) | Scheduled |
+| Sat 16 Jan | Reel | Listed = safe? Myth or fact | F Myth versus fact | Shares | [JAN27-16-listed-does-not-mean-safe](../../reels/2027-01-16-5-evening-listed-does-not-mean-safe.mp4) | Scheduled |
+| Sun 17 Jan | Reel | Before you pay for land | E Ghanaian story | Long-term wealth | [JAN27-17-before-you-pay-for-land](../../reels/2027-01-17-5-evening-before-you-pay-for-land.mp4) | Scheduled |
+| Mon 18 Jan | Reel | 5 questions before you buy any share | B Mind map | Shares | [JAN27-18-five-questions-before-you-buy](../../reels/2027-01-18-5-evening-five-questions-before-you-buy.mp4) | Scheduled |
 | Tue 19 Jan | Carousel | Revenue is not profit | Carousel (kenkey) | Shares | [JAN27-19-revenue-is-not-profit](../../carousels/2027-01-19-5-evening-revenue-is-not-profit/slide-1.jpg) | Scheduled |
-| Wed 20 Jan | Reel | Inside an annual report | I Company breakdown | Shares | [JAN27-20-inside-an-annual-report](../../reels/2027-01-20-5-evening-inside-an-annual-report.mp4) | Queued |
-| Thu 21 Jan | Reel | Is GH₵6 expensive for a share? | B Chalkboard | Shares | [JAN27-21-pe-ratio-explained](../../reels/2027-01-21-5-evening-pe-ratio-explained.mp4) | Queued |
+| Wed 20 Jan | Reel | Inside an annual report | I Company breakdown | Shares | [JAN27-20-inside-an-annual-report](../../reels/2027-01-20-5-evening-inside-an-annual-report.mp4) | Scheduled |
+| Thu 21 Jan | Reel | Is GH₵6 expensive for a share? | B Chalkboard | Shares | [JAN27-21-pe-ratio-explained](../../reels/2027-01-21-5-evening-pe-ratio-explained.mp4) | Scheduled |
 | Fri 22 Jan | Carousel | Same profit. Which is stronger? | Quiz carousel (split) | Shares | [JAN27-22-same-profit-which-is-stronger](../../carousels/2027-01-22-5-evening-same-profit-which-is-stronger/slide-1.jpg) | Scheduled |
-| Sat 23 Jan | Reel | Profit of GH₵3,000 but no rent money | E Hand-drawn sketch story | Shares | [JAN27-23-profit-but-no-cash](../../reels/2027-01-23-5-evening-profit-but-no-cash.mp4) | Queued |
-| Sun 24 Jan | Reel | 5 things to know at 22, not at 60 | D Animated presenter (elder) | Long-term wealth | [JAN27-24-what-elders-wish-they-knew](../../reels/2027-01-24-5-evening-what-elders-wish-they-knew.mp4) | Queued |
-| Mon 25 Jan | Reel | One panicked. One had a plan. | H Decision simulation | Shares | [JAN27-25-panic-or-plan](../../reels/2027-01-25-5-evening-panic-or-plan.mp4) | Queued |
+| Sat 23 Jan | Reel | Profit of GH₵3,000 but no rent money | E Hand-drawn sketch story | Shares | [JAN27-23-profit-but-no-cash](../../reels/2027-01-23-5-evening-profit-but-no-cash.mp4) | Scheduled |
+| Sun 24 Jan | Reel | 5 things to know at 22, not at 60 | D Animated presenter (elder) | Long-term wealth | [JAN27-24-what-elders-wish-they-knew](../../reels/2027-01-24-5-evening-what-elders-wish-they-knew.mp4) | Scheduled |
+| Mon 25 Jan | Reel | One panicked. One had a plan. | H Decision simulation | Shares | [JAN27-25-panic-or-plan](../../reels/2027-01-25-5-evening-panic-or-plan.mp4) | Scheduled |
 | Tue 26 Jan | Carousel | 5 beginner mistakes | Carousel (red) | Shares | [JAN27-26-5-beginner-mistakes](../../carousels/2027-01-26-5-evening-5-beginner-mistakes/slide-1.jpg) | Scheduled |
-| Wed 27 Jan | Reel | He invested the school fees | E Ghanaian story | Shares | [JAN27-27-never-invest-school-fees](../../reels/2027-01-27-5-evening-never-invest-school-fees.mp4) | Queued |
+| Wed 27 Jan | Reel | He invested the school fees | E Ghanaian story | Shares | [JAN27-27-never-invest-school-fees](../../reels/2027-01-27-5-evening-never-invest-school-fees.mp4) | Scheduled |
 | Thu 28 Jan | Reel | What a T-bill really is | E Story (cream) | Treasury bills | [JAN27-28-tbill-explained](../../reels/2027-01-28-5-evening-tbill-explained.mp4) | Queued |
 | Fri 29 Jan | Reel | Next of kin gets your money? Not automatically | J Quick lesson | Long-term wealth | [JAN27-29-next-of-kin-myth](../../reels/2027-01-29-5-evening-next-of-kin-myth.mp4) | Queued |
 | Sat 30 Jan | Reel | The loan app trap | E Story (cream) | Budgeting and debt | [JAN27-30-loan-app-trap](../../reels/2027-01-30-5-evening-loan-app-trap.mp4) | Queued |
@@ -56,8 +56,8 @@ One main post a day at 19:30 Ghana time on Facebook and Instagram, plus one Stor
 - **Visual instructions:** Night-city animation, characters and objects move on each spoken line, captions at the top
 - **Research sources:** Concept; hypothetical example
 - **Asset filename:** reels/2027-01-01-5-evening-what-is-a-share.mp4
-- **Production status:** In production
-- **Scheduling status:** Facebook: not scheduled; Instagram: published by the daily 19:30 run
+- **Production status:** Finished
+- **Scheduling status:** Facebook: scheduled (1166871362807882); Instagram: published by the daily 19:30 run
 - **Disclaimer:** short form on every asset and in every caption; long form in DISCLAIMERS/
 - **Caption:**
 
@@ -168,8 +168,8 @@ One main post a day at 19:30 Ghana time on Facebook and Instagram, plus one Stor
 - **Visual instructions:** Night-city animation, characters and objects move on each spoken line, captions at the top
 - **Research sources:** GSE How to Buy and Sell Shares; GSE Trading Rules
 - **Asset filename:** reels/2027-01-04-5-evening-stock-market-is-like-makola.mp4
-- **Production status:** In production
-- **Scheduling status:** Facebook: not scheduled; Instagram: published by the daily 19:30 run
+- **Production status:** Finished
+- **Scheduling status:** Facebook: scheduled (2175683023317047); Instagram: published by the daily 19:30 run
 - **Disclaimer:** short form on every asset and in every caption; long form in DISCLAIMERS/
 - **Caption:**
 
@@ -240,8 +240,8 @@ One main post a day at 19:30 Ghana time on Facebook and Instagram, plus one Stor
 - **Visual instructions:** Ghanaian characters and places, one story, one mistake, one lesson
 - **Research sources:** Concept; hypothetical example
 - **Asset filename:** reels/2027-01-06-5-evening-why-companies-sell-shares.mp4
-- **Production status:** In production
-- **Scheduling status:** Facebook: not scheduled; Instagram: published by the daily 19:30 run
+- **Production status:** Finished
+- **Scheduling status:** Facebook: scheduled (1155722277274195); Instagram: published by the daily 19:30 run
 - **Disclaimer:** short form on every asset and in every caption; long form in DISCLAIMERS/
 - **Caption:**
 
@@ -276,8 +276,8 @@ One main post a day at 19:30 Ghana time on Facebook and Instagram, plus one Stor
 - **Visual instructions:** Navy title panel, white board, one number or chart at a time
 - **Research sources:** Bank of Ghana treasury bill rates, tender 2038, 21 Dec 2026
 - **Asset filename:** reels/2027-01-07-5-evening-savings-tbills-or-shares.mp4
-- **Production status:** In production
-- **Scheduling status:** Facebook: not scheduled; Instagram: published by the daily 19:30 run
+- **Production status:** Finished
+- **Scheduling status:** Facebook: scheduled (1007429555487962); Instagram: published by the daily 19:30 run
 - **Disclaimer:** short form on every asset and in every caption; long form in DISCLAIMERS/
 - **Caption:**
 
@@ -353,8 +353,8 @@ One main post a day at 19:30 Ghana time on Facebook and Instagram, plus one Stor
 - **Visual instructions:** Phone chat: question, then the answer in short bubbles
 - **Research sources:** GSE How to Buy and Sell Shares; CSD Operational Procedures 2025 (T+3)
 - **Asset filename:** reels/2027-01-09-5-evening-where-is-my-certificate.mp4
-- **Production status:** In production
-- **Scheduling status:** Facebook: not scheduled; Instagram: published by the daily 19:30 run
+- **Production status:** Finished
+- **Scheduling status:** Facebook: scheduled (1160960043405196); Instagram: published by the daily 19:30 run
 - **Disclaimer:** short form on every asset and in every caption; long form in DISCLAIMERS/
 - **Caption:**
 
@@ -394,8 +394,8 @@ One main post a day at 19:30 Ghana time on Facebook and Instagram, plus one Stor
 - **Visual instructions:** Side by side or counted boxes: what happens after each choice
 - **Research sources:** SSNIT old age benefit page (Act 766)
 - **Asset filename:** reels/2027-01-10-5-evening-check-your-ssnit.mp4
-- **Production status:** In production
-- **Scheduling status:** Facebook: not scheduled; Instagram: published by the daily 19:30 run
+- **Production status:** Finished
+- **Scheduling status:** Facebook: scheduled (1031979969473429); Instagram: published by the daily 19:30 run
 - **Disclaimer:** short form on every asset and in every caption; long form in DISCLAIMERS/
 - **Caption:**
 
@@ -431,8 +431,8 @@ One main post a day at 19:30 Ghana time on Facebook and Instagram, plus one Stor
 - **Visual instructions:** Night-city animation, characters and objects move on each spoken line, captions at the top
 - **Research sources:** Concept; hypothetical example
 - **Asset filename:** reels/2027-01-11-5-evening-why-share-prices-move.mp4
-- **Production status:** In production
-- **Scheduling status:** Facebook: not scheduled; Instagram: published by the daily 19:30 run
+- **Production status:** Finished
+- **Scheduling status:** Facebook: scheduled (1051287924700336); Instagram: published by the daily 19:30 run
 - **Disclaimer:** short form on every asset and in every caption; long form in DISCLAIMERS/
 - **Caption:**
 
@@ -466,8 +466,8 @@ One main post a day at 19:30 Ghana time on Facebook and Instagram, plus one Stor
 - **Visual instructions:** Notebook, mind map or chalkboard: the lesson is written or drawn as it is spoken
 - **Research sources:** GSE FAQ and PwC Tax Summaries: 8% final withholding tax on dividends
 - **Asset filename:** reels/2027-01-12-5-evening-dividend-maths.mp4
-- **Production status:** In production
-- **Scheduling status:** Facebook: not scheduled; Instagram: published by the daily 19:30 run
+- **Production status:** Finished
+- **Scheduling status:** Facebook: scheduled (1556587459637852); Instagram: published by the daily 19:30 run
 - **Disclaimer:** short form on every asset and in every caption; long form in DISCLAIMERS/
 - **Caption:**
 
@@ -538,8 +538,8 @@ One main post a day at 19:30 Ghana time on Facebook and Instagram, plus one Stor
 - **Visual instructions:** One huge line per screen, colour changes on each point
 - **Research sources:** GSE Trading Rules, Rule 30 as amended (PR 241/2020); excludes negotiated trades
 - **Asset filename:** reels/2027-01-14-5-evening-ten-percent-rule.mp4
-- **Production status:** In production
-- **Scheduling status:** Facebook: not scheduled; Instagram: published by the daily 19:30 run
+- **Production status:** Finished
+- **Scheduling status:** Facebook: scheduled (2096662884379162); Instagram: published by the daily 19:30 run
 - **Disclaimer:** short form on every asset and in every caption; long form in DISCLAIMERS/
 - **Caption:**
 
@@ -575,8 +575,8 @@ One main post a day at 19:30 Ghana time on Facebook and Instagram, plus one Stor
 - **Visual instructions:** Navy title panel, white board, one number or chart at a time
 - **Research sources:** GSE market report format; made up company
 - **Asset filename:** reels/2027-01-15-5-evening-read-a-share-price.mp4
-- **Production status:** In production
-- **Scheduling status:** Facebook: not scheduled; Instagram: published by the daily 19:30 run
+- **Production status:** Finished
+- **Scheduling status:** Facebook: scheduled (1676015420944543); Instagram: published by the daily 19:30 run
 - **Disclaimer:** short form on every asset and in every caption; long form in DISCLAIMERS/
 - **Caption:**
 
@@ -614,8 +614,8 @@ One main post a day at 19:30 Ghana time on Facebook and Instagram, plus one Stor
 - **Visual instructions:** Claim, pause to guess, then verdict
 - **Research sources:** GSE FAQ (single units); GSE Listing Rules
 - **Asset filename:** reels/2027-01-16-5-evening-listed-does-not-mean-safe.mp4
-- **Production status:** In production
-- **Scheduling status:** Facebook: not scheduled; Instagram: published by the daily 19:30 run
+- **Production status:** Finished
+- **Scheduling status:** Facebook: scheduled (1185849957671608); Instagram: published by the daily 19:30 run
 - **Disclaimer:** short form on every asset and in every caption; long form in DISCLAIMERS/
 - **Caption:**
 
@@ -649,8 +649,8 @@ One main post a day at 19:30 Ghana time on Facebook and Instagram, plus one Stor
 - **Visual instructions:** Ghanaian characters and places, one story, one mistake, one lesson
 - **Research sources:** Lands Commission statements in Graphic Online, MyJoyOnline, 3News
 - **Asset filename:** reels/2027-01-17-5-evening-before-you-pay-for-land.mp4
-- **Production status:** In production
-- **Scheduling status:** Facebook: not scheduled; Instagram: published by the daily 19:30 run
+- **Production status:** Finished
+- **Scheduling status:** Facebook: scheduled (2388718078586565); Instagram: published by the daily 19:30 run
 - **Disclaimer:** short form on every asset and in every caption; long form in DISCLAIMERS/
 - **Caption:**
 
@@ -689,8 +689,8 @@ One main post a day at 19:30 Ghana time on Facebook and Instagram, plus one Stor
 - **Visual instructions:** Notebook, mind map or chalkboard: the lesson is written or drawn as it is spoken
 - **Research sources:** Concept
 - **Asset filename:** reels/2027-01-18-5-evening-five-questions-before-you-buy.mp4
-- **Production status:** In production
-- **Scheduling status:** Facebook: not scheduled; Instagram: published by the daily 19:30 run
+- **Production status:** Finished
+- **Scheduling status:** Facebook: scheduled (1226013400086523); Instagram: published by the daily 19:30 run
 - **Disclaimer:** short form on every asset and in every caption; long form in DISCLAIMERS/
 - **Caption:**
 
@@ -764,8 +764,8 @@ One main post a day at 19:30 Ghana time on Facebook and Instagram, plus one Stor
 - **Visual instructions:** Company report card, one figure at a time with the source on screen
 - **Research sources:** Scancom PLC 2025 Annual Report and Financial Report (mtn.com.gh)
 - **Asset filename:** reels/2027-01-20-5-evening-inside-an-annual-report.mp4
-- **Production status:** In production
-- **Scheduling status:** Facebook: not scheduled; Instagram: published by the daily 19:30 run
+- **Production status:** Finished
+- **Scheduling status:** Facebook: scheduled (2107437986613295); Instagram: published by the daily 19:30 run
 - **Disclaimer:** short form on every asset and in every caption; long form in DISCLAIMERS/
 - **Caption:**
 
@@ -804,8 +804,8 @@ One main post a day at 19:30 Ghana time on Facebook and Instagram, plus one Stor
 - **Visual instructions:** Notebook, mind map or chalkboard: the lesson is written or drawn as it is spoken
 - **Research sources:** Hypothetical example
 - **Asset filename:** reels/2027-01-21-5-evening-pe-ratio-explained.mp4
-- **Production status:** In production
-- **Scheduling status:** Facebook: not scheduled; Instagram: published by the daily 19:30 run
+- **Production status:** Finished
+- **Scheduling status:** Facebook: scheduled (1748795590370065); Instagram: published by the daily 19:30 run
 - **Disclaimer:** short form on every asset and in every caption; long form in DISCLAIMERS/
 - **Caption:**
 
@@ -875,8 +875,8 @@ One main post a day at 19:30 Ghana time on Facebook and Instagram, plus one Stor
 - **Visual instructions:** Ghanaian characters and places, one story, one mistake, one lesson
 - **Research sources:** Hypothetical example
 - **Asset filename:** reels/2027-01-23-5-evening-profit-but-no-cash.mp4
-- **Production status:** In production
-- **Scheduling status:** Facebook: not scheduled; Instagram: published by the daily 19:30 run
+- **Production status:** Finished
+- **Scheduling status:** Facebook: scheduled (30952829134305860); Instagram: published by the daily 19:30 run
 - **Disclaimer:** short form on every asset and in every caption; long form in DISCLAIMERS/
 - **Caption:**
 
@@ -912,8 +912,8 @@ One main post a day at 19:30 Ghana time on Facebook and Instagram, plus one Stor
 - **Visual instructions:** Animated host with a card beside them
 - **Research sources:** Educational framing, not a survey
 - **Asset filename:** reels/2027-01-24-5-evening-what-elders-wish-they-knew.mp4
-- **Production status:** In production
-- **Scheduling status:** Facebook: not scheduled; Instagram: published by the daily 19:30 run
+- **Production status:** Finished
+- **Scheduling status:** Facebook: scheduled (1512906550975676); Instagram: published by the daily 19:30 run
 - **Disclaimer:** short form on every asset and in every caption; long form in DISCLAIMERS/
 - **Caption:**
 
@@ -949,8 +949,8 @@ One main post a day at 19:30 Ghana time on Facebook and Instagram, plus one Stor
 - **Visual instructions:** Side by side or counted boxes: what happens after each choice
 - **Research sources:** Hypothetical example
 - **Asset filename:** reels/2027-01-25-5-evening-panic-or-plan.mp4
-- **Production status:** In production
-- **Scheduling status:** Facebook: not scheduled; Instagram: published by the daily 19:30 run
+- **Production status:** Finished
+- **Scheduling status:** Facebook: scheduled (1894938848373748); Instagram: published by the daily 19:30 run
 - **Disclaimer:** short form on every asset and in every caption; long form in DISCLAIMERS/
 - **Caption:**
 
@@ -1022,8 +1022,8 @@ One main post a day at 19:30 Ghana time on Facebook and Instagram, plus one Stor
 - **Visual instructions:** Ghanaian characters and places, one story, one mistake, one lesson
 - **Research sources:** CSD Operational Procedures 2025 (T+3); hypothetical example
 - **Asset filename:** reels/2027-01-27-5-evening-never-invest-school-fees.mp4
-- **Production status:** In production
-- **Scheduling status:** Facebook: not scheduled; Instagram: published by the daily 19:30 run
+- **Production status:** Finished
+- **Scheduling status:** Facebook: scheduled (2237760303481319); Instagram: published by the daily 19:30 run
 - **Disclaimer:** short form on every asset and in every caption; long form in DISCLAIMERS/
 - **Caption:**
 
@@ -1103,7 +1103,7 @@ One main post a day at 19:30 Ghana time on Facebook and Instagram, plus one Stor
 - **Visual instructions:** One huge line per screen, colour changes on each point
 - **Research sources:** Bank of Ghana Notice BG/GOV/SEC/2024/22, Aug 2024
 - **Asset filename:** reels/2027-01-29-5-evening-next-of-kin-myth.mp4
-- **Production status:** In production
+- **Production status:** Finished
 - **Scheduling status:** Facebook: queued, dates over about 28 days ahead are scheduled by the daily run; Instagram: published by the daily 19:30 run
 - **Disclaimer:** short form on every asset and in every caption; long form in DISCLAIMERS/
 - **Caption:**
@@ -1187,7 +1187,7 @@ One main post a day at 19:30 Ghana time on Facebook and Instagram, plus one Stor
 - **Visual instructions:** Side by side or counted boxes: what happens after each choice
 - **Research sources:** Ghana Statistical Service CPI, Nov 2026 (5.4%); own calculation
 - **Asset filename:** reels/2027-01-31-5-evening-money-under-the-mattress.mp4
-- **Production status:** In production
+- **Production status:** Finished
 - **Scheduling status:** Facebook: queued, dates over about 28 days ahead are scheduled by the daily run; Instagram: published by the daily 19:30 run
 - **Disclaimer:** short form on every asset and in every caption; long form in DISCLAIMERS/
 - **Caption:**
