@@ -9,8 +9,9 @@ E.bg=lambda th,ti:'<canvas id="cv" class="bg"></canvas><div class="bg" style="ba
 SH='text-shadow:0 3px 0 rgba(8,12,34,.65),0 8px 24px rgba(8,12,34,.8)'
 def T(t,s=88,y=300,col='#fff',**k): return tx(50,y,980,t,s,col,extra=SH,**k)
 def ST(n,t,s=88): return pill(400,275,280,f'STEP {n}',bg=GD,h=74,size=46,b=0,d=0)+T(t,s,372,b=0,d=.06)
-sc=[(0,T('“This year,<br>I’ll start.”',104,285,b=0,d=0,out=(0,.6))+T('Your first share<br>in 7 steps',92,290,GD,b=0,d=.62)),(1,ST(1,'Emergency<br>money first')),(2,ST(2,'Know what<br>you’re buying')),(3,T('Up or down.<br>No promises.',92,300)),(4,ST(3,'A licensed<br>stockbroker')),(5,ST(4,'Open your<br>account')),(6,ST(5,'Your amount,<br>your fees')),(7,ST(6,'Read before<br>you buy')),(8,ST(7,'Place<br>your order')),(9,T('GH₵100 a month',84,300)+T('= GH₵1,200 a year',84,410,GD,b=0,d=.5)),
-(10,pill(360,275,360,'LEAVE IN 2026',bg=RD,col=W,h=74,size=46,b=0,d=0)+T('Rent or<br>school fees',88,372)),(11,pill(360,275,360,'LEAVE IN 2026',bg=RD,col=W,h=74,size=46,b=0,d=0)+T('WhatsApp<br>group tips',88,372)),(12,pill(360,275,360,'LEAVE IN 2026',bg=RD,col=W,h=74,size=46,b=0,d=0)+T('“High, fixed<br>return”',88,372)),(13,T('We wrote<br>the book',96,300)),(14,T('2nd Edition<br>is coming',104,290,GD,a='stamp',b=0,d=.1)+pill(330,1235,420,'+ Follow us',bg='#1b74e4',col=W,h=112,size=60,b=0,d=.45)),(15,T('Which step<br>are you on?',96,300)),(16,T('Happy New Year<br>in advance!',96,290,'#fff',b=0,d=.05))]
+def TG(t,bg,col='#fff'): return pill(360,275,360,t,bg=bg,col=col,h=74,size=46,b=0,d=0)
+sc=[(0,T('How do you start<br>on the GSE?',88,290,b=0,d=0,out=(0,.52))+T('Who paid<br>dividends in 2026?',84,290,GD,b=0,d=.54)),(1,T('A market<br>for shares',92,300)),(2,T('1 share = a part<br>of a company',86,300)),(3,T('It can go up.<br>It can go down.',86,300)),(4,T('Orders go through<br>a licensed broker',80,300)),(5,T('Shares are held<br>in your name',86,300)),(6,T('Every trade<br>has fees',92,300)),(7,T('Results are<br>public',92,300)),(8,T('Contract note,<br>then 3 days',88,300)),(9,T('GH₵9.95 billion',96,290,GD)+T('paid in dividends in 2026',56,412)+tx(50,500,980,'Estimate: Black Star Analytics, via Graphic',30,'#fff','Space Grotesk',a='fade',extra=SH)),
+(10,TG('PAID IN 2026',GD,NV)+T('April, then<br>every quarter',84,366)),(11,TG('PAID IN 2026',GD,NV)+T('June and July',88,390)),(12,TG('PAID IN 2026',GD,NV)+T('August',96,384)),(13,TG('PAID IN 2026',GD,NV)+T('September<br>to December',84,366)),(14,T('The ex-dividend<br>date decides',86,300)),(15,T('Never<br>guaranteed',96,300)),(16,T('It’s all in<br>our book',96,300)),(17,T('2nd Edition<br>is coming',104,290,GD,a='stamp',b=0,d=.1)+pill(330,1235,420,'+ Follow us',bg='#1b74e4',col=W,h=112,size=60,b=0,d=.45)),(18,T('As familiar as<br>mobile money',88,300)),(19,T('Which one<br>surprised you?',90,300)),(20,T('Happy New Year<br>in advance!',96,290,'#fff',b=0,d=.05))]
 b=E.build('ye','3d','',sc,fake=fake); cid,out,TT,clips,BT,mus=b
 h=open(out+'.html').read().replace('window.SFX=sfx;',"window.SFX=sfx;window.COVER='"+cover+"';window.RW=%s;"%(540 if fake else 810)).replace('</body>','<script>'+open(SP+'/three/b.js').read().replace('</script','<\\/script')+'</script></body>')
 page=SP+'/ye3d.html'; open(page,'w').write(h); os.remove(out+'.html')
@@ -22,11 +23,11 @@ for(let i=+a;i<+z;i++){await go(i*1000/30);if(!ff.stdin.write(await p.screenshot
 if(+a==0)console.log(JSON.stringify(await p.evaluate(()=>SFX)));await b.close()})()''')
 if fake:
     import glob,time; from PIL import Image
-    ts=[0.0]+[round(a+f*d,2) for i,(a,d) in enumerate(BT) for f in ([.5,.93] if i else [.02,.68,.95])]
+    ts=[0.0]+[round(a+f*d,2) for i,(a,d) in enumerate(BT) for f in ([.5,.93] if i else [.02,.95])]
     [os.remove(f) for f in glob.glob(SP+'/y3-*.jpg')]; t0=time.time()
     with ThreadPoolExecutor(2) as ex: list(ex.map(lambda q: subprocess.run(['node',JS,page,SP+'/y3','1','0',*map(str,q)],check=True),[ts[::2],ts[1::2]]))
-    w=Image.new('RGB',(9*274,4*486))
-    for i,t in enumerate(ts): w.paste(Image.open(f'{SP}/y3-{t}.jpg').resize((270,480)),((i%9)*274,(i//9)*486))
+    w=Image.new('RGB',(11*274,4*486))
+    for i,t in enumerate(ts): w.paste(Image.open(f'{SP}/y3-{t}.jpg').resize((270,480)),((i%11)*274,(i//11)*486))
     w.save(SP+'/y3sheet.jpg',quality=88); print(TT,len(ts),'frames',round(time.time()-t0),'s')
 else:
     n=round(TT*30); N=int(os.environ.get('SHARDS',4)); cut=[n*i//N for i in range(N+1)]

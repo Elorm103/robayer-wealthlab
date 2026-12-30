@@ -261,31 +261,3 @@ R['29'] = ('quick','',[
  (6, full(Y, big(380,'GH₵10 a day',140,NV)+big(600,'× 30 days',110,NV,font='Oswald',b=0,d=.35)+big(790,'= GH₵300',150,RD,a='stamp',b=0,d=.6))),
  (7, full(NV, big(370,'Free Goal Planner',88,Y)+pill(130,540,820,'robayerwealthlab.com',bg=W,h=130,size=68,b=0,d=.15)+big(850,'Your last<br>surprise bill?',118,W,b=0,d=.6)+emo(430,1130,150,'👇',b=0,d=.8)))])
 
-# ye panel: year-end steps to the first share (31 Dec 2026)
-import base64 as _b, os as _o
-BOOK='data:image/jpeg;base64,'+_b.b64encode(open(_o.path.join(_o.path.dirname(_o.path.abspath(__file__)),'covers/understanding-the-ghana-stock-exchange.jpg'),'rb').read()).decode()
-SC7=[RD,'#3b6fb5',GR,'#7a4a9c','#8a6400','#0f5a73',GR]
-def trk(n): return ''.join(el(96+i*129,528,84,84,'✓' if i<n-1 else str(i+1),a='pop' if i==n-1 else 'fade',b=0,d=0,style=f"border-radius:50%;background:{GR if i<n-1 else (GD if i==n-1 else '#e3e8f0')};color:{W if i<n-1 else NV};font:400 44px/84px 'Archivo Black','Oswald';text-align:center") for i in range(7))
-def stp(n,t,size=76): return trk(n)+tx(60,650,960,t,size,SC7[n-1],a='left',b=0,d=.05)
-def rowp(y,t,bg,col=W,d=.3,b=0,size=56,h=130): return pill(100,y,880,t,bg=bg,col=col,h=h,size=size,a='left',b=b,d=d)
-def ban(t): return tx(60,560,960,t,72,RD)
-def bad(e,t,n): return ban('Leave this in 2026')+tx(90,690,200,str(n),190,GD,b=0,d=.1)+emo(400,690,210,e,b=0,d=.25)+pill(100,1050,880,'✕ '+t,bg=RD,col=W,h=140,size=58,a='left',b=0,d=.4)
-def book(x,y,w,inner='',**k): return el(x,y,w,int(w*1.333),f'<img src="{BOOK}" style="width:100%;display:block;border-radius:10px;box-shadow:0 14px 34px rgba(0,0,0,.4)">{inner}',**k)
-R['ye'] = ('panel','Your first share<br>in 2027: 7 steps',[
- (0, tx(60,560,960,'“This year, I’ll start.”',66,NV)+tx(60,700,960,'2026',250,RD,b=0,d=0,out=(0,.62))+tx(60,700,960,'2027',250,GR,a='stamp',b=0,d=.66)+who(150,980,320,shirt='#3b6fb5',a='fade')+who(690,980,320,shirt=GD,girl=True,wave=True,a='fade')+tx(410,1090,260,'7 steps',60,NV,b=0,d=.75)),
- (1, stp(1,'Emergency money first',68)+emo(170,790,200,'📱',b=0,d=.25)+emo(630,790,200,'🤒',b=0,d=.42)+rowp(1100,'Don’t sell shares to pay for this',NV,d=.68,size=54)),
- (2, stp(2,'Know what you’re buying',64)+svg(130,800,400,400,'<circle cx="200" cy="200" r="190" fill="#dfe6f0"/><path d="M200,200 L200,10 A190,190 0 0 1 334,66z" fill="#E6AF19"/>',b=0,d=.35)+tx(560,870,420,'1 share =',66,NV,b=0,d=.5)+tx(560,970,420,'a small part of a company',58,NV,'Oswald',b=0,d=.65)),
- (3, trk(2)+tx(60,650,960,'It can go both ways',72,NV)+rowp(790,'▲ Can gain value',GR,d=.05)+rowp(945,'💵 May pay a dividend','#e4f3ed',GR,d=.3)+rowp(1100,'▼ Can fall: you can lose money',RD,d=.6)),
- (4, stp(3,'A licensed stockbroker',66)+who(130,800,460,shirt=NV,b=0,d=.15)+emo(620,800,180,'🔎',b=0,d=.4)+tx(500,1040,480,'Check with SEC Ghana',62,GR,b=0,d=.5)+pill(500,1200,480,'before you pay',bg=RD,col=W,h=88,size=46,b=0,d=.75)),
- (5, stp(4,'Open your account',76)+card(220,790,640,470,tx(0,40,640,'CENTRAL SECURITIES<br>DEPOSITORY',46,W)+emo(255,165,110,'🔐')+tx(0,320,640,'Your name • Your shares',50,GD,'Oswald'),bg='#7a4a9c',a='up',b=0,d=.35)),
- (6, stp(5,'Your amount, your fees',66)+tx(80,800,420,'Your money',50,NV,'Oswald',a='fade')+bar(140,1250,300,360,GR,b=0,d=.1)+tx(560,800,440,'What buys shares',50,NV,'Oswald',b=0,d=.5)+bar(630,1250,300,310,GR,b=0,d=.55)+pill(630,880,300,'Fees',bg=RD,col=W,h=58,size=38,b=0,d=.7)),
- (7, stp(6,'Read before you buy',72)+emo(120,850,260,'📘',b=0,d=.15)+pill(430,800,550,'Making profit?',bg='#0f5a73',col=W,h=120,size=54,a='right',b=0,d=.35)+pill(430,950,550,'How much does it owe?',bg='#0f5a73',col=W,h=120,size=50,a='right',b=0,d=.55)+pill(430,1100,550,'→ Annual report',bg=GD,h=120,size=54,a='right',b=0,d=.8)),
- (8, stp(7,'Place your order',76)+rowp(790,'🛒 Order through your broker',NV,d=.12)+rowp(945,'🧾 Ask for the contract note',GD,NV,d=.4)+rowp(1100,'⏳ 3 working days to settle',GR,d=.7)),
- (9, tx(60,560,960,'GH₵100 every month',74,NV)+''.join(bar(100+i*74,1130,60,30+i*32,GD if i<11 else GR,b=0,d=.08+i*.035) for i in range(12))+tx(60,1140,960,'= GH₵1,200 in a year',70,GR,b=0,d=.55)+tx(60,1240,960,'before any gain or loss',42,'#555','Oswald',b=0,d=.8)),
- (10, bad('🏠','Rent or school fees',1)),
- (11, bad('💬','“They said so on WhatsApp”',2)),
- (12, bad('🎣','“High, fixed return”',3)),
- (13, tx(60,545,960,'We wrote the book',72,NV)+book(315,660,450,a='up',b=0,d=.3)),
- (14, tx(60,575,960,'2ND EDITION',92,GR,a='stamp',b=0,d=.1)+book(130,730,400,f'<div style="position:absolute;inset:0;background:{NV};opacity:.62;border-radius:10px"></div><div style="position:absolute;left:0;right:0;top:120px;text-align:center;font:400 220px/1 Archivo Black;color:{GD}">2</div>',a='fade')+tx(560,800,440,'Coming',90,RD,b=0,d=.3)+pill(570,960,420,'+ Follow',bg='#1b74e4',col=W,h=120,size=62,b=0,d=.5)+tx(560,1110,440,'and hear it first',50,NV,'Oswald',b=0,d=.7)),
- (15, tx(60,560,960,'Which step are you on?',68,NV)+''.join(el(110+(i%4)*225+(112 if i>3 else 0),700+(i//4)*230,185,185,str(i+1),b=0,d=.15+i*.07,style=f"border-radius:50%;background:{SC7[i]};color:#fff;font:400 100px/185px 'Archivo Black','Oswald';text-align:center") for i in range(7))+pill(290,1185,500,'Write it below 👇',b=0,d=.75)),
- (16, tx(60,570,960,'Happy New Year',96,RD,b=0,d=0)+tx(60,700,960,'in advance! 🎉',84,NV,b=0,d=.2)+who(160,850,440,shirt=GR,wave=True)+who(620,850,440,shirt=GD,girl=True,wave=True))])

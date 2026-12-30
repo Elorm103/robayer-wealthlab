@@ -16,6 +16,9 @@ All sources accessed 29 December 2026. The GSE, CSD, SEC, SSNIT and news website
 | SEC Ghana licenses and publishes its licensees | licensees.sec.gov.gh | 5 Jan |
 | How mutual funds work, their risks and fees; check SEC licence | Robayer Investment Centre, robayerwealthlab.com/investment-centre/mutual-funds/ | 17 Jan |
 | What an emergency fund is and where to keep it | Robayer Investment Centre, robayerwealthlab.com/investment-centre/emergency-funds/ | 29 Jan |
+| 2026 dividend payment dates: MTN Ghana, GCB, Fan Milk, Unilever, Ecobank Ghana, BOPP, GOIL, Enterprise, TotalEnergies, Standard Chartered, Societe Generale, Camelot, SIC, Access | stockanalysis.com/quote/ghse/<ticker>/dividend/ and ghanastocks.net/dividend-calendar, both opened 30 December 2026; MTN, GCB, Ecobank, Standard Chartered and TotalEnergies dates also in Graphic Online and MyJoyOnline | 31 Dec 2026 |
+| Dividends paid on the GSE in 2026: estimated GH₵9.95 billion, MTN Ghana plus 15 others; excludes ETI, AngloGold Ashanti and Trust Bank Gambia. GCB paid for the first time since 2022 | Black Star Analytics, in Graphic Online, 22 December 2026 | 31 Dec 2026 |
+| Left out: First Atlantic Bank (sources differ, 21 or 22 May 2026) and Guinness Ghana (no 2026 payment found) | | 31 Dec 2026 |
 
 ## Our own sums
 
