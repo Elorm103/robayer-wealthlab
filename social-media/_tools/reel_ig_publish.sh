@@ -22,6 +22,8 @@ else
   url=$(curl -sf "$G/$1?fields=source" | python3 -c 'import json,sys;print(json.load(sys.stdin)["source"])')
   c=$(curl -sf -X POST "$G/$IG/media" -F media_type=REELS --form-string "video_url=$url" --form-string "caption=$cap" -F share_to_feed=true "${CV[@]}" | python3 -c 'import json,sys;print(json.load(sys.stdin)["id"])')
 fi
-for i in $(seq 60); do s=$(curl -s "$G/$c?fields=status_code" | python3 -c 'import json,sys;print(json.load(sys.stdin).get("status_code"))'); [ "$s" = FINISHED ] && break; [ "$s" = ERROR ] && { echo "IG ERROR: $(curl -s "$G/$c?fields=status")"; exit 1; }; sleep 10; done
-m=$(curl -sf -X POST "$G/$IG/media_publish" -F "creation_id=$c" | python3 -c 'import json,sys;print(json.load(sys.stdin)["id"])')
-echo "REEL PUBLISHED $(curl -s "$G/$m?fields=permalink" | python3 -c 'import json,sys;print(json.load(sys.stdin)["permalink"])')"
+s=""; for i in $(seq 60); do s=$(curl -s "$G/$c?fields=status_code" | python3 -c 'import json,sys;print(json.load(sys.stdin).get("status_code"))' || true); [ "$s" = FINISHED ] && break; [ "$s" = ERROR ] && { echo "IG ERROR: $(curl -s "$G/$c?fields=status")"; exit 1; }; sleep 10; done
+[ "$s" = FINISHED ] || { echo "IG NOT READY after 10 min: container $c status $s"; exit 1; }
+r=$(curl -s -X POST "$G/$IG/media_publish" -F "creation_id=$c" || true); m=$(echo "$r" | python3 -c 'import json,sys;print(json.load(sys.stdin).get("id",""))' || true)
+[ -n "$m" ] || { echo "IG PUBLISH ERROR (check the profile before retrying): $r"; exit 1; }
+echo "REEL PUBLISHED $(curl -s "$G/$m?fields=permalink" | python3 -c 'import json,sys;print(json.load(sys.stdin).get("permalink"))' || true)"

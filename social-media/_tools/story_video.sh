@@ -13,6 +13,9 @@ if [ "${2:-}" = dry ] || ! grep -q '^FB ok' "$m"; then
     up=$(curl -s -X POST "$u" -H "offset: 0" -H "file_size: $sz" --data-binary @"$f"); echo "FB upload: $up" | head -c 300; echo
     if [ "${2:-}" != dry ]; then r=$(curl -s -X POST "$G/$P/video_stories" -F upload_phase=finish -F video_id="$v"); echo "$r" | grep -q '"success": *true' && { echo "FB ok $r" >> "$m"; echo "FB STORY POSTED"; } || echo "FB STORY FAIL finish: $r"; fi; fi; fi
 if [ "${2:-}" = dry ] || ! grep -q '^IG ok' "$m"; then
+  # Instagram Stories take 60 s at most: longer videos are cut (CUT=<seconds> picks a clean sentence end)
+  if [ "$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f" | cut -d. -f1)" -ge 60 ]; then k=${CUT:-58}; t=$(mktemp -d)/story.mp4
+    ffmpeg -y -loglevel error -i "$f" -t "$k" -vf "fade=t=out:st=$(python3 -c "print($k-.4)"):d=0.4" -af "afade=t=out:st=$(python3 -c "print($k-.4)"):d=0.4" -c:v libx264 -preset fast -crf 21 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart "$t" && { f="$t"; sz=$(stat -Lc%s "$f"); }; fi
   c=""; for try in $(seq 10); do   # upload host fails at random: new container per try
     c=$(curl -s -m 40 -X POST "$G/$IG/media" -F media_type=STORIES -F upload_type=resumable | j id); [ -z "$c" ] && { sleep 5; continue; }
     up=$(curl -s -m 120 -X POST "https://rupload.facebook.com/ig-api-upload/v27.0/$c" -H "offset: 0" -H "file_size: $sz" --data-binary @"$f"); echo "$up" | grep -q '"success":true' && break; c=""; sleep 4; done
