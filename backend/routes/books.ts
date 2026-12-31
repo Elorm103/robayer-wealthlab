@@ -35,6 +35,16 @@
 import type { Env } from '../worker/env';
 import type { Logger } from '../utils/logger';
 import type { RouteParams } from '../worker/index';
+import {
+  GSE_ORIGINAL_SLUG,
+  GSE_SECOND_EDITION_SLUG,
+  otherEditionSlug,
+  renderEditionComparison,
+  renderNewEditionCallout,
+  renderSecondEditionFacts,
+  SECOND_EDITION_HEADINGS,
+  SECOND_EDITION_TRUST_SIGNALS,
+} from '../services/bookEditions';
 import * as productService from '../services/productService';
 import { isPubliclyListedStatus, computeSaleState, displayCoverUrl } from '../services/productService';
 import type { ProductRecord } from '../services/productService';
@@ -122,6 +132,13 @@ const FEATURED_REVIEW_FRAGMENTS: Readonly<Record<string, readonly string[]>> = {
     'it helped me actually start investing',
     'I bought my first 30 MTN Ghana shares and 10 GCB shares',
   ],
+  // Read from the original edition's reviews and labelled as such (see
+  // quoteIsFromOriginal): it answers "I can just search for this".
+  [GSE_SECOND_EDITION_SLUG]: [
+    'I had searched online several times about shares and investing in Ghana, but the information I found was scattered',
+    'This book was different',
+    'I bought my first 30 MTN Ghana shares and 10 GCB shares',
+  ],
 };
 
 /**
@@ -150,7 +167,7 @@ export function featuredReviewQuote(
  * itself recommends the book, so a visitor who leaves this way can still
  * become a buyer.
  */
-const FREE_COURSE_OFFER_SLUGS: ReadonlySet<string> = new Set(['understanding-the-ghana-stock-exchange']);
+const FREE_COURSE_OFFER_SLUGS: ReadonlySet<string> = new Set([GSE_ORIGINAL_SLUG, GSE_SECOND_EDITION_SLUG]);
 
 /**
  * True when this book page request is a click from a paid ad. Facebook
@@ -640,9 +657,10 @@ const ABOUT_AUTHOR = `
 // "no guaranteed-return promises") do not hold for it and would be
 // inaccurate if shown unconditionally. Existing investing-topic
 // products keep byte-identical output to before this change.
-function renderTrustSignals(topic: string | null): string {
-  const items =
-    topic === 'business'
+function renderTrustSignals(topic: string | null, isGseBook = false, ownItems?: readonly string[]): string {
+  const items = ownItems
+    ? ownItems
+    : topic === 'business'
       ? [
           '&#127468;&#127469;&nbsp;&nbsp;Written specifically for Ghanaian readers',
           '&#9989;&nbsp;&nbsp;Every platform checked against its own official eligibility page',
@@ -655,7 +673,10 @@ function renderTrustSignals(topic: string | null): string {
           '&#127468;&#127469;&nbsp;&nbsp;Written specifically for Ghanaian readers',
           '&#9989;&nbsp;&nbsp;Covers only regulated, licensed institutions',
           '&#128683;&nbsp;&nbsp;No guaranteed-return promises',
-          '&#128203;&nbsp;&nbsp;Includes real worksheets and checklists',
+          // Neither edition of the GSE book contains worksheets; both have these.
+          isGseBook
+            ? '&#128203;&nbsp;&nbsp;Reflection questions and an action step in every chapter'
+            : '&#128203;&nbsp;&nbsp;Includes real worksheets and checklists',
           '&#128218;&nbsp;&nbsp;Plain-language, practical guidance',
           '&#128274;&nbsp;&nbsp;Instant, secure digital delivery',
         ];
@@ -756,14 +777,28 @@ export async function renderBookDetail(env: Env, slug: string, options: BookDeta
   // The product, its reviews and the bundle offer do not depend on each
   // other, so they are read together. One after another, each lookup
   // added its own database round trip to every visit.
-  const [product, reviewsResult, bundleProduct] = await Promise.all([
+  const pairedSlug = otherEditionSlug(slug);
+  const isSecondEdition = slug === GSE_SECOND_EDITION_SLUG;
+  const [product, reviewsResult, bundleProduct, pairedProduct, originalReviews] = await Promise.all([
     productService.getProductBySlug(env, slug),
     listPublicReviews(env, slug),
-    slug === CROSS_SELL_BUNDLE_SLUG ? null : productService.getProductBySlug(env, CROSS_SELL_BUNDLE_SLUG),
+    // The bundle contains the original edition, so offering it beside the
+    // Second Edition would mislead a buyer about which one they get.
+    slug === CROSS_SELL_BUNDLE_SLUG || isSecondEdition ? null : productService.getProductBySlug(env, CROSS_SELL_BUNDLE_SLUG),
+    pairedSlug ? productService.getProductBySlug(env, pairedSlug) : null,
+    isSecondEdition ? listPublicReviews(env, GSE_ORIGINAL_SLUG) : null,
   ]);
   if (!product || !isPubliclyListedStatus(product.status)) {
     return render404(env, slug);
   }
+
+  // The two editions point at each other only while both are on sale.
+  const pairedEdition = pairedProduct && pairedProduct.status === 'active' && product.status === 'active' ? pairedProduct : null;
+  const newEditionCallout = pairedEdition && !isSecondEdition ? renderNewEditionCallout(pairedEdition, displayCoverUrl(pairedEdition)) : '';
+  const secondEditionFacts = isSecondEdition ? renderSecondEditionFacts(pairedEdition !== null) : '';
+  const editionComparison = pairedEdition
+    ? renderEditionComparison(isSecondEdition ? pairedEdition : product, isSecondEdition ? product : pairedEdition, product.slug)
+    : '';
 
   const isUpcoming = product.status === 'coming-soon';
   const priceLabel = product.pricePesewas === null ? null : product.pricePesewas === 0 ? 'Free' : formatGHS(product.pricePesewas / 100);
@@ -976,6 +1011,11 @@ export async function renderBookDetail(env: Env, slug: string, options: BookDeta
   // check the visitor's own customer-session state — not something
   // this server-rendered page has at request time (no cookie forwarded
   // into this handler's own logic beyond routing).
+  //
+  // The Second Edition is new, so until it has reviews of its own it shows
+  // the original edition's, under a heading that says so. They never count
+  // towards its own rating (see the JSON-LD below).
+  const borrowedReviews = reviewsResult.count === 0 && originalReviews ? originalReviews.reviews : [];
   const reviewsHtml =
     !isUpcoming && priceLabel !== null
       ? `
@@ -985,12 +1025,14 @@ export async function renderBookDetail(env: Env, slug: string, options: BookDeta
         <h2 id="reviews-heading" class="mt-2 mb-4">${
           reviewsResult.count > 0
             ? `${renderStars(reviewsResult.averageRating ?? 0)} ${escapeHtml(String(reviewsResult.averageRating))} out of 5 (${reviewsResult.count} review${reviewsResult.count === 1 ? '' : 's'})`
-            : 'Reader reviews'
+            : borrowedReviews.length > 0
+              ? 'What readers said about the original edition'
+              : 'Reader reviews'
         }</h2>
         ${
-          reviewsResult.count === 0
+          reviewsResult.count === 0 && borrowedReviews.length === 0
             ? '<p class="text-secondary mb-4">No reviews yet — be the first to share what you thought.</p>'
-            : `<div class="stack gap-3 mb-4">${orderReviewsForDisplay(reviewsResult.reviews)
+            : `<div class="stack gap-3 mb-4">${orderReviewsForDisplay(reviewsResult.count > 0 ? reviewsResult.reviews : borrowedReviews)
                 .map(
                   (r) => `
           <div class="rounded-lg bg-paper" style="padding:var(--space-3);">
@@ -1096,7 +1138,9 @@ export async function renderBookDetail(env: Env, slug: string, options: BookDeta
   // topic: that traffic was paid for specifically to consider buying.
   // Organic visitors and search crawlers (which never carry an ad click
   // id) still get the section, so this SEO internal link is preserved.
-  const educationalLink = options.paidAdVisit ? undefined : EDUCATIONAL_CONTENT_LINKS[product.slug];
+  // The Second Edition's page never shows it: the original's page keeps
+  // the link, and this page has one job.
+  const educationalLink = options.paidAdVisit || isSecondEdition ? undefined : EDUCATIONAL_CONTENT_LINKS[product.slug];
   const educationalLinkSection = educationalLink
     ? `
     <section class="section" aria-labelledby="learn-more-heading">
@@ -1139,7 +1183,7 @@ export async function renderBookDetail(env: Env, slug: string, options: BookDeta
     <section class="section" aria-labelledby="gallery-heading">
       <div class="container">
         <span class="eyebrow">Preview</span>
-        <h2 id="gallery-heading" class="mt-2 mb-4">A closer look</h2>
+        <h2 id="gallery-heading" class="mt-2 mb-4">${isSecondEdition ? SECOND_EDITION_HEADINGS.gallery : 'A closer look'}</h2>
         <div class="grid grid--3">
           ${product.gallery.map((g, index) => `<img src="${escapeHtml(g.publicUrl)}" alt="Preview ${index + 1} of ${escapeHtml(product.title)}" loading="lazy" class="rounded-lg">`).join('\n')}
         </div>
@@ -1164,6 +1208,9 @@ export async function renderBookDetail(env: Env, slug: string, options: BookDeta
        </div>`;
 
   const { intro, sections } = parseDescriptionSections(product.description);
+  // Spaced paragraphs and visible bullets. The Second Edition's opening is
+  // a list, which the site's reset would otherwise run together.
+  const prose = (html: string): string => (isSecondEdition ? `<div class="article-body">${html}</div>` : html);
   const learnSection = findSection(sections, /what you'?ll learn/i);
   const insideSection = findSection(sections, /inside the guide|what'?s inside/i);
   const audienceSection = findSection(sections, /who this (guide|book) is for/i);
@@ -1194,8 +1241,8 @@ export async function renderBookDetail(env: Env, slug: string, options: BookDeta
     <section class="section bg-navy" aria-labelledby="why-heading">
       <div class="container content-column">
         <span class="eyebrow" style="color:rgba(255,255,255,0.7);">Why this guide exists</span>
-        <h2 id="why-heading" class="mt-2 mb-4" style="color:#fff;">Why This Guide Was Written</h2>
-        <div style="color:rgba(255,255,255,0.85);">${whySection.html}</div>
+        <h2 id="why-heading" class="mt-2 mb-4" style="color:#fff;">${isSecondEdition ? SECOND_EDITION_HEADINGS.why : 'Why This Guide Was Written'}</h2>
+        <div style="color:rgba(255,255,255,0.85);">${prose(whySection.html)}</div>
       </div>
     </section>`
     : '';
@@ -1207,10 +1254,11 @@ export async function renderBookDetail(env: Env, slug: string, options: BookDeta
     <section class="section bg-sand" aria-labelledby="learn-heading">
       <div class="container">
         <span class="eyebrow">Why this guide</span>
-        <h2 id="learn-heading" class="mt-2 mb-4">What you'll learn</h2>
+        <h2 id="learn-heading" class="mt-2 mb-4">${isSecondEdition ? SECOND_EDITION_HEADINGS.learn : "What you'll learn"}</h2>
         <div class="grid grid--2 gap-3">
           ${learnItems.map((item) => `<div class="rounded-lg bg-paper" style="padding:var(--space-3);">&#10003;&nbsp;&nbsp;${item}</div>`).join('\n')}
         </div>
+        ${isSecondEdition && !isUpcoming && priceLabel !== null ? '<p class="mt-4 mb-0" data-sales-mode><a href="#buy" class="btn btn--accent">Get the Second Edition</a></p>' : ''}
       </div>
     </section>`
       : '';
@@ -1273,9 +1321,9 @@ export async function renderBookDetail(env: Env, slug: string, options: BookDeta
     ? `
     <section class="section bg-paper" aria-labelledby="audience-heading">
       <div class="container content-column">
-        <span class="eyebrow">Is this for you?</span>
-        <h2 id="audience-heading" class="mt-2 mb-4">Who this guide is for</h2>
-        ${audienceSection.html}
+        <span class="eyebrow">${isSecondEdition ? 'Before you buy' : 'Is this for you?'}</span>
+        <h2 id="audience-heading" class="mt-2 mb-4">${isSecondEdition ? SECOND_EDITION_HEADINGS.audience : 'Who this guide is for'}</h2>
+        ${prose(audienceSection.html)}
       </div>
     </section>`
     : '';
@@ -1323,7 +1371,7 @@ export async function renderBookDetail(env: Env, slug: string, options: BookDeta
     <section class="section bg-navy" aria-labelledby="cta-heading">
       <div class="container content-column text-center">
         <div data-sales-mode>
-          <h2 id="cta-heading" class="mt-2 mb-3" style="color:#fff;">Ready to start with ${escapeHtml(chargeableLabel ?? 'this guide')}?</h2>
+          <h2 id="cta-heading" class="mt-2 mb-3" style="color:#fff;">${isSecondEdition ? SECOND_EDITION_HEADINGS.closing : `Ready to start with ${escapeHtml(chargeableLabel ?? 'this guide')}?`}</h2>
           <p class="mb-4" style="color:rgba(255,255,255,0.8);">Instant digital access &bull; Read on any device &bull; ${PAYMENT_METHODS_NOTE}</p>
           <a href="#" class="btn btn--accent" data-buy-button data-product-slug="${escapeHtml(product.slug)}">Buy Now (${escapeHtml(chargeableLabel ?? '')})</a>
           ${purchaseConsentNote}
@@ -1348,14 +1396,22 @@ export async function renderBookDetail(env: Env, slug: string, options: BookDeta
   // Landing-page conversion pass 2 - reader proof and a free next step,
   // both inside the sales-mode block so an owner never sees them.
   const isOnSale = !isUpcoming && priceLabel !== null;
-  const featuredQuote = isOnSale ? featuredReviewQuote(product.slug, reviewsResult.reviews) : null;
+  // The Second Edition has no reviews of its own yet. Until it does, it
+  // shows the original edition's reader quote, labelled as exactly that,
+  // and never counts those reviews in its own rating.
+  const quoteIsFromOriginal = originalReviews !== null && reviewsResult.count === 0;
+  const featuredQuote = !isOnSale
+    ? null
+    : quoteIsFromOriginal
+      ? featuredReviewQuote(product.slug, originalReviews.reviews)
+      : featuredReviewQuote(product.slug, reviewsResult.reviews);
   const featuredQuoteHtml = featuredQuote
     ? `<figure class="book-hero__quote rounded-lg bg-sand mt-3 mb-0" style="padding:var(--space-3);margin-inline:0;">
                 <blockquote class="mb-0" style="margin:0;">
                   <p class="mb-1"><span aria-hidden="true">${renderStars(5)}</span><span class="sr-only">Rating: 5 out of 5</span></p>
                   <p class="mb-1">&ldquo;${escapeHtml(featuredQuote)}&rdquo;</p>
                 </blockquote>
-                <figcaption class="text-secondary text-small">Verified buyer &bull; <a href="#reviews">Read all reviews</a></figcaption>
+                <figcaption class="text-secondary text-small">${quoteIsFromOriginal ? `Verified buyer of the original edition &bull; <a href="#reviews">Read the reviews</a>` : 'Verified buyer &bull; <a href="#reviews">Read all reviews</a>'}</figcaption>
               </figure>`
     : '';
   const freeCourseHtml =
@@ -1363,7 +1419,14 @@ export async function renderBookDetail(env: Env, slug: string, options: BookDeta
       ? `<p class="book-hero__course text-small mt-3 mb-0">Not ready to buy yet? <a href="/gse-course/">Start the free 5-day GSE course</a>: one short lesson by email each day.</p>`
       : '';
 
-  const body = `
+  // The Second Edition's page puts proof before detail and asks for the sale
+  // before showing any other book. The rest keep the order they had.
+  const trustSignals = renderTrustSignals(product.topic, pairedSlug !== null, isSecondEdition ? SECOND_EDITION_TRUST_SIGNALS : undefined);
+  const pageSections = isSecondEdition
+    ? `${galleryHtml}${whyHtml}${learnHtml}${reviewsHtml}${trustSignals}${audienceHtml}${insideHtml}${otherSectionsHtml}${editionComparison}${ABOUT_AUTHOR}${faqHtml}${closingCta}${relatedSection}`
+    : `${whyHtml}${learnHtml}${editionComparison}${trustSignals}${audienceHtml}${insideHtml}${otherSectionsHtml}${bundleContentsSection}${galleryHtml}${ABOUT_AUTHOR}${faqHtml}${reviewsHtml}${crossSellBundleSection}${educationalLinkSection}${relatedSection}`;
+
+  const body = `${newEditionCallout}
     <section class="hero hero--split bg-paper book-hero">
       <div class="container">
         <div class="hero__content">
@@ -1393,7 +1456,7 @@ export async function renderBookDetail(env: Env, slug: string, options: BookDeta
                 <p class="hero__subtitle">${escapeHtml(product.subtitle ?? product.shortDescription ?? '')}</p>
               </div>
             </div>
-            <p class="text-secondary text-small mb-2">${metaBits.map(escapeHtml).join(' &bull; ')}</p>
+            ${secondEditionFacts || `<p class="text-secondary text-small mb-2">${metaBits.map(escapeHtml).join(' &bull; ')}</p>`}
             ${ownerSummaryBlock}
             <div data-sales-mode>${priceBlockHtml}</div>
             <div class="hero__actions">${buyAction}</div>
@@ -1422,16 +1485,16 @@ export async function renderBookDetail(env: Env, slug: string, options: BookDeta
       <div class="container content-column">
         <span class="eyebrow">About this guide</span>
         <h2 id="about-heading" class="mt-2 mb-4 sr-only">About this guide</h2>
-        ${intro || (product.description ?? `<p>${escapeHtml(product.shortDescription ?? '')}</p>`)}
+        ${prose(intro || (product.description ?? `<p>${escapeHtml(product.shortDescription ?? '')}</p>`))}
       </div>
     </section>
-${whyHtml}${learnHtml}${renderTrustSignals(product.topic)}${audienceHtml}${insideHtml}${otherSectionsHtml}${bundleContentsSection}${galleryHtml}${ABOUT_AUTHOR}${faqHtml}${reviewsHtml}${crossSellBundleSection}${educationalLinkSection}${relatedSection}
+${pageSections}
     <section class="section--tight">
       <div class="container content-column">
         <p class="alert alert--warning">Robayer WealthLab provides financial education, not licensed financial advice. This guide is for informational purposes only. Always do your own research and consider your personal circumstances before making investment decisions.</p>
       </div>
     </section>
-${closingCta}
+${isSecondEdition ? '' : closingCta}
 ${NEWSLETTER_BAND}
 ${buyBar}`;
 
