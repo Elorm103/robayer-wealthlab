@@ -5069,3 +5069,129 @@ button.resource-card {
     max-width: 760px;
   }
 }
+
+/* ============================================================
+   HOME PAGE: three quick choices and reader reviews
+   ============================================================ */
+.quick-choices {
+  min-width: 0;
+}
+.quick-choices__list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.quick-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 100%;
+  min-height: 72px;
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-heading);
+  text-align: left;
+  text-decoration: none;
+  transition: border-color var(--duration-base) var(--ease-standard);
+}
+.quick-choice:hover,
+.quick-choice:focus-visible {
+  border-color: var(--color-accent);
+}
+.quick-choice__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--color-accent);
+}
+.quick-choice__icon .icon {
+  width: 28px;
+  height: 28px;
+}
+.quick-choice__title,
+.quick-choice__text {
+  display: block;
+}
+.quick-choice__title {
+  font-weight: var(--weight-medium);
+}
+.quick-choice__text {
+  color: var(--color-text-secondary);
+  font-size: var(--text-small);
+}
+@media (min-width: 768px) {
+  .quick-choices__list {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-3);
+  }
+}
+@media (min-width: 1200px) {
+  .hero--home {
+    padding-block: var(--space-5) var(--space-6);
+  }
+  .hero--home .hero__content {
+    gap: var(--space-5) var(--space-6);
+  }
+  .hero--home .book-card__cover--hero {
+    max-width: 240px;
+  }
+  .hero--home .quick-choices {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 1199px) {
+  .hero--home .hero__content {
+    gap: var(--space-5);
+  }
+  .hero--home .hero__visual {
+    order: 1;
+    margin-bottom: 0;
+  }
+}
+@media (max-width: 767px) {
+  .hero--home {
+    padding-block: var(--space-5) var(--space-6);
+  }
+  .hero--home .hero__content {
+    gap: var(--space-4);
+    text-align: left;
+  }
+  .hero--home .hero__actions {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: var(--space-2);
+  }
+  .hero--home .hero__actions .btn {
+    flex: 1 1 0;
+    padding-inline: var(--space-2);
+  }
+  /* The founder has a full section further down the page. */
+  .hero--home .hero__signature {
+    display: none;
+  }
+}
+.home-reviews {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-4);
+}
+.home-review {
+  flex: 1 1 300px;
+  max-width: 640px;
+  margin: 0;
+  padding: var(--space-4);
+  background-color: var(--color-surface);
+  border-radius: var(--radius-md);
+}
+.home-review__text {
+  margin: var(--space-2) 0;
+  color: var(--color-text-primary);
+}
+.home-review__by {
+  color: var(--color-text-secondary);
+  font-size: var(--text-small);
+}

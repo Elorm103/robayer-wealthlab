@@ -83,6 +83,8 @@ const EPUB_FONT_SIZE_STEPS = [88, 97, 106, 115, 125, 137, 150, 166, 184];
 const EPUB_LINE_HEIGHTS = { tight: 1.4, normal: 1.6, airy: 1.85 };
 const EPUB_MARGINS = { narrow: 28, normal: 44, wide: 76 }; // both sides together, and the gutter between two pages
 const EPUB_TWO_PAGE_WIDTH = 900;
+const EPUB_WIDE_SCREEN = 1300; // past this, the text grows with the page so lines stay a comfortable length
+const EPUB_WIDE_MAX_SCALE = 1.3;
 const READING_CHARS_PER_MINUTE = 1200; // about 210 words
 // Must match the page colours in css/reading-room.css: a stylesheet cannot
 // reach inside the book's frame.
@@ -916,7 +918,9 @@ function initLibraryReader() {
   }
 
   function epubFontPercent() {
-    return EPUB_FONT_SIZE_STEPS[Math.min(EPUB_FONT_SIZE_STEPS.length - 1, room.prefs.size)];
+    const percent = EPUB_FONT_SIZE_STEPS[Math.min(EPUB_FONT_SIZE_STEPS.length - 1, room.prefs.size)];
+    const scale = Math.min(EPUB_WIDE_MAX_SCALE, Math.max(1, canvasWrap.clientWidth / EPUB_WIDE_SCREEN));
+    return Math.round(percent * scale);
   }
 
   function writeEpubPageCss(doc) {

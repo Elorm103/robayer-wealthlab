@@ -143,6 +143,34 @@ export interface PublicReviewsResult {
   count: number;
 }
 
+export interface HomepageReview {
+  rating: number;
+  body: string;
+  productTitle: string;
+  productSlug: string;
+}
+
+/**
+ * Approved reviews for the home page, newest first. Only reviews written
+ * on a real customer's paid order count here: an internal or test order
+ * must never be presented to visitors as a customer's opinion. No
+ * identity is returned.
+ */
+export async function listHomepageReviews(env: Env, limit = 3): Promise<HomepageReview[]> {
+  const { results } = await env.DB.prepare(
+    `SELECT pr.rating, pr.body, p.title AS productTitle, p.slug AS productSlug
+     FROM product_reviews pr
+     JOIN products p ON p.id = pr.product_id
+     JOIN purchase_sessions ps ON ps.id = pr.purchase_session_id
+     WHERE pr.status = 'approved' AND p.status = 'active' AND p.deleted_at IS NULL
+       AND ps.status = 'verified' AND ps.data_classification = 'PRODUCTION'
+     ORDER BY pr.id DESC LIMIT ?`
+  )
+    .bind(limit)
+    .all<HomepageReview>();
+  return results;
+}
+
 /** Approved-only, public — never exposes customer identity (no name/email), matching this project's general "no unnecessary customer PII on public pages" posture. */
 export async function listPublicReviews(env: Env, productSlug: string): Promise<PublicReviewsResult> {
   const product = await env.DB.prepare(`SELECT id FROM products WHERE slug = ? AND deleted_at IS NULL`).bind(productSlug).first<{ id: number }>();

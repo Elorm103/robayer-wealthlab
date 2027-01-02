@@ -902,8 +902,8 @@ body[data-reading-room] {
   bottom: 104px;
 }
 .rr--pinned .reader-canvas-wrap--epub {
-  right: max(72px, calc(50vw - 560px));
-  left: max(72px, calc(50vw - 560px));
+  right: max(72px, calc(50vw - 780px));
+  left: max(72px, calc(50vw - 780px));
 }
 .rr--pinned .reader-canvas-wrap:not(.reader-canvas-wrap--epub) {
   top: 56px;

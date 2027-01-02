@@ -35,6 +35,7 @@
 import type { Env } from '../worker/env';
 import type { Logger } from '../utils/logger';
 import { getHomepageFeaturedProduct } from '../services/productService';
+import { listHomepageReviews, type HomepageReview } from '../services/reviewService';
 import homepageTemplate from '../../index.html';
 
 function escapeHtml(value: string): string {
@@ -97,8 +98,50 @@ class InjectPreload {
   }
 }
 
-export async function handleHomepage(_request: Request, env: Env, _logger: Logger): Promise<Response> {
-  const featured = await getHomepageFeaturedProduct(env);
+class Show {
+  element(el: Element) {
+    el.removeAttribute('hidden');
+  }
+}
+
+class SetHtml {
+  constructor(private html: string) {}
+  element(el: Element) {
+    el.setInnerContent(this.html, { html: true });
+  }
+}
+
+const REVIEW_MAX_CHARS = 420;
+
+/** The reviewer's own words, cut at a word when long. Never reworded. */
+export function reviewExcerpt(body: string): string {
+  const text = body.replace(/\s+/g, ' ').trim();
+  if (text.length <= REVIEW_MAX_CHARS) return text;
+  const cut = text.slice(0, REVIEW_MAX_CHARS);
+  return `${cut.slice(0, cut.lastIndexOf(' '))} …`;
+}
+
+function renderReviews(reviews: readonly HomepageReview[]): string {
+  return reviews
+    .map(
+      (r) => `<figure class="home-review">
+  <p class="star-rating"><span class="star-rating__stars" aria-hidden="true">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span><span class="sr-only">${r.rating} out of 5 stars</span></p>
+  <blockquote class="home-review__text">${escapeHtml(reviewExcerpt(r.body))}</blockquote>
+  <figcaption class="home-review__by">Verified buyer of <a href="/books/${escapeAttr(r.productSlug)}/#reviews">${escapeHtml(r.productTitle)}</a></figcaption>
+</figure>`
+    )
+    .join('\n');
+}
+
+export async function handleHomepage(_request: Request, env: Env, logger: Logger): Promise<Response> {
+  const [featured, reviews] = await Promise.all([
+    getHomepageFeaturedProduct(env),
+    // Reviews are an extra: the home page must still open without them.
+    listHomepageReviews(env).catch((error: unknown) => {
+      logger.warn('Home page reviews could not be loaded', { error: error instanceof Error ? error.message : String(error) });
+      return [] as HomepageReview[];
+    }),
+  ]);
 
   const baseHeaders = {
     'Content-Type': 'text/html; charset=utf-8',
@@ -123,18 +166,23 @@ export async function handleHomepage(_request: Request, env: Env, _logger: Logge
   // just serve it untouched. product-loader.js's own client-side fetch
   // still gets a chance to find something if the data changes a moment
   // later.
-  if (!featured) {
+  if (!featured && reviews.length === 0) {
     return new Response(homepageTemplate, { headers: baseHeaders });
+  }
+
+  const rewriter = new HTMLRewriter();
+  if (reviews.length > 0) {
+    rewriter.on('[data-home-reviews]', new Show()).on('[data-home-reviews-list]', new SetHtml(renderReviews(reviews)));
+  }
+  const templateResponse = new Response(homepageTemplate, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  if (!featured) {
+    return new Response(await rewriter.transform(templateResponse).text(), { headers: baseHeaders });
   }
 
   const priceLabel = featured.price === 0 ? 'Free' : featured.onSale ? formatGHS(featured.salePrice as number) : featured.price !== null ? formatGHS(featured.price) : null;
   const ctaLabel = priceLabel ? `Get the guide: ${priceLabel}` : 'Get the guide';
   const featuredEbookCtaLabel = priceLabel ? `Get the guide (${priceLabel})` : 'Get the guide';
   const productHref = `/books/${featured.slug}/`;
-
-  const templateResponse = new Response(homepageTemplate, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
-
-  const rewriter = new HTMLRewriter();
 
   if (featured.coverPublicUrl) {
     rewriter.on('head', new InjectPreload(featured.coverPublicUrl));
