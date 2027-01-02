@@ -114,6 +114,16 @@
 
   document.addEventListener('DOMContentLoaded', loadSiteAnnouncement);
 
+  // Scroll motion on every public page, loaded from here for the same reason as the announcement above.
+  function loadScrollMotion() {
+    const script = document.createElement('script');
+    script.defer = true;
+    script.src = '/js/components/scroll-reveal.js?v=2';
+    document.body.appendChild(script);
+  }
+
+  document.addEventListener('DOMContentLoaded', loadScrollMotion);
+
   /**
    * Affiliate Programme: referral-click detection. Same "one script
    * every real customer-facing page already includes, no build step

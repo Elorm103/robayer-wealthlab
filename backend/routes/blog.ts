@@ -32,7 +32,7 @@ import type { Logger } from '../utils/logger';
 import type { RouteParams } from '../worker/index';
 import * as blogService from '../services/blogService';
 import { isPubliclyVisibleStatus, estimateReadingTimeMinutes } from '../services/blogService';
-import type { BlogPostRecord } from '../services/blogService';
+import type { BlogPostLink, BlogPostRecord } from '../services/blogService';
 import { requireAuth } from '../middleware/requireAuth';
 import { insertInlineOffer, renderArticleOffer } from '../services/articleBookOffer';
 
@@ -76,7 +76,7 @@ const HEAD_ASSETS = `
   <link rel="stylesheet" href="/css/tokens.css?v=2706187f0b">
   <link rel="stylesheet" href="/css/base.css?v=57a963bc6f">
   <link rel="stylesheet" href="/css/layout.css?v=a6fb0c7359">
-  <link rel="stylesheet" href="/css/components.css?v=0ba26e4b29">
+  <link rel="stylesheet" href="/css/components.css?v=59e32b9e79">
   <link rel="stylesheet" href="/css/utilities.css?v=406dfe7300">
 `;
 
@@ -197,29 +197,103 @@ function formatDate(isoDate: string): string {
 }
 
 // ============================================================
-// Blog card — mirrors js/components/content-filters.js's expected
-// data-category/data-title attributes exactly, matching the static
-// page's original convention, so the filter/search script works
-// unmodified against these server-rendered cards.
+// Topics. Every article so far is stored under the "investing"
+// category, so filtering by category showed everything or nothing.
+// The topic comes from the article itself: its slug for treasury
+// bills and fixed deposits (whichever is named first, as in
+// services/articleBookOffer.ts), its tags for shares, and otherwise
+// its category.
 // ============================================================
-function renderBlogCard(post: BlogPostRecord): string {
-  const coverStyle = post.coverPublicUrl ? ` style="background-image:url('${escapeHtml(post.coverPublicUrl)}');background-size:cover;background-position:center;"` : '';
-  const readingTime = estimateReadingTimeMinutes(post.body);
-  const dateLine = post.publishedAt ? `<time datetime="${escapeHtml(post.publishedAt.slice(0, 10))}">${escapeHtml(formatDate(post.publishedAt))}</time> &bull; ${readingTime} min read` : '';
+interface Topic {
+  key: string;
+  label: string;
+}
 
-  return `<div class="blog-card" id="${escapeHtml(post.slug)}" data-category="${escapeHtml(post.category)}" data-title="${escapeHtml(post.title)}">
-  <div class="blog-card__image" aria-hidden="true"${coverStyle}></div>
-  <span class="eyebrow">${escapeHtml(labelize(post.category))}</span>
+export function topicOf(post: Pick<BlogPostRecord, 'slug' | 'category' | 'tags'>): Topic {
+  const treasury = post.slug.indexOf('treasury-bill');
+  const deposit = post.slug.indexOf('fixed-deposit');
+  if (treasury !== -1 && (deposit === -1 || treasury < deposit)) return { key: 'treasury-bills', label: 'Treasury bills' };
+  if (deposit !== -1) return { key: 'fixed-deposits', label: 'Fixed deposits' };
+  if ((post.tags ?? '').toLowerCase().includes('ghana stock exchange')) return { key: 'shares', label: 'Ghana Stock Exchange' };
+  return { key: post.category, label: labelize(post.category) };
+}
+
+// ============================================================
+// Blog card. data-category/data-title are what
+// js/components/content-filters.js reads.
+// ============================================================
+function renderCover(url: string | null, alt: string, loading: 'lazy' | 'eager' = 'lazy'): string {
+  if (!url) return '';
+  const priority = loading === 'eager' ? ' fetchpriority="high"' : '';
+  return `<img src="${escapeHtml(url)}" alt="${escapeHtml(alt)}" width="1280" height="720" loading="${loading}" decoding="async"${priority}>`;
+}
+
+function renderBlogCard(post: BlogPostRecord): string {
+  const topic = topicOf(post);
+  const readingTime = estimateReadingTimeMinutes(post.body);
+
+  return `<div class="blog-card" id="${escapeHtml(post.slug)}" data-category="${escapeHtml(topic.key)}" data-title="${escapeHtml(`${post.title} ${topic.label}`)}">
+  <div class="blog-card__image">${renderCover(post.coverPublicUrl, '')}</div>
+  <span class="eyebrow">${escapeHtml(topic.label)}</span>
   <p class="blog-card__title"><a href="/blog/${escapeHtml(post.slug)}/">${escapeHtml(post.title)}</a></p>
   ${post.excerpt ? `<p class="blog-card__excerpt">${escapeHtml(post.excerpt)}</p>` : ''}
-  <span class="blog-card__meta">${dateLine}</span>
-  <a href="/blog/${escapeHtml(post.slug)}/" class="cluster gap-2">Read article <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m0 0l-5-5m5 5l-5 5"/></svg></a>
+  <span class="blog-card__meta">${readingTime} min read</span>
 </div>`;
+}
+
+/** The next articles on the same topic, in the order they were written, wrapping round to the first. */
+export function pickRelated(links: BlogPostLink[], current: Pick<BlogPostRecord, 'slug' | 'category' | 'tags'>, count = 3): BlogPostLink[] {
+  const topic = topicOf(current).key;
+  const same = links.filter((link) => topicOf(link).key === topic);
+  const at = same.findIndex((link) => link.slug === current.slug);
+  return [...same.slice(at + 1), ...same.slice(0, Math.max(at, 0))].slice(0, count);
+}
+
+function renderRelated(links: BlogPostLink[]): string {
+  if (links.length === 0) return '';
+  const cards = links.map(
+    (link) => `<div class="blog-card">
+            <div class="blog-card__image">${renderCover(link.coverPublicUrl, '')}</div>
+            <p class="blog-card__title"><a href="/blog/${escapeHtml(link.slug)}/">${escapeHtml(link.title)}</a></p>
+          </div>`,
+  );
+  return `
+    <section class="section bg-sand" aria-labelledby="related-heading">
+      <div class="container">
+        <h2 id="related-heading" class="mb-4">Keep reading</h2>
+        <div class="grid grid--3">
+          ${cards.join('\n          ')}
+        </div>
+      </div>
+    </section>`;
+}
+
+/** Gives each section heading an id and lists them, so a reader can jump to the part they came for. */
+export function addContents(body: string): { body: string; contents: string } {
+  const items: string[] = [];
+  const used = new Set<string>();
+  const withIds = body.replace(/<h2>([\s\S]*?)<\/h2>/gi, (_match, inner: string) => {
+    const text = inner.replace(/<[^>]+>/g, '').trim();
+    const base = text.toLowerCase().replace(/&[a-z0-9#]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'section';
+    let id = `s-${base}`;
+    for (let n = 2; used.has(id); n += 1) id = `s-${base}-${n}`;
+    used.add(id);
+    items.push(`<li><a href="#${id}">${text}</a></li>`);
+    return `<h2 id="${id}">${inner}</h2>`;
+  });
+  if (items.length < 4) return { body, contents: '' };
+  return {
+    body: withIds,
+    contents: `<details class="article-contents" data-toc><summary>In this article<span class="faq__icon" aria-hidden="true"></span></summary><ol>${items.join('')}</ol></details>`,
+  };
 }
 
 // ============================================================
 // GET /blog/ — listing page
 // ============================================================
+
+/** The first article to read on each topic. Any that are not published are left out. */
+const START_HERE = ['what-are-treasury-bills-in-ghana', 'what-is-a-fixed-deposit-in-ghana', 'what-is-the-ghana-stock-exchange'];
 
 async function renderBlogIndex(env: Env): Promise<Response> {
   const result = await blogService.listPosts(env, {
@@ -240,7 +314,7 @@ async function renderBlogIndex(env: Env): Promise<Response> {
     ? `
     <section class="section bg-navy" aria-labelledby="featured-article-heading">
       <div class="container feature-banner">
-        <div class="blog-card__image" aria-hidden="true"${featured.coverPublicUrl ? ` style="background-image:url('${escapeHtml(featured.coverPublicUrl)}');background-size:cover;background-position:center;"` : ''}></div>
+        <div class="blog-card__image">${renderCover(featured.coverPublicUrl, '', 'eager')}</div>
         <div>
           <span class="eyebrow feature-banner__eyebrow">Featured article</span>
           <h2 id="featured-article-heading" class="mt-2 mb-2 feature-banner__title">${escapeHtml(featured.title)}</h2>
@@ -252,20 +326,29 @@ async function renderBlogIndex(env: Env): Promise<Response> {
     </section>`
     : '';
 
-  const popular = result.items.slice(0, 3);
-  const popularSection =
-    popular.length > 0
+  const starters = START_HERE.map((slug) => result.items.find((p) => p.slug === slug)).filter((p) => p !== undefined);
+  const startHereSection =
+    starters.length > 0
       ? `
-    <section class="section bg-sand" aria-labelledby="popular-heading">
+    <section class="section bg-sand" aria-labelledby="start-here-heading">
       <div class="container content-column">
-        <span class="eyebrow text-center">Reader favorites</span>
-        <h2 id="popular-heading" class="mt-2 mb-4 text-center">Popular articles</h2>
+        <span class="eyebrow text-center">New here?</span>
+        <h2 id="start-here-heading" class="mt-2 mb-4 text-center">Start with these</h2>
         <ol class="toc">
-          ${popular.map((p, i) => `<li class="toc__item"><span class="toc__number numeric">0${i + 1}</span><span class="toc__title"><a href="#${escapeHtml(p.slug)}">${escapeHtml(p.title)}</a></span></li>`).join('\n          ')}
+          ${starters.map((p, i) => `<li class="toc__item"><span class="toc__number numeric">0${i + 1}</span><span class="toc__title"><a href="/blog/${escapeHtml(p.slug)}/">${escapeHtml(p.title)}</a></span></li>`).join('\n          ')}
         </ol>
       </div>
     </section>`
       : '';
+
+  const topics = new Map<string, Topic & { count: number }>();
+  for (const post of result.items) {
+    const topic = topicOf(post);
+    topics.set(topic.key, { ...topic, count: (topics.get(topic.key)?.count ?? 0) + 1 });
+  }
+  const topicPills = [...topics.values()]
+    .map((t) => `<button type="button" class="filter-pill" data-filter="${escapeHtml(t.key)}" aria-pressed="false">${escapeHtml(t.label)} (${t.count})</button>`)
+    .join('\n              ');
 
   const body = `
     <section class="hero bg-paper">
@@ -293,21 +376,20 @@ ${featuredSection}
             <span id="filter-label" class="text-secondary text-small">Filter by topic:</span>
             <div class="filter-bar" role="group" aria-labelledby="filter-label" data-filter-controls>
               <button type="button" class="filter-pill" data-filter="all" aria-pressed="true">All</button>
-              <button type="button" class="filter-pill" data-filter="saving" aria-pressed="false">Saving</button>
-              <button type="button" class="filter-pill" data-filter="investing" aria-pressed="false">Investing</button>
-              <button type="button" class="filter-pill" data-filter="budgeting" aria-pressed="false">Budgeting</button>
+              ${topicPills}
             </div>
           </div>
         </div>
 
         <p class="alert alert--info hidden" data-filter-empty aria-live="polite">No articles match. Try a different term, or <a href="/newsletter/">subscribe</a> to request one.</p>
 
-        <div class="grid grid--3" data-filter-grid>
+        <div class="grid grid--3" data-filter-grid data-filter-limit="9">
           ${cardsHtml || '<p class="text-secondary col-span-full">No articles published yet. Check back soon.</p>'}
         </div>
+        <div class="text-center mt-5"><button type="button" class="btn btn--secondary hidden" data-filter-more>Show more articles</button></div>
       </div>
     </section>
-${popularSection}
+${startHereSection}
 ${NEWSLETTER_BAND}
     <section class="section" aria-labelledby="faq-heading">
       <div class="container content-column">
@@ -337,7 +419,7 @@ ${NEWSLETTER_BAND}
     ogImage: `${SITE_ORIGIN}/assets/branding/social/og-image.jpg`,
     extraHead: faqJsonLd,
     bodyContent: body,
-    scripts: ['/js/components/content-filters.js?v=f985281225', '/js/main.js?v=e37faf0861'],
+    scripts: ['/js/components/content-filters.js?v=55e10dbcd1', '/js/main.js?v=e685102f9b'],
   });
 
   return htmlResponse(html, 200);
@@ -361,7 +443,7 @@ function render404(slug: string): Response {
         <a href="/blog/" class="btn btn--primary">Browse all articles</a>
       </div>
     </section>`,
-    scripts: ['/js/main.js?v=e37faf0861'],
+    scripts: ['/js/main.js?v=e685102f9b'],
   });
   return htmlResponse(html, 404);
 }
@@ -385,9 +467,18 @@ async function renderPostDetail(request: Request, env: Env, logger: Logger, slug
   }
 
   const offer = await renderArticleOffer(env, logger, post.slug);
-  const articleBody = offer ? insertInlineOffer(post.body ?? '', offer.inline) : (post.body ?? '');
+  const { body: bodyWithIds, contents } = addContents(post.body ?? '');
+  const articleBody = offer ? insertInlineOffer(bodyWithIds, offer.inline) : bodyWithIds;
+  // Related links are an extra: if they cannot be read, the article still has to render.
+  let related: BlogPostLink[] = [];
+  try {
+    related = pickRelated(await blogService.listPublishedLinks(env), post);
+  } catch (error) {
+    logger.warn('blog_related_failed', { slug: post.slug, error: String(error) });
+  }
+  const shareUrl = `https://wa.me/?text=${encodeURIComponent(`${post.title}\n${SITE_ORIGIN}/blog/${post.slug}/`)}`;
+  const updated = post.publishedAt && post.updatedAt.slice(0, 10) > post.publishedAt.slice(0, 10) ? post.updatedAt : null;
   const readingTime = estimateReadingTimeMinutes(post.body);
-  const coverStyle = post.coverPublicUrl ? ` style="background-image:url('${escapeHtml(post.coverPublicUrl)}');background-size:cover;background-position:center;"` : '';
   const authorInitial = (post.authorName ?? 'R').trim().charAt(0).toUpperCase() || 'R';
 
   const previewBanner = isPreview
@@ -395,31 +486,35 @@ async function renderPostDetail(request: Request, env: Env, logger: Logger, slug
     : '';
 
   const body = `
+  <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
 ${previewBanner}
     <section class="hero bg-paper">
       <div class="container hero__content">
-        <span class="eyebrow hero__eyebrow">${escapeHtml(labelize(post.category))}</span>
+        <span class="eyebrow hero__eyebrow">${escapeHtml(topicOf(post).label)}</span>
         <h1 class="hero__title">${escapeHtml(post.title)}</h1>
         ${post.excerpt ? `<p class="hero__subtitle">${escapeHtml(post.excerpt)}</p>` : ''}
         <div class="testimonial__attribution cluster--center">
           <div class="testimonial__avatar" aria-hidden="true">${escapeHtml(authorInitial)}</div>
           <div class="text-left">
             <p class="testimonial__name">${escapeHtml(post.authorName ?? 'Robayer WealthLab')}</p>
-            <p class="testimonial__context">${post.publishedAt ? `Published <time datetime="${escapeHtml(post.publishedAt.slice(0, 10))}">${escapeHtml(formatDate(post.publishedAt))}</time> &bull; ` : ''}${readingTime} min read</p>
+            <p class="testimonial__context">${updated ? `Updated <time datetime="${escapeHtml(updated.slice(0, 10))}">${escapeHtml(formatDate(updated))}</time> &bull; ` : post.publishedAt ? `Published <time datetime="${escapeHtml(post.publishedAt.slice(0, 10))}">${escapeHtml(formatDate(post.publishedAt))}</time> &bull; ` : ''}${readingTime} min read</p>
           </div>
         </div>
       </div>
     </section>
     <section class="section">
       <div class="container content-column">
-        <div class="blog-card__image mb-5"${coverStyle} role="img" aria-label="${escapeHtml(post.coverAltText ?? post.title)}"></div>
-        <div class="article-body">
+        <div class="blog-card__image mb-5">${renderCover(post.coverPublicUrl, post.coverAltText ?? post.title, 'eager')}</div>
+        ${contents}
+        <div class="article-body" data-article-body>
           ${articleBody}
         </div>
+        <p class="article-share"><a href="${escapeHtml(shareUrl)}" class="btn btn--secondary" target="_blank" rel="noopener noreferrer">Share on WhatsApp</a></p>
 ${offer?.card ?? ''}
         <p class="alert alert--warning mt-5">Robayer WealthLab provides financial education, not licensed financial advice. This article is for informational purposes only; always do your own research and consider your personal circumstances before making investment decisions.</p>
       </div>
     </section>
+${renderRelated(related)}
 ${NEWSLETTER_BAND}`;
 
   const breadcrumb = `
@@ -479,7 +574,7 @@ ${NEWSLETTER_BAND}`;
   <link rel="stylesheet" href="/css/article-offer.css?v=ed8b87b89a">` + breadcrumbJsonLd + (isPreview ? '' : articleJsonLd) + pageContentScript,
     breadcrumb,
     bodyContent: body,
-    scripts: ['/js/components/article-reading.js?v=954b78747a', '/js/main.js?v=e37faf0861'],
+    scripts: ['/js/components/article-reading.js?v=954b78747a', '/js/main.js?v=e685102f9b'],
   });
 
   return htmlResponse(html, isPreview ? 200 : 200);
