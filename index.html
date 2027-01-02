@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="/css/tokens.css?v=2706187f0b">
   <link rel="stylesheet" href="/css/base.css?v=57a963bc6f">
   <link rel="stylesheet" href="/css/layout.css?v=a6fb0c7359">
-  <link rel="stylesheet" href="/css/components.css?v=0e02f41643">
+  <link rel="stylesheet" href="/css/components.css?v=01b4dcdd74">
   <link rel="stylesheet" href="/css/utilities.css?v=406dfe7300">
 
   <script type="application/ld+json">
@@ -91,7 +91,7 @@
          [data-feature-banner] binding) — never a hardcoded title, so a
          future product rename can't leave this section stale.
          ============================================================ -->
-    <section class="hero hero--split bg-paper">
+    <section class="hero hero--split hero--home bg-paper">
       <div class="container">
         <div class="hero__content">
           <!-- Version 3.4 Milestone M6: headline/subheading/CTA copy below
@@ -115,10 +115,10 @@
           <div class="hero__text" data-reveal>
             <span class="eyebrow hero__eyebrow" data-content="hero.eyebrow">Financial education for Ghana</span>
             <h1 class="hero__title" data-content="hero.headline">Financial education built for everyday Ghanaians.</h1>
-            <p class="hero__subtitle" data-content="hero.subheading">Practical, honest guidance on saving, investing, and growing money, grounded in treasury bills, mobile money, and the Ghana Stock Exchange, not advice imported from somewhere else.</p>
+            <p class="hero__subtitle" data-content="hero.subheading">Plain, honest help with saving and investing in Ghana: mobile money, treasury bills and the Ghana Stock Exchange.</p>
             <div class="hero__actions">
-              <a href="/resources/" class="btn btn--primary" data-content="hero.primaryCtaText" data-content-href="hero.primaryCtaHref">Explore Free Resources</a>
-              <a href="/contact/" class="btn btn--secondary" data-content="hero.secondaryCtaText" data-content-href="hero.secondaryCtaHref">Get in Touch</a>
+              <a href="/learn/" class="btn btn--primary" data-content="hero.primaryCtaText" data-content-href="hero.primaryCtaHref">Start here</a>
+              <a href="/books/" class="btn btn--secondary" data-content="hero.secondaryCtaText" data-content-href="hero.secondaryCtaHref">See the books</a>
             </div>
             <div class="hero__signature">
               <img
@@ -174,17 +174,49 @@
               <span class="hero__book-cta" data-feature-cta-label>Get the guide →</span>
             </a>
           </div>
+          <!-- The three things most visitors come to do. On phones this sits
+               straight after the headline, before the book cover. -->
+          <nav class="quick-choices" aria-label="What would you like to do?">
+            <ul class="quick-choices__list">
+              <li>
+                <a href="/gse-course/" class="quick-choice">
+                  <span class="quick-choice__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M6 15l4-4 3 3 6-7"/><path d="M15 7h4v4"/></svg></span>
+                  <span>
+                    <span class="quick-choice__title">Learn to invest</span>
+                    <span class="quick-choice__text">Free 5-day email course on buying your first share</span>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a href="/goal-planner/" class="quick-choice">
+                  <span class="quick-choice__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12h.01"/></svg></span>
+                  <span>
+                    <span class="quick-choice__title">Plan a money goal</span>
+                    <span class="quick-choice__text">Find out what to do first for the goal you have</span>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a href="/dashboard/" class="quick-choice">
+                  <span class="quick-choice__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5z"/><path d="M12 6.5v13"/></svg></span>
+                  <span>
+                    <span class="quick-choice__title">Read my books</span>
+                    <span class="quick-choice__text">Open the books you have bought</span>
+                  </span>
+                </a>
+              </li>
+            </ul>
+          </nav>
         </div>
       </div>
     </section>
 
-    <!-- Free 5-day email course (backend/routes/gse-course.ts). A slim
-         strip right under the hero so first-time visitors see a free
-         first step towards owning GSE shares. -->
-    <section class="section--tight bg-sand" aria-label="Free GSE email course">
-      <div class="container cluster cluster--between gap-3">
-        <p class="mb-0"><span class="badge badge--success">Free course</span> <strong>Buy your first GSE share in 5 days.</strong> One short email lesson each morning, in plain English.</p>
-        <a href="/gse-course/" class="btn btn--primary">Start the free course</a>
+    <!-- Filled by backend/routes/home.ts with approved reviews from real paid
+         orders. Stays hidden while there are none. -->
+    <section class="section section--tight bg-sand" aria-labelledby="home-reviews-heading" data-home-reviews hidden>
+      <div class="container">
+        <h2 id="home-reviews-heading" class="text-center mb-4">What readers say</h2>
+        <div class="home-reviews" data-home-reviews-list></div>
       </div>
     </section>
 

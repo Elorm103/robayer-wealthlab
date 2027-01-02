@@ -13,6 +13,7 @@
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { SELF, env } from 'cloudflare:test';
+import { reviewExcerpt } from '../../routes/home';
 
 const SLUG = 'test-homepage-featured';
 const STORAGE_KEY = 'media/images/uncategorized/test-homepage-cover.png';
@@ -104,5 +105,67 @@ describe('GET / — Worker-rendered homepage', () => {
     const html = await res.text();
     // Static fallback copy from index.html itself, untouched.
     expect(html).toContain('Small Cedis, Big Wealth');
+  });
+});
+
+describe('GET / - reader reviews', () => {
+  const EMAIL = 'homepage-review-%@example.test';
+
+  async function clean(): Promise<void> {
+    await env.DB.prepare(`DELETE FROM product_reviews WHERE customer_id IN (SELECT id FROM customers WHERE email LIKE ?)`).bind(EMAIL).run();
+    await env.DB.prepare(`DELETE FROM purchase_sessions WHERE purchase_reference LIKE 'RWL-HOMEREV-%'`).run();
+    await env.DB.prepare(`DELETE FROM customers WHERE email LIKE ?`).bind(EMAIL).run();
+  }
+
+  async function seedReview(n: number, orderClass: string, status: string, body: string): Promise<void> {
+    const product = await env.DB.prepare(`SELECT id FROM products WHERE slug = ?`).bind(SLUG).first<{ id: number }>();
+    const email = `homepage-review-${n}@example.test`;
+    const customer = await env.DB.prepare(`INSERT INTO customers (email) VALUES (?)`).bind(email).run();
+    const order = await env.DB.prepare(
+      `INSERT INTO purchase_sessions (purchase_reference, product_id, product_slug, product_title, customer_email, amount_pesewas, currency, status, expires_at, customer_id, data_classification)
+       VALUES (?, 'prod-homepage-test', ?, 'Test Featured Title', ?, 4900, 'GHS', 'verified', datetime('now', '+30 minutes'), ?, ?)`
+    )
+      .bind(`RWL-HOMEREV-${n}`, SLUG, email, customer.meta.last_row_id, orderClass)
+      .run();
+    await env.DB.prepare(`INSERT INTO product_reviews (product_id, customer_id, purchase_session_id, rating, body, status) VALUES (?, ?, ?, 5, ?, ?)`)
+      .bind(product!.id, customer.meta.last_row_id, order.meta.last_row_id, body, status)
+      .run();
+  }
+
+  beforeEach(clean);
+  afterEach(clean);
+
+  it('shows an approved review from a real paid order, escaped and with no reviewer identity', async () => {
+    await seedReview(1, 'PRODUCTION', 'approved', 'Clear & simple <b>guide</b>');
+    const html = await (await SELF.fetch('https://example.com/')).text();
+    expect(html).toContain('Clear &amp; simple &lt;b&gt;guide&lt;/b&gt;');
+    expect(html).toMatch(/data-home-reviews>/);
+    expect(html).not.toContain('homepage-review-1@');
+  });
+
+  it('never shows a review from an internal order, or one still waiting for approval', async () => {
+    await seedReview(2, 'INTERNAL', 'approved', 'Internal order opinion');
+    await seedReview(3, 'PRODUCTION', 'pending', 'Waiting opinion');
+    const html = await (await SELF.fetch('https://example.com/')).text();
+    expect(html).not.toContain('Internal order opinion');
+    expect(html).not.toContain('Waiting opinion');
+    expect(html).toMatch(/data-home-reviews hidden/);
+  });
+
+  it('never shows a review by someone with a staff login, whatever their order', async () => {
+    await seedReview(4, 'PRODUCTION', 'approved', 'Staff opinion');
+    await env.DB.prepare(`INSERT INTO admin_users (email, password_hash) VALUES ('Homepage-Review-4@example.test', 'x')`).run();
+    try {
+      expect(await (await SELF.fetch('https://example.com/')).text()).not.toContain('Staff opinion');
+    } finally {
+      await env.DB.prepare(`DELETE FROM admin_users WHERE email = 'Homepage-Review-4@example.test'`).run();
+    }
+  });
+
+  it('shortens a long review at a word, without changing its wording', () => {
+    const long = 'useful '.repeat(100);
+    const short = reviewExcerpt(long);
+    expect(short.endsWith('useful …')).toBe(true);
+    expect(short.length).toBeLessThanOrEqual(422);
   });
 });

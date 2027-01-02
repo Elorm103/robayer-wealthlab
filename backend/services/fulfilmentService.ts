@@ -24,7 +24,7 @@
 import type { Env } from '../worker/env';
 import type { Logger } from '../utils/logger';
 import { fetchCatalogProduct, isAssetPublished, type DigitalAsset, type DownloadPolicy } from './productCatalogService';
-import { isDeliveryRevoked, isDeliveryAccessExpired, verifyGuestAccessToken } from './entitlementService';
+import { DOWNLOAD_RETRY_UNTIL_SQL, isDeliveryRevoked, isDeliveryAccessExpired, verifyGuestAccessToken } from './entitlementService';
 import { sendEmail } from './emailService';
 import { buildFulfilmentUrl } from '../utils/fulfilmentUrl';
 import { issuePasswordToken } from './customer/authService';
@@ -716,6 +716,8 @@ export interface AssetDeliveryInfo {
   lastDownloadAt: string | null;
   /** True once the download window has passed. The owner can still read online, so the Library keeps Read and explains why Download is gone. */
   downloadExpired: boolean;
+  /** When set, the file can be fetched again until this time without being counted (see entitlementService.ts's retry hour). */
+  downloadRetryUntil: string | null;
 }
 
 interface DeliveryUsageRow {
@@ -725,6 +727,7 @@ interface DeliveryUsageRow {
   maxDownloads: number | null;
   lastDownloadAt: string | null;
   accessExpiresAt: string | null;
+  downloadRetryUntil: string | null;
 }
 
 /**
@@ -747,7 +750,7 @@ export async function resolveAssetsWithDeliveryInfo(env: Env, purchaseSessionId:
   if (publishedAssets.length === 0) return [];
 
   const { results } = await env.DB.prepare(
-    `SELECT asset_id AS assetId, status, downloads_used AS downloadsUsed, max_downloads AS maxDownloads, last_download_at AS lastDownloadAt, access_expires_at AS accessExpiresAt
+    `SELECT asset_id AS assetId, status, downloads_used AS downloadsUsed, max_downloads AS maxDownloads, last_download_at AS lastDownloadAt, access_expires_at AS accessExpiresAt, ${DOWNLOAD_RETRY_UNTIL_SQL} AS downloadRetryUntil
      FROM deliveries WHERE purchase_session_id = ?`
   )
     .bind(purchaseSessionId)
@@ -793,6 +796,7 @@ export async function resolveAssetsWithDeliveryInfo(env: Env, purchaseSessionId:
           delivery?.maxDownloads == null ? null : Math.max(0, delivery.maxDownloads - (delivery?.downloadsUsed ?? 0)),
         lastDownloadAt: delivery?.lastDownloadAt ?? null,
         downloadExpired: delivery !== undefined && isDeliveryAccessExpired(delivery),
+        downloadRetryUntil: delivery?.downloadRetryUntil ?? null,
       };
     });
 }

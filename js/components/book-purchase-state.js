@@ -216,11 +216,13 @@
           window.location.href = data.downloadUrl;
           // A successful download-permission grant consumes one use -
           // reflect that immediately rather than waiting for a reload.
-          ebookAsset.downloadsUsed += 1;
+          window.RobayerOwnership.recordDownload(ebookAsset);
           const afterState = window.RobayerOwnership.describeDownloadState(ebookAsset);
           if (afterState.limitReached) {
             disableDownloadLink(downloadLink);
             setDownloadStatus(afterState.message, 'notice');
+          } else if (ebookAsset.maxDownloads !== null) {
+            setDownloadStatus(window.RobayerOwnership.retryMessage(ebookAsset), 'notice');
           }
         } catch (error) {
           // Never a browser alert() - an inline, honest message next to
