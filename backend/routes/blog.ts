@@ -76,7 +76,7 @@ const HEAD_ASSETS = `
   <link rel="stylesheet" href="/css/tokens.css?v=2706187f0b">
   <link rel="stylesheet" href="/css/base.css?v=57a963bc6f">
   <link rel="stylesheet" href="/css/layout.css?v=a6fb0c7359">
-  <link rel="stylesheet" href="/css/components.css?v=59e32b9e79">
+  <link rel="stylesheet" href="/css/components.css?v=59e32b9e79b">
   <link rel="stylesheet" href="/css/utilities.css?v=406dfe7300">
 `;
 
@@ -419,7 +419,7 @@ ${NEWSLETTER_BAND}
     ogImage: `${SITE_ORIGIN}/assets/branding/social/og-image.jpg`,
     extraHead: faqJsonLd,
     bodyContent: body,
-    scripts: ['/js/components/content-filters.js?v=55e10dbcd1', '/js/main.js?v=e685102f9b'],
+    scripts: ['/js/components/content-filters.js?v=55e10dbcd1', '/js/main.js?v=e685102f9bb'],
   });
 
   return htmlResponse(html, 200);
@@ -443,7 +443,7 @@ function render404(slug: string): Response {
         <a href="/blog/" class="btn btn--primary">Browse all articles</a>
       </div>
     </section>`,
-    scripts: ['/js/main.js?v=e685102f9b'],
+    scripts: ['/js/main.js?v=e685102f9bb'],
   });
   return htmlResponse(html, 404);
 }
@@ -574,7 +574,7 @@ ${NEWSLETTER_BAND}`;
   <link rel="stylesheet" href="/css/article-offer.css?v=ed8b87b89a">` + breadcrumbJsonLd + (isPreview ? '' : articleJsonLd) + pageContentScript,
     breadcrumb,
     bodyContent: body,
-    scripts: ['/js/components/article-reading.js?v=954b78747a', '/js/main.js?v=e685102f9b'],
+    scripts: ['/js/components/article-reading.js?v=954b78747a', '/js/main.js?v=e685102f9bb'],
   });
 
   return htmlResponse(html, isPreview ? 200 : 200);
