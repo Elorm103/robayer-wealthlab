@@ -153,8 +153,8 @@ export interface HomepageReview {
 /**
  * Approved reviews for the home page, newest first. Only reviews written
  * on a real customer's paid order count here: an internal or test order
- * must never be presented to visitors as a customer's opinion. No
- * identity is returned.
+ * must never be presented to visitors as a customer's opinion. The same
+ * goes for anyone with a staff login. No identity is returned.
  */
 export async function listHomepageReviews(env: Env, limit = 3): Promise<HomepageReview[]> {
   const { results } = await env.DB.prepare(
@@ -164,6 +164,7 @@ export async function listHomepageReviews(env: Env, limit = 3): Promise<Homepage
      JOIN purchase_sessions ps ON ps.id = pr.purchase_session_id
      WHERE pr.status = 'approved' AND p.status = 'active' AND p.deleted_at IS NULL
        AND ps.status = 'verified' AND ps.data_classification = 'PRODUCTION'
+       AND NOT EXISTS (SELECT 1 FROM admin_users a JOIN customers c ON lower(c.email) = lower(a.email) WHERE c.id = pr.customer_id)
      ORDER BY pr.id DESC LIMIT ?`
   )
     .bind(limit)

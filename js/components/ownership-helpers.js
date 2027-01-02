@@ -48,6 +48,27 @@
    * even once `downloadLimitReached` is true - Download is the only
    * action that limit actually affects.
    */
+  /* A counted download can be repeated for an hour, in case it broke off. The
+     server decides (services/entitlementService.ts); this only describes it. */
+  const RETRY_MINUTES = 60;
+
+  function retryOpen(asset) {
+    return Boolean(asset && asset.downloadRetryUntil && new Date(asset.downloadRetryUntil).getTime() > Date.now());
+  }
+
+  function retryMessage(asset) {
+    const until = new Date(asset.downloadRetryUntil).toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit' });
+    return `If your download does not finish, try again before ${until}. It will not count.`;
+  }
+
+  /** Call after the server has handed over a download link, so the page matches what the server just recorded. */
+  function recordDownload(asset) {
+    if (retryOpen(asset)) return;
+    asset.downloadsUsed += 1;
+    if (asset.maxDownloads !== null) asset.downloadsRemaining = Math.max(0, asset.maxDownloads - asset.downloadsUsed);
+    asset.downloadRetryUntil = new Date(Date.now() + RETRY_MINUTES * 60000).toISOString();
+  }
+
   function describeDownloadState(asset) {
     if (!asset || asset.revoked) {
       return {
@@ -66,15 +87,15 @@
         message: 'The download period for this purchase has ended. You can still read the book here any time. If you need the file again, please contact support.',
       };
     }
-    const downloadLimitReached = asset.maxDownloads !== null && asset.downloadsUsed >= asset.maxDownloads;
+    const downloadLimitReached = asset.maxDownloads !== null && asset.downloadsUsed >= asset.maxDownloads && !retryOpen(asset);
     if (!downloadLimitReached) return { limitReached: false, revoked: false, downloadLimitReached: false, message: null };
     return {
       limitReached: true,
       revoked: false,
       downloadLimitReached: true,
-      message: `You have reached the maximum number of downloads allowed for this purchase (${asset.maxDownloads} of ${asset.maxDownloads}). You can still read the book here any time. If you need the file again, please contact support.`,
+      message: `${asset.maxDownloads === 1 ? 'You have downloaded this file.' : `You have used all ${asset.maxDownloads} downloads of this file.`} You can still read the book here any time. If you need the file again, please contact support.`,
     };
   }
 
-  window.RobayerOwnership = { formatOwnedDate, describeDownloadState };
+  window.RobayerOwnership = { formatOwnedDate, describeDownloadState, retryOpen, retryMessage, recordDownload };
 })();

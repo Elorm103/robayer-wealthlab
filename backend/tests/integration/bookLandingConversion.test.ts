@@ -74,6 +74,15 @@ describe('GET /books/:slug/ — landing-page conversion pass', () => {
     expect(html.match(/id="purchase-marketing-optin"/g)).toHaveLength(1);
   });
 
+  it('states a download limit before anyone pays, and says nothing when there is none', async () => {
+    await seedGseBook(false);
+    expect(await getPage()).not.toContain('per file');
+    await env.DB.prepare('UPDATE products SET max_downloads = 1 WHERE slug = ?').bind(SLUG).run();
+    expect(await getPage()).toContain('One download per file. Read online in My Library at any time.');
+    await env.DB.prepare('UPDATE products SET max_downloads = 2, download_expires_days = 7 WHERE slug = ?').bind(SLUG).run();
+    expect(await getPage()).toContain('2 downloads per file, within 7 days. Read online');
+  });
+
   it('no longer shows the internal "Tags:" line', async () => {
     await seedGseBook(true);
     const html = await getPage();

@@ -1467,6 +1467,12 @@ export async function renderBookDetail(env: Env, slug: string, options: BookDeta
                   ? `<p class="text-secondary text-small mt-1">Full refund within 7 days if you haven't downloaded more than once. See the <a href="/legal/terms-of-use/#refund-policy">refund policy</a>.</p>`
                   : ''
               }
+              ${
+                // The licence agreement promises that a download limit is shown here before anyone pays.
+                !isUpcoming && priceLabel !== null && product.maxDownloads !== null
+                  ? `<p class="text-secondary text-small mt-1">${product.maxDownloads === 1 ? 'One download' : `${product.maxDownloads} downloads`} per file${product.downloadExpiresDays === null ? '' : `, within ${product.downloadExpiresDays} days`}. Read online in My Library at any time.</p>`
+                  : ''
+              }
               ${featuredQuoteHtml}
               ${freeCourseHtml}
             </div>
@@ -1618,8 +1624,8 @@ ${buyBar}`;
       '/js/components/founder-bio.js?v=d293db3873',
       '/js/components/product-reviews.js?v=0162703956',
       '/js/components/countdown.js?v=b2f79caeca',
-      '/js/components/ownership-helpers.js?v=55b474cc98',
-      '/js/components/book-purchase-state.js?v=1fa8e7ea25',
+      '/js/components/ownership-helpers.js?v=8bb02945a4',
+      '/js/components/book-purchase-state.js?v=5ff5401987',
       '/js/main.js?v=e37faf0861',
     ],
   });

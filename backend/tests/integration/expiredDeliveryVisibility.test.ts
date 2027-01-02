@@ -348,3 +348,90 @@ describe('Case 12 — everyone else is still refused', () => {
     expect((await ask('RWL-2026-992032', 'read-access', {}, { accessToken: 'link-RWL-2026-992032' })).status).toBe(403);
   });
 });
+
+describe('Case 13 - one download per file, with an hour to repeat a broken one', () => {
+  async function seedOneDownload(n: number): Promise<{ id: number; ref: string; cookie: string }> {
+    const ref = `RWL-2026-99210${n}`;
+    const { id, cookie } = await seedOwnedPurchase(ref, `once${n}@example.com`, {});
+    await env.DB.prepare('UPDATE deliveries SET max_downloads = 1 WHERE purchase_session_id = ?').bind(id).run();
+    const file = await env.DB.prepare('SELECT m.storage_key FROM media_assets m JOIN product_files f ON f.media_id = m.id WHERE f.asset_id = ?')
+      .bind(TEST_ASSET_ID)
+      .first<{ storage_key: string }>();
+    await env.STORAGE.put(file!.storage_key, 'the book');
+    return { id, ref, cookie };
+  }
+
+  /** The whole journey: ask for a link, then open it. Returns the status of the step that decided. */
+  async function download(ref: string, cookie: string): Promise<number> {
+    const asked = await ask(ref, 'downloads', { Cookie: cookie, 'CF-Connecting-IP': `198.51.100.${ref.slice(-1)}` });
+    if (asked.status !== 200) return asked.status;
+    const { data } = await asked.json<any>();
+    const opened = await SELF.fetch(new URL(data.downloadUrl, 'https://example.com').toString(), { headers: { 'CF-Connecting-IP': `198.51.100.${ref.slice(-1)}` } });
+    await opened.arrayBuffer();
+    return opened.status;
+  }
+
+  const row = (id: number) =>
+    env.DB.prepare('SELECT downloads_used AS used, last_download_at AS lastAt FROM deliveries WHERE purchase_session_id = ?').bind(id).first<{ used: number; lastAt: string }>();
+
+  async function moveBack(id: number, minutes: number): Promise<void> {
+    await env.DB.prepare(`UPDATE deliveries SET last_download_at = datetime(last_download_at, ?) WHERE purchase_session_id = ?`).bind(`-${minutes} minutes`, id).run();
+    await env.DB.prepare(`UPDATE download_tokens SET used_at = strftime('%Y-%m-%dT%H:%M:%fZ', used_at, ?) WHERE used_at IS NOT NULL`).bind(`-${minutes} minutes`).run();
+  }
+
+  it('repeats inside the hour are free, and the hour still runs from the first download', async () => {
+    const { id, ref, cookie } = await seedOneDownload(1);
+    expect(await download(ref, cookie)).toBe(200);
+    await moveBack(id, 30);
+    const first = await row(id);
+    expect(await download(ref, cookie)).toBe(200);
+    expect(await row(id)).toEqual(first);
+    expect(first!.used).toBe(1);
+  });
+
+  it('is refused once the hour is over, while reading still works', async () => {
+    const { id, ref, cookie } = await seedOneDownload(2);
+    expect(await download(ref, cookie)).toBe(200);
+    await moveBack(id, 61);
+    expect(await download(ref, cookie)).toBe(403);
+    expect((await ask(ref, 'read-access', { Cookie: cookie, 'CF-Connecting-IP': `198.51.100.${ref.slice(-1)}` })).status).toBe(200);
+  });
+
+  it('allows three repeats and no more', async () => {
+    const { id, ref, cookie } = await seedOneDownload(3);
+    const results: number[] = [];
+    for (let i = 0; i < 6; i++) results.push(await download(ref, cookie));
+    expect(results).toEqual([200, 200, 200, 200, 403, 403]);
+    expect((await row(id))!.used).toBe(1);
+  });
+
+  it('links collected in advance cannot get round the limit', async () => {
+    const { id, ref, cookie } = await seedOneDownload(4);
+    const links: string[] = [];
+    for (let i = 0; i < 6; i++) links.push((await (await ask(ref, 'downloads', { Cookie: cookie, 'CF-Connecting-IP': `198.51.100.${ref.slice(-1)}` })).json<any>()).data.downloadUrl);
+    const opened = await Promise.all(links.map(async (l) => { const r = await SELF.fetch(new URL(l, 'https://example.com').toString(), { headers: { 'CF-Connecting-IP': '198.51.100.4' } }); await r.arrayBuffer(); return r.status; }));
+    // Opened all at once, later links may be refused early; never more than four files go out.
+    const served = opened.filter((s) => s === 200).length;
+    expect(served).toBeGreaterThanOrEqual(1);
+    expect(served).toBeLessThanOrEqual(4);
+    expect((await row(id))!.used).toBe(1);
+  });
+
+  it('a revoked order gets no repeat', async () => {
+    const { id, ref, cookie } = await seedOneDownload(5);
+    expect(await download(ref, cookie)).toBe(200);
+    await env.DB.prepare(`UPDATE deliveries SET status = 'revoked' WHERE purchase_session_id = ?`).bind(id).run();
+    expect(await download(ref, cookie)).toBe(403);
+  });
+
+  it('the Library is told until when a repeat is open, and reading never opens one', async () => {
+    const { id, ref, cookie } = await seedOneDownload(6);
+    await ask(ref, 'read-access', { Cookie: cookie, 'CF-Connecting-IP': `198.51.100.${ref.slice(-1)}` });
+    expect((await resolveAssetsWithDeliveryInfo(env as any, id, TEST_PRODUCT_SLUG))[0]!.downloadRetryUntil).toBeNull();
+    await download(ref, cookie);
+    const until = (await resolveAssetsWithDeliveryInfo(env as any, id, TEST_PRODUCT_SLUG))[0]!.downloadRetryUntil!;
+    expect(new Date(until).getTime() - Date.now()).toBeGreaterThan(58 * 60_000);
+    expect(new Date(until).getTime() - Date.now()).toBeLessThanOrEqual(60 * 60_000);
+  });
+});
+

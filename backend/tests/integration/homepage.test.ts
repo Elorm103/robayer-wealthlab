@@ -152,6 +152,16 @@ describe('GET / - reader reviews', () => {
     expect(html).toMatch(/data-home-reviews hidden/);
   });
 
+  it('never shows a review by someone with a staff login, whatever their order', async () => {
+    await seedReview(4, 'PRODUCTION', 'approved', 'Staff opinion');
+    await env.DB.prepare(`INSERT INTO admin_users (email, password_hash) VALUES ('Homepage-Review-4@example.test', 'x')`).run();
+    try {
+      expect(await (await SELF.fetch('https://example.com/')).text()).not.toContain('Staff opinion');
+    } finally {
+      await env.DB.prepare(`DELETE FROM admin_users WHERE email = 'Homepage-Review-4@example.test'`).run();
+    }
+  });
+
   it('shortens a long review at a word, without changing its wording', () => {
     const long = 'useful '.repeat(100);
     const short = reviewExcerpt(long);

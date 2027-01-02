@@ -644,8 +644,10 @@ function initLibraryList() {
    */
   function computeDownloadUsageText(asset) {
     if (asset.maxDownloads === null || asset.downloadExpired) return null;
+    if (window.RobayerOwnership.retryOpen(asset)) return window.RobayerOwnership.retryMessage(asset);
     const remaining = asset.downloadsRemaining ?? Math.max(0, asset.maxDownloads - asset.downloadsUsed);
     if (remaining <= 0) return null;
+    if (asset.maxDownloads === 1) return 'You can download this file once.';
     return `${asset.downloadsUsed} of ${asset.maxDownloads} downloads used, ${remaining} remaining.`;
   }
 
@@ -710,8 +712,7 @@ function initLibraryList() {
         body: JSON.stringify({ assetId: asset.assetId }),
       });
       window.location.href = data.downloadUrl;
-      asset.downloadsUsed += 1;
-      if (asset.maxDownloads !== null) asset.downloadsRemaining = Math.max(0, asset.maxDownloads - asset.downloadsUsed);
+      window.RobayerOwnership.recordDownload(asset);
       // Phase 6.1 fix: the displayed "used / remaining" line was never
       // refreshed after a successful download, so it kept showing the
       // pre-download count until the page was reloaded. Reads the exact

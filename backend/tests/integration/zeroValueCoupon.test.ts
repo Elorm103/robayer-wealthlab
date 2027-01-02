@@ -260,7 +260,8 @@ describe('Free Redemption (100% coupon) — zero-value branch', () => {
     expect(afterOne.downloadsUsed).toBe(1);
 
     // Exhaust the product's own real, unmodified download policy (whatever seedTestProduct's default max_downloads is) — force it to exactly 1 remaining, then confirm a further download is denied while view remains available, exactly like entitlementService.test.ts already proves for a paid purchase.
-    await env.DB.prepare('UPDATE deliveries SET max_downloads = 1 WHERE id = ?').bind(deliveryRow.id).run();
+    // The first download is moved past the free-retry hour, so this is a genuine second download.
+    await env.DB.prepare(`UPDATE deliveries SET max_downloads = 1, last_download_at = datetime('now', '-61 minutes') WHERE id = ?`).bind(deliveryRow.id).run();
     const download2 = await generateDownloadPermission(env as any, logger, reference, TEST_ASSET_ID, 'download', accessToken);
     expect(download2.granted).toBe(false);
     if (!download2.granted) expect(download2.reason).toBe('download_limit_reached');

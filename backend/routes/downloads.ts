@@ -40,7 +40,7 @@ const REASON_TO_MESSAGE: Record<RedeemDenialReason, string> = {
   token_not_found: 'This download link is invalid.',
   token_expired: 'This download link has expired. Please request a new one.',
   token_already_used: 'This download link has already been used. Please request a new one.',
-  download_limit_reached: "You've reached the download limit for this purchase. Please contact support if you need help.",
+  download_limit_reached: "You have used the download for this file. You can still read the book any time in My Library. If you need the file again, please contact support.",
   asset_unavailable: 'This file is temporarily unavailable. Please try again later or contact support.',
 };
 

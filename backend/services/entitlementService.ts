@@ -114,12 +114,41 @@ function constantTimeEqual(a: string, b: string): boolean {
   return mismatch === 0;
 }
 
+/**
+ * A download that breaks off halfway must not cost the buyer their only
+ * copy. For this long after a counted download the same file can be
+ * fetched again without being counted. The hour runs from the counted
+ * download, never from a repeat, and the number of repeats is capped, so
+ * the allowance cannot be stretched into unlimited downloads.
+ */
+export const DOWNLOAD_RETRY_MINUTES = 60;
+export const DOWNLOAD_MAX_RETRIES = 3;
+
+/**
+ * SQL condition on a `deliveries` row: is a free repeat still open?
+ * `tokensAllowed` is how many download links may have been used since the
+ * counted download, that download's own link included. The few seconds of
+ * slack cover the link being marked used just before the count is written.
+ */
+function retryOpenSql(tokensAllowed: number): string {
+  return `(downloads_used > 0
+    AND last_download_at > datetime('now', '-${DOWNLOAD_RETRY_MINUTES} minutes')
+    AND (SELECT COUNT(*) FROM download_tokens t
+         WHERE t.delivery_id = deliveries.id AND t.purpose = 'download' AND t.used_at IS NOT NULL
+           AND julianday(t.used_at) >= julianday(deliveries.last_download_at) - 5.0 / 86400) <= ${tokensAllowed})`;
+}
+
+/** Selects when the free repeat ends (ISO time), or NULL when none is open. Asked before a link is used, so one fewer than the redemption check allows. */
+export const DOWNLOAD_RETRY_UNTIL_SQL = `CASE WHEN ${retryOpenSql(DOWNLOAD_MAX_RETRIES)}
+  THEN strftime('%Y-%m-%dT%H:%M:%SZ', last_download_at, '+${DOWNLOAD_RETRY_MINUTES} minutes') END`;
+
 interface DeliveryRow {
   id: number;
   maxDownloads: number | null;
   downloadsUsed: number;
   accessExpiresAt: string | null;
   status: string;
+  downloadRetryUntil: string | null;
 }
 
 /**
@@ -216,7 +245,7 @@ export async function checkEntitlement(
   // never draws from the download count, by product design, so a
   // customer who has exhausted their downloads can still read what
   // they own.
-  if (purpose === 'download' && delivery.maxDownloads !== null && delivery.downloadsUsed >= delivery.maxDownloads) {
+  if (purpose === 'download' && delivery.maxDownloads !== null && delivery.downloadsUsed >= delivery.maxDownloads && delivery.downloadRetryUntil === null) {
     return { granted: false, reason: 'download_limit_reached' };
   }
   // The access window limits how long a purchase can be DOWNLOADED (see
@@ -423,15 +452,21 @@ async function consumeTokenAtomic(env: Env, token: string): Promise<ConsumeToken
  * not revoked, still within its download limit, and still within its
  * access window — all three re-checked fresh, in the UPDATE's WHERE
  * clause itself, the actual enforcement point for every policy this
- * delivery was granted with.
+ * delivery was granted with. A repeat inside the retry hour is let
+ * through without counting and without moving last_download_at, which is
+ * what anchors that hour (SQLite evaluates every SET expression against
+ * the row as it was before the update).
  */
 async function incrementDownloadUsageAtomic(env: Env, deliveryId: number): Promise<DeliveryLocationRow | null> {
+  const isRetry = retryOpenSql(DOWNLOAD_MAX_RETRIES + 1);
   const result = await env.DB.prepare(
     `UPDATE deliveries
-     SET downloads_used = downloads_used + 1, last_download_at = datetime('now'), updated_at = datetime('now')
+     SET downloads_used = CASE WHEN ${isRetry} THEN downloads_used ELSE downloads_used + 1 END,
+         last_download_at = CASE WHEN ${isRetry} THEN last_download_at ELSE datetime('now') END,
+         updated_at = datetime('now')
      WHERE id = ?
        AND status != 'revoked'
-       AND (max_downloads IS NULL OR downloads_used < max_downloads)
+       AND (max_downloads IS NULL OR downloads_used < max_downloads OR ${isRetry})
        AND (access_expires_at IS NULL OR access_expires_at > datetime('now'))`
   )
     .bind(deliveryId)
@@ -483,7 +518,7 @@ async function getVerifiedPurchaseSession(env: Env, purchaseReference: string): 
 
 async function getDelivery(env: Env, purchaseSessionId: number, assetId: string): Promise<DeliveryRow | null> {
   const row = await env.DB.prepare(
-    `SELECT id, max_downloads AS maxDownloads, downloads_used AS downloadsUsed, access_expires_at AS accessExpiresAt, status
+    `SELECT id, max_downloads AS maxDownloads, downloads_used AS downloadsUsed, access_expires_at AS accessExpiresAt, status, ${DOWNLOAD_RETRY_UNTIL_SQL} AS downloadRetryUntil
      FROM deliveries WHERE purchase_session_id = ? AND asset_id = ?`
   )
     .bind(purchaseSessionId, assetId)
