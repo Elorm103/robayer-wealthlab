@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="/css/layout.css?v=a6fb0c7359">
   <link rel="stylesheet" href="/css/components.css?v=0ba26e4b29">
   <link rel="stylesheet" href="/css/utilities.css?v=406dfe7300">
+  <link rel="stylesheet" href="/css/my-library.css?v=f59b9538c3">
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -32,7 +33,7 @@
 
   <main id="main-content">
     <section class="section--tight">
-      <div class="container content-column">
+      <div class="container my-library">
         <!-- Version 3.3 Milestone M5C (Activation, Analytics and
              Customer Reconciliation) — populated only on a customer's
              first-ever session, see js/components/dashboard-activation.js. -->
@@ -48,8 +49,7 @@
              library-list.js to a real, computed count once purchases
              load — one element, never a duplicate header. -->
         <header class="library-welcome" data-library-welcome-header>
-          <span class="eyebrow">My Library</span>
-          <h1 class="library-welcome__heading">Your WealthLab</h1>
+          <h1 class="library-welcome__heading">My Library</h1>
           <p class="library-welcome__sub text-secondary" data-library-welcome-sub>Everything you own, in one place.</p>
         </header>
 
@@ -101,8 +101,8 @@
                a different real data source, GET /api/customer/bookmarks. -->
           <div class="library-filter-tabs" role="group" aria-label="Filter your library" data-library-filter-tabs hidden>
             <button type="button" class="library-filter-tab library-filter-tab--active" data-library-filter="all" aria-pressed="true">All</button>
-            <button type="button" class="library-filter-tab" data-library-filter="reading" aria-pressed="false">Currently Reading</button>
-            <button type="button" class="library-filter-tab" data-library-filter="completed" aria-pressed="false">Completed</button>
+            <button type="button" class="library-filter-tab" data-library-filter="reading" aria-pressed="false">Reading</button>
+            <button type="button" class="library-filter-tab" data-library-filter="completed" aria-pressed="false">Finished</button>
             <button type="button" class="library-filter-tab" data-library-filter="bookmarks" aria-pressed="false">Bookmarks</button>
           </div>
 
@@ -112,7 +112,7 @@
           <div class="library-toolbar" data-library-toolbar hidden>
             <div class="field library-toolbar__search">
               <label for="library-search" class="sr-only">Search your library</label>
-              <input type="search" id="library-search" class="field__input" data-library-search placeholder="Search your library by title">
+              <input type="search" id="library-search" class="field__input" data-library-search placeholder="Search your books">
             </div>
             <div class="library-toolbar__sort">
               <label for="library-sort" class="text-small text-secondary">Sort by</label>
@@ -222,9 +222,10 @@
   <script src="/js/components/dashboard-shell.js?v=1adee757af"></script>
   <script src="/js/components/dashboard-activation.js?v=d3d079d10a"></script>
   <script src="/js/components/ownership-helpers.js?v=e4bfbeb89f"></script>
+  <script src="/js/components/book-editions.js?v=05d0ca840f"></script>
   <script src="/js/components/library-data.js?v=69e24f8164"></script>
-  <script src="/js/components/library-list.js?v=7f55c4a267"></script>
-  <script src="/js/components/library-continue-reading.js?v=d5041d16a5"></script>
+  <script src="/js/components/library-list.js?v=b0a18c3d8b"></script>
+  <script src="/js/components/library-continue-reading.js?v=5b6f783be8"></script>
   <script src="/js/components/library-ai-entry.js?v=afcd5e99ed"></script>
   <script src="/js/components/library-learning-stats.js?v=02a0607b10"></script>
   <script src="/js/components/library-recommendations.js?v=d6cb927f49"></script>

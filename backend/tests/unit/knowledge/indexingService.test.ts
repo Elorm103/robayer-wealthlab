@@ -71,6 +71,7 @@ async function getPendingDocument() {
 
 describe('indexingService', () => {
   beforeEach(async () => {
+    await env.DB.exec('DELETE FROM customer_ai_message_citations');
     await env.DB.exec('DELETE FROM knowledge_chunks');
     await env.DB.exec('DELETE FROM knowledge_faqs');
     await env.DB.exec('DELETE FROM knowledge_indexing_dead_letters');
@@ -258,6 +259,33 @@ describe('indexingService', () => {
         const still = await testEnv.KNOWLEDGE_INDEX.getByIds([oldId]);
         expect(still).toHaveLength(0);
       }
+    });
+
+    it('re-indexes a changed document whose old chunks were already quoted in an assistant answer, keeping the citation', async () => {
+      await seedPublishedBlogPost('quoted-post', '<p>Original content about savings.</p>');
+      const testEnv = envWithFakeVectorize();
+
+      const plan1 = await planIncrementalIndex(testEnv, logger, null);
+      const pending1 = await getPendingDocument();
+      await processIndexingQueueBatch(testEnv, logger, [await buildBlogPostMessage(plan1.runId, pending1!.id, pending1!.content_hash, false)]);
+
+      const oldChunk = await env.DB.prepare(`SELECT id FROM knowledge_chunks WHERE document_id = ?`).bind(pending1!.id).first<{ id: number }>();
+      const message = await env.DB.prepare(`INSERT INTO customer_ai_messages (session_id, question_text, answer_text, status, confidence_tier, total_latency_ms) VALUES ('s1', 'q', 'a', 'answered', 'high', 1)`).run();
+      const messageId = Number(message.meta.last_row_id);
+      await env.DB.prepare(`INSERT INTO customer_ai_message_citations (message_id, document_id, chunk_id, score, rank) VALUES (?, ?, ?, 0.9, 1)`).bind(messageId, pending1!.id, oldChunk!.id).run();
+
+      await env.DB.prepare(`UPDATE blog_posts SET body = '<p>Updated content with the new 2027 limits.</p>' WHERE slug = 'quoted-post'`).run();
+      await queueSitemapResponse(env as any, EMPTY_SITEMAP);
+      const plan2 = await planIncrementalIndex(testEnv, logger, null);
+      const pending2 = await getPendingDocument();
+      await processIndexingQueueBatch(testEnv, logger, [await buildBlogPostMessage(plan2.runId, pending2!.id, pending2!.content_hash, true)]);
+
+      const doc = await env.DB.prepare(`SELECT status FROM knowledge_documents WHERE id = ?`).bind(pending1!.id).first<{ status: string }>();
+      expect(doc!.status).toBe('indexed');
+      const chunks = (await env.DB.prepare(`SELECT chunk_text FROM knowledge_chunks WHERE document_id = ?`).bind(pending1!.id).all<{ chunk_text: string }>()).results;
+      expect(chunks.map((c) => c.chunk_text).join(' ')).toContain('new 2027 limits');
+      const citation = await env.DB.prepare(`SELECT document_id, chunk_id FROM customer_ai_message_citations WHERE message_id = ?`).bind(messageId).first<{ document_id: number; chunk_id: number | null }>();
+      expect(citation).toEqual({ document_id: pending1!.id, chunk_id: null });
     });
 
     it('full rebuild re-enqueues a document even when its content is unchanged', async () => {

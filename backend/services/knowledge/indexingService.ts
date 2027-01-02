@@ -388,6 +388,12 @@ async function writeDocumentIndexedState(
 ): Promise<void> {
   await withD1ForeignKeyRetry(logger, 'writeDocumentIndexedState', () =>
     env.DB.batch([
+      // customer_ai_message_citations.chunk_id references
+      // knowledge_chunks(id), so once the assistant has quoted a chunk,
+      // deleting it fails the whole batch with a foreign key error that
+      // no retry can fix. Release the (nullable) chunk reference first;
+      // the citation row keeps its message, document, score and rank.
+      env.DB.prepare(`UPDATE customer_ai_message_citations SET chunk_id = NULL WHERE chunk_id IN (SELECT id FROM knowledge_chunks WHERE document_id = ?)`).bind(documentId),
       env.DB.prepare(`DELETE FROM knowledge_chunks WHERE document_id = ?`).bind(documentId),
       ...chunks.map((chunk, i) =>
         env.DB.prepare(`INSERT INTO knowledge_chunks (document_id, chunk_index, chunk_text, chunk_tokens, vector_id, embedding_model) VALUES (?, ?, ?, ?, ?, ?)`).bind(

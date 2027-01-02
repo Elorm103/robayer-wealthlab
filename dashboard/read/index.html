@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
   <title>Reading | Robayer WealthLab</title>
   <meta name="description" content="Read your Robayer WealthLab resource in the browser.">
@@ -22,6 +22,8 @@
   <link rel="stylesheet" href="/css/layout.css?v=a6fb0c7359">
   <link rel="stylesheet" href="/css/components.css?v=0ba26e4b29">
   <link rel="stylesheet" href="/css/utilities.css?v=406dfe7300">
+  <link rel="stylesheet" href="/css/my-library.css?v=f59b9538c3">
+  <link rel="stylesheet" href="/css/reading-room.css?v=fcb7b0e4b2">
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -31,270 +33,238 @@
 
   <main id="main-content">
     <section class="section--tight">
-      <!-- Phase 9A (Reader Readability) — deliberately `.container`
-           alone, not `.content-column` (680px, sized for prose text
-           columns, not a full document page image). This page's own
-           reader-shell/canvas now use the site's full 1200px container
-           width so the page itself, not the surrounding chrome, is
-           what dominates the layout. -->
       <div class="container">
-        <!-- Digital Library Phase 7A (Personal Learning Library,
-             Reader Foundation) — the in-app reader. Query-string
-             addressed (?ref=...&assetId=...), same progressive-
-             enhancement pattern checkout/callback/index.html already
-             uses, since /dashboard/* is static-hosted with no
-             server-side dynamic routing. All real content — the
-             purchase's title/topic, the asset's file type, the actual
-             file bytes — is re-fetched and re-authorized here, never
-             trusted from the query string beyond which resource to
-             open. js/components/library-reader.js drives everything
-             below. -->
+        <!-- In-app reader, addressed by query string (?ref=...&assetId=...).
+             Everything real (title, file type, the file itself) is fetched
+             and re-authorised by js/components/library-reader.js; the
+             address only says which book to open. This plain page is what
+             shows while the account is checked, and if something goes
+             wrong. The book itself opens in the full-screen room below. -->
         <a href="/dashboard/" class="reader-back-link">&larr; Back to My Library</a>
+        <p data-reader-loading class="text-secondary">Opening your book&hellip;</p>
+        <p data-reader-error class="alert alert--error" role="alert" hidden></p>
+        <h1 class="sr-only" data-reader-title>Reading</h1>
+        <div class="reader-unsupported" data-reader-unsupported hidden>
+          <p class="text-secondary mb-3">In-browser reading isn't available yet for this file type. You can still download it below. This does use one of your downloads.</p>
+          <button type="button" class="btn btn--accent" data-reader-fallback-download>Download instead</button>
+        </div>
+      </div>
+    </section>
 
-        <p data-reader-loading class="text-secondary">Opening your resource&hellip;</p>
+    <!-- The Reading Room: css/reading-room.css + js/components/reader-room.js.
+         Kept outside .container/.section so nothing above it can trap the
+         full-screen (position: fixed) layout. -->
+    <div data-reader-root hidden>
+      <div class="reader-shell rr" data-reader-shell hidden>
 
-        <div data-reader-root hidden>
-          <header class="reader-header">
-            <span class="eyebrow" data-reader-topic hidden></span>
-            <h1 class="reader-header__title" data-reader-title></h1>
-            <!-- Phase 4 (production-readiness pass) — a customer who
-                 owns this book in more than one format previously had
-                 to leave the reader and go back to My Library to
-                 switch formats (Read PDF / Read EPUB only ever lived
-                 as separate library-card buttons pointing at two
-                 different reader URLs). This lets them switch without
-                 leaving the page they're already reading in. Hidden
-                 whenever only one format is owned - never a dead
-                 control offering a choice that doesn't exist. -->
-            <div class="reader-header__format-switch" data-reader-format-switch hidden></div>
-            <!-- A genuine gap this phase closes: finishing a book inside
-                 the reader previously had no path to reviewing it
-                 without a trip back to the book's own public page.
-                 Populated once the purchase/product slug are known;
-                 wording ("Write a Review" / "Edit Review") is decided
-                 client-side from the same reviewed-products signal
-                 library-list.js already uses - purely a link, no new
-                 review logic. -->
-            <a class="btn btn--secondary reader-header__review-link" data-reader-review-link hidden>Write a Review</a>
-          </header>
+        <div class="rr-splash" data-rr-splash role="status">
+          <img data-rr-splash-cover alt="" hidden>
+          <p class="rr-splash__title" data-rr-splash-title></p>
+          <div class="rr-splash__track" aria-hidden="true"><i data-rr-splash-fill></i></div>
+          <p data-rr-splash-text>Opening your book&hellip;</p>
+        </div>
 
-          <div class="reader-shell" data-reader-shell hidden>
-            <!-- Digital Library Phase 7B — shown only when a saved,
-                 in-progress position exists for this resource; never
-                 present on a genuinely first-time open. Resuming
-                 happens automatically (never a forced restart), this
-                 banner exists purely so it's never a silent, unexplained
-                 jump — "Start from the beginning" is always right here
-                 if that's what the customer actually wants. -->
-            <div class="reader-resume-banner" data-reader-resume-banner hidden role="status">
-              <span data-reader-resume-text></span>
-              <button type="button" class="btn btn--secondary reader-resume-banner__btn" data-reader-resume-restart>Start from the beginning</button>
-            </div>
-            <div class="reader-toolbar" data-reader-toolbar>
-              <div class="reader-toolbar__nav">
-                <button type="button" class="btn btn--secondary reader-toolbar__btn" data-reader-prev-page aria-label="Previous page">&larr;</button>
-                <button type="button" class="reader-toolbar__page-indicator" data-reader-page-indicator>Page 1 of 1</button>
-                <button type="button" class="btn btn--secondary reader-toolbar__btn" data-reader-next-page aria-label="Next page">&rarr;</button>
-              </div>
-              <div class="reader-toolbar__zoom">
-                <!-- Phase 9C.5 — same buttons PDF already uses for
-                     zoom; for an EPUB, library-reader.js repoints them
-                     at font-size steps instead (see setEpubFontSize())
-                     rather than adding a second, format-specific pair
-                     of buttons for what is the same user intent
-                     ("make the text bigger/smaller") either way. -->
-                <button type="button" class="btn btn--secondary reader-toolbar__btn" data-reader-zoom-out aria-label="Zoom out">&minus;</button>
-                <button type="button" class="btn btn--secondary reader-toolbar__btn" data-reader-zoom-in aria-label="Zoom in">+</button>
-                <!-- Phase 9C.5 (EPUB reader) — hidden until an EPUB is
-                     confirmed open (PDF has no chapter list or
-                     in-book search of its own yet); see
-                     openEpubReadSession()'s toolbar wiring. -->
-                <button type="button" class="btn btn--secondary reader-toolbar__btn" data-reader-toc-trigger aria-label="Table of contents" hidden>&#9776;</button>
-                <button type="button" class="btn btn--secondary reader-toolbar__btn" data-reader-search-trigger aria-label="Search this book" hidden>&#128269;</button>
-                <!-- Digital Library Phase 7C (AI Reading Assistant).
-                     Hidden until js/components/library-ai-panel.js
-                     confirms this specific resource is PDF (the only
-                     format the assistant supports, matching the
-                     reader itself) — never shown as a dead affordance
-                     for an unsupported resource. aria-label carries the
-                     full "Ask Robayer AI" name at every width, even on
-                     mobile where components.css hides the visible
-                     label text to save row space — the branding stays;
-                     only its redundant-with-the-label visible copy is
-                     dropped on the narrowest screens. -->
-                <button type="button" class="btn btn--accent reader-toolbar__ai-trigger" data-ai-panel-trigger aria-label="Ask Robayer AI" hidden>
-                  <span aria-hidden="true">&#10022;</span><span class="reader-toolbar__ai-label">Ask Robayer AI</span>
-                </button>
-                <!-- Mobile toolbar restructuring (blank-canvas fix
-                     phase) — see library-reader.js's wireMoreMenu() for
-                     the full reasoning and the real per-breakpoint
-                     measurements behind this. Above 640px this panel is
-                     plain, always-visible toolbar content (no trigger,
-                     no popover — components.css's default
-                     `display:contents` on .reader-toolbar__more-panel);
-                     only at 640px and below does it become an actual
-                     anchored "More actions" popover. -->
-                <div class="reader-toolbar__more" data-reader-more-menu>
-                  <button type="button" class="btn btn--secondary reader-toolbar__btn reader-toolbar__more-trigger" data-reader-more-trigger aria-haspopup="true" aria-expanded="false" aria-label="More actions" hidden>&#8942;</button>
-                  <div class="reader-toolbar__more-panel" data-reader-more-panel role="menu" aria-label="More actions">
-                    <!-- Digital Library 2.0 (Bookmarks) — unlike
-                         TOC/search, these work for BOTH formats (a
-                         bookmark is just a position + optional label;
-                         PDF supplies a page number, EPUB a CFI — see
-                         library-reader.js's wireBookmarkControls()), so
-                         they start hidden and are revealed once either
-                         reader path is ready, the same "never a dead
-                         affordance" rule TOC/search already follow. -->
-                    <button type="button" class="reader-toolbar__more-item" data-reader-bookmark-add role="menuitem" hidden><span aria-hidden="true">&#128278;</span> Bookmark this page</button>
-                    <button type="button" class="reader-toolbar__more-item" data-reader-bookmarks-trigger role="menuitem" hidden><span aria-hidden="true">&#128209;</span> My bookmarks</button>
-                  </div>
-                </div>
-              </div>
-            </div>
+        <button type="button" class="rr-running" data-rr-running aria-label="Show or hide the reading controls"><span data-rr-running-text></span></button>
 
-            <div class="reader-progress-track" aria-hidden="true">
-              <div class="reader-progress-track__fill" data-reader-progress-fill></div>
-            </div>
-
-            <div class="reader-canvas-wrap" data-reader-canvas-wrap tabindex="0">
-              <canvas data-reader-canvas></canvas>
-              <!-- Blank-canvas fix — a true render-failure fallback, not
-                   a mask: only ever shown when a queued epub.js
-                   operation genuinely rejects (library-reader.js's
-                   queueEpubOperation()), and hidden again the moment any
-                   later operation succeeds or a real relocation fires.
-                   EPUB-only; the PDF path has no equivalent in-place
-                   recovery for this reader to offer. -->
-              <div class="reader-render-error" data-reader-epub-render-error hidden role="alert">
-                <p class="reader-render-error__message">This page could not be rendered. Try again.</p>
-                <button type="button" class="btn btn--secondary" data-reader-epub-retry>Retry</button>
-              </div>
-            </div>
+        <div class="reader-canvas-wrap rr-stage" data-reader-canvas-wrap tabindex="0" aria-label="Book page">
+          <canvas data-reader-canvas></canvas>
+          <!-- Only shown when a page genuinely fails to draw (EPUB); hidden
+               again as soon as any later page succeeds. -->
+          <div class="reader-render-error" data-reader-epub-render-error hidden role="alert">
+            <p class="reader-render-error__message">This page could not be shown. Please try again.</p>
+            <button type="button" class="btn btn--secondary" data-reader-epub-retry>Try again</button>
           </div>
+        </div>
+        <!-- Taps and swipes land here. Some phones do not pass touches out of
+             the book's own frame, so they are caught just above it. -->
+        <div class="rr-gestures" data-rr-gestures aria-hidden="true" hidden></div>
 
-          <!-- Phase 9C.5 (EPUB reader) — TOC and search share one
-               drawer treatment (.reader-drawer, css/components.css),
-               the exact same side-panel/bottom-sheet pattern
-               .ai-panel already established; only one drawer is ever
-               open at a time, so one shared backdrop covers both. -->
-          <div class="reader-drawer-backdrop" data-reader-drawer-backdrop hidden></div>
-          <aside class="reader-drawer" data-reader-toc-panel hidden aria-label="Table of contents" role="dialog" aria-modal="true">
-            <header class="reader-drawer__header">
-              <h2 class="reader-drawer__title">Contents</h2>
-              <button type="button" class="reader-drawer__close" data-reader-toc-close aria-label="Close table of contents">&times;</button>
-            </header>
-            <nav class="reader-drawer__body" data-reader-toc-list aria-label="Chapters"></nav>
-          </aside>
-          <aside class="reader-drawer" data-reader-search-panel hidden aria-label="Search this book" role="dialog" aria-modal="true">
-            <header class="reader-drawer__header">
-              <h2 class="reader-drawer__title">Search</h2>
-              <button type="button" class="reader-drawer__close" data-reader-search-close aria-label="Close search">&times;</button>
-            </header>
-            <form class="reader-search__form" data-reader-search-form>
-              <label for="reader-search-input" class="sr-only">Search this book</label>
-              <input type="search" id="reader-search-input" class="field__input" data-reader-search-input placeholder="Search this book…" maxlength="200">
-              <button type="submit" class="btn btn--accent" data-reader-search-submit>Search</button>
-            </form>
-            <p class="reader-search__status text-small text-muted" data-reader-search-status></p>
-            <div class="reader-drawer__body" data-reader-search-results></div>
-          </aside>
-          <aside class="reader-drawer" data-reader-bookmarks-panel hidden aria-label="My bookmarks for this book" role="dialog" aria-modal="true">
-            <header class="reader-drawer__header">
-              <h2 class="reader-drawer__title">Bookmarks</h2>
-              <button type="button" class="reader-drawer__close" data-reader-bookmarks-close aria-label="Close bookmarks">&times;</button>
-            </header>
-            <p class="reader-search__status text-small text-muted" data-reader-bookmarks-empty>No bookmarks yet. Use the bookmark button in the toolbar to save a position.</p>
-            <div class="reader-drawer__body" data-reader-bookmarks-list></div>
-          </aside>
+        <div class="rr-foot" data-rr-foot aria-hidden="true"><span data-rr-foot-left></span><span data-rr-foot-right></span></div>
+        <div class="rr-hint" aria-hidden="true"><span>Tap here to go back</span><span>Tap the middle for the menu</span><span>Tap here for the next page</span></div>
 
-          <!-- Digital Library Phase 7C (AI Reading Assistant). A side
-               panel on desktop, a bottom sheet on mobile (same
-               markup, css/components.css handles the responsive
-               difference) — see js/components/library-ai-panel.js.
-               Never rendered as a floating site-wide widget; only
-               ever reachable from inside an active reading session,
-               and always about the specific resource currently open. -->
-          <div class="ai-panel-backdrop" data-ai-panel-backdrop hidden></div>
-          <aside class="ai-panel" data-ai-panel hidden aria-label="Robayer AI Reading Assistant" role="dialog" aria-modal="true">
-            <header class="ai-panel__header">
-              <h2 class="ai-panel__title"><span aria-hidden="true">&#10022;</span> Robayer AI</h2>
-              <button type="button" class="ai-panel__close" data-ai-panel-close aria-label="Close AI Reading Assistant">&times;</button>
-            </header>
-            <p class="ai-panel__subtitle text-small text-muted" data-ai-panel-subtitle></p>
+        <header class="rr-bar rr-bar--top" data-reader-toolbar>
+          <a class="rr-icon" href="/dashboard/" aria-label="Back to My Library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+          <p class="rr-bar__title mb-0" data-rr-bar-title></p>
+          <button type="button" class="rr-icon" data-reader-bookmark-add aria-label="Bookmark this page" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z"/></svg></button>
+          <button type="button" class="rr-icon rr-icon--aa" data-rr-open="comfort" aria-label="Text and page settings"><span aria-hidden="true">Aa</span></button>
+          <button type="button" class="rr-icon" data-rr-open="options" aria-label="Book options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></button>
+        </header>
 
-            <div class="ai-panel__modes" data-ai-panel-modes>
-              <button type="button" class="ai-mode-chip" data-ai-mode="explain">Explain</button>
-              <button type="button" class="ai-mode-chip" data-ai-mode="summarize">Summarize</button>
-              <button type="button" class="ai-mode-chip" data-ai-mode="teach">Teach Me</button>
-              <button type="button" class="ai-mode-chip" data-ai-mode="example">Example</button>
-              <button type="button" class="ai-mode-chip" data-ai-mode="quiz">Quiz Me</button>
-              <button type="button" class="ai-mode-chip" data-ai-mode="key_takeaways">Key Takeaways</button>
-            </div>
-
-            <div class="ai-panel__thread" data-ai-panel-thread aria-live="polite">
-              <p class="ai-panel__empty-state text-small text-muted" data-ai-panel-empty>
-                Ask about the chapter you're reading — summarize it, explain it simply, quiz yourself, or ask how it applies to Ghana or the wider Robayer WealthLab library. Grounded in this book first; anything beyond it is always clearly labeled.
-              </p>
-            </div>
-
-            <p class="ai-panel__error alert alert--error" role="alert" data-ai-panel-error hidden></p>
-
-            <form class="ai-panel__composer" data-ai-panel-form>
-              <label for="ai-panel-input" class="sr-only">Ask Robayer AI a question about this book</label>
-              <textarea id="ai-panel-input" class="field__input ai-panel__input" data-ai-panel-input rows="2" placeholder="Ask anything about this book…" maxlength="500"></textarea>
-              <button type="submit" class="btn btn--accent ai-panel__send" data-ai-panel-send>Ask</button>
-            </form>
-          </aside>
-
-          <!-- Digital Library 2.0 Phase H (Interactive Learning
-               Experience) — Quick Checks and Action boxes. Reuses the
-               same .reader-drawer-backdrop as the TOC/search/bookmark
-               drawers above (same fade, same z-index), a centered
-               card of its own rather than a side drawer. See
-               js/components/library-learning.js. -->
-          <div class="reader-drawer-backdrop" data-learning-backdrop hidden></div>
-          <div class="learning-overlay" data-learning-overlay hidden role="dialog" aria-modal="true" aria-labelledby="learning-overlay-prompt">
-            <div class="learning-overlay__card">
-              <button type="button" class="learning-overlay__close" data-learning-close aria-label="Close">&times;</button>
-
-              <div data-learning-quick-check hidden>
-                <span class="learning-overlay__eyebrow">🧠 Quick Check</span>
-                <p class="learning-overlay__prompt" id="learning-overlay-prompt" data-learning-prompt></p>
-                <div class="learning-overlay__choices" data-learning-choices role="radiogroup" aria-label="Answer choices"></div>
-                <button type="button" class="btn btn--accent learning-overlay__submit" data-learning-check-answer disabled>Check Answer</button>
-                <div class="learning-overlay__feedback" data-learning-feedback hidden role="status">
-                  <p class="learning-overlay__feedback-verdict" data-learning-feedback-verdict></p>
-                  <p class="learning-overlay__feedback-explanation" data-learning-feedback-explanation></p>
-                  <button type="button" class="btn btn--secondary" data-learning-continue>Continue Reading</button>
-                </div>
-              </div>
-
-              <div data-learning-action hidden>
-                <span class="learning-overlay__eyebrow">💡 Put It Into Action</span>
-                <p class="learning-overlay__prompt" data-learning-action-prompt></p>
-                <p class="learning-overlay__action-label" data-learning-action-label></p>
-                <div class="learning-overlay__actions">
-                  <button type="button" class="btn btn--accent" data-learning-action-done>&check; Done</button>
-                  <button type="button" class="btn btn--secondary" data-learning-action-skip>Continue Reading</button>
-                </div>
-              </div>
-            </div>
+        <footer class="rr-bar rr-bar--bottom">
+          <div class="rr-where">
+            <span class="rr-where__chapter" data-rr-chapter></span>
+            <span class="rr-where__minutes" data-rr-minutes></span>
           </div>
+          <div class="rr-scrub">
+            <button type="button" class="rr-icon" data-reader-prev-page aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <input type="range" class="rr-slider" data-rr-slider min="0" max="1000" value="0" disabled aria-label="Place in the book">
+            <button type="button" class="rr-icon" data-reader-next-page aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          </div>
+          <div class="rr-tabs">
+            <button type="button" class="rr-tab" data-reader-toc-trigger hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Contents</button>
+            <button type="button" class="rr-tab" data-reader-search-trigger hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Search</button>
+            <button type="button" class="rr-tab" data-reader-bookmarks-trigger hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h10v14l-3-2.4M5 7h10v14l-5-4-5 4z"/></svg>Bookmarks</button>
+            <button type="button" class="rr-tab" data-ai-panel-trigger aria-label="Ask Robayer AI about this book" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10.500l-5.600 1.9L12 18l-1.900-5.600L4.500 10.500l5.600-1.900zM19 16v4M17 18h4"/></svg>Ask AI</button>
+          </div>
+        </footer>
 
-          <!-- Format not yet supported by the in-app reader (Phase 7A
-               ships PDF only — see the approved Phase 7 sequence).
-               Never silently falls back to a forced download disguised
-               as "reading"; says so plainly and offers the real,
-               unchanged Download action instead. -->
-          <div class="reader-unsupported" data-reader-unsupported hidden>
-            <p class="text-secondary mb-3">In-browser reading isn't available yet for this file type. You can still download it below — this does use one of your downloads.</p>
-            <button type="button" class="btn btn--accent" data-reader-fallback-download>Download instead</button>
+        <div class="rr-toast" data-rr-toast role="status"><span data-rr-toast-text></span><button type="button" data-rr-toast-action hidden></button></div>
+      </div>
+
+      <div class="rr-sheet-backdrop" data-rr-sheet-backdrop hidden></div>
+      <section class="rr-sheet" data-rr-comfort data-rr-sheet role="dialog" aria-label="Text and page settings" hidden>
+        <div class="rr-pages" role="group" aria-label="Page colour">
+          <button type="button" class="rr-page rr-page--white" data-rr-pref="theme" data-rr-value="white"><i aria-hidden="true">Aa</i>White</button>
+          <button type="button" class="rr-page rr-page--paper" data-rr-pref="theme" data-rr-value="paper"><i aria-hidden="true">Aa</i>Paper</button>
+          <button type="button" class="rr-page rr-page--sepia" data-rr-pref="theme" data-rr-value="sepia"><i aria-hidden="true">Aa</i>Sepia</button>
+          <button type="button" class="rr-page rr-page--night" data-rr-pref="theme" data-rr-value="night"><i aria-hidden="true">Aa</i>Night</button>
+        </div>
+        <div class="rr-size" role="group" aria-label="Size">
+          <button type="button" data-reader-zoom-out aria-label="Smaller">A</button>
+          <span data-rr-size-label aria-live="polite"></span>
+          <button type="button" data-reader-zoom-in aria-label="Larger">A</button>
+        </div>
+        <div class="rr-rows">
+          <div class="rr-row rr-row--text" role="group" aria-label="Lettering"><span>Lettering</span><div class="rr-choice">
+            <button type="button" data-rr-pref="font" data-rr-value="serif">Book</button>
+            <button type="button" data-rr-pref="font" data-rr-value="sans">Plain</button>
+          </div></div>
+          <div class="rr-row rr-row--text" role="group" aria-label="Line spacing"><span>Lines</span><div class="rr-choice">
+            <button type="button" data-rr-pref="leading" data-rr-value="tight">Close</button>
+            <button type="button" data-rr-pref="leading" data-rr-value="normal">Normal</button>
+            <button type="button" data-rr-pref="leading" data-rr-value="airy">Airy</button>
+          </div></div>
+          <div class="rr-row rr-row--text" role="group" aria-label="Side margins"><span>Margins</span><div class="rr-choice">
+            <button type="button" data-rr-pref="margin" data-rr-value="narrow">Slim</button>
+            <button type="button" data-rr-pref="margin" data-rr-value="normal">Normal</button>
+            <button type="button" data-rr-pref="margin" data-rr-value="wide">Wide</button>
+          </div></div>
+          <div class="rr-row rr-row--text" role="group" aria-label="How pages move"><span>Movement</span><div class="rr-choice">
+            <button type="button" data-rr-pref="flow" data-rr-value="paged">Turn pages</button>
+            <button type="button" data-rr-pref="flow" data-rr-value="scroll">Scroll</button>
+          </div></div>
+        </div>
+      </section>
+
+      <section class="rr-sheet" data-rr-options data-rr-sheet role="dialog" aria-label="Book options" hidden>
+        <div class="rr-editions" hidden><h3>Read this book as</h3><div data-rr-editions></div></div>
+        <div class="rr-list">
+          <button type="button" data-rr-restart><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.600-5.900L4 8.500M4 4v4.500h4.500"/></svg>Start from the beginning</button>
+          <button type="button" data-rr-fullscreen hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span data-rr-label>Full screen</span></button>
+          <a data-reader-review-link hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l2.500 5.200 5.700.8-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.8z"/></svg><span data-rr-review-label>Write a review</span></a>
+          <a href="/dashboard/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M9 4v16M13 5l5 14.500"/></svg>My Library</a>
+        </div>
+      </section>
+
+      <div class="rr-figure" data-rr-figure role="dialog" aria-modal="true" aria-label="Picture" hidden>
+        <img data-rr-figure-img alt="">
+        <button type="button" class="rr-icon" aria-label="Close picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+
+    <div class="reader-drawer-backdrop" data-reader-drawer-backdrop hidden></div>
+    <aside class="reader-drawer" data-reader-toc-panel hidden aria-label="Table of contents" role="dialog" aria-modal="true">
+      <header class="reader-drawer__header">
+        <h2 class="reader-drawer__title">Contents</h2>
+        <button type="button" class="reader-drawer__close" data-reader-toc-close aria-label="Close table of contents">&times;</button>
+      </header>
+      <nav class="reader-drawer__body" data-reader-toc-list aria-label="Chapters"></nav>
+    </aside>
+    <aside class="reader-drawer" data-reader-search-panel hidden aria-label="Search this book" role="dialog" aria-modal="true">
+      <header class="reader-drawer__header">
+        <h2 class="reader-drawer__title">Search</h2>
+        <button type="button" class="reader-drawer__close" data-reader-search-close aria-label="Close search">&times;</button>
+      </header>
+      <form class="reader-search__form" data-reader-search-form>
+        <label for="reader-search-input" class="sr-only">Search this book</label>
+        <input type="search" id="reader-search-input" class="field__input" data-reader-search-input placeholder="Search this book…" maxlength="200">
+        <button type="submit" class="btn btn--accent" data-reader-search-submit>Search</button>
+      </form>
+      <p class="reader-search__status text-small text-muted" data-reader-search-status></p>
+      <div class="reader-drawer__body" data-reader-search-results></div>
+    </aside>
+    <aside class="reader-drawer" data-reader-bookmarks-panel hidden aria-label="My bookmarks for this book" role="dialog" aria-modal="true">
+      <header class="reader-drawer__header">
+        <h2 class="reader-drawer__title">Bookmarks</h2>
+        <button type="button" class="reader-drawer__close" data-reader-bookmarks-close aria-label="Close bookmarks">&times;</button>
+      </header>
+      <p class="reader-search__status text-small text-muted" data-reader-bookmarks-empty>No bookmarks yet. Tap the ribbon at the top of the page to save your place.</p>
+      <div class="reader-drawer__body" data-reader-bookmarks-list></div>
+    </aside>
+
+    <!-- Digital Library Phase 7C (AI Reading Assistant). A side
+         panel on desktop, a bottom sheet on mobile (same
+         markup, css/components.css handles the responsive
+         difference) — see js/components/library-ai-panel.js.
+         Never rendered as a floating site-wide widget; only
+         ever reachable from inside an active reading session,
+         and always about the specific resource currently open. -->
+    <div class="ai-panel-backdrop" data-ai-panel-backdrop hidden></div>
+    <aside class="ai-panel" data-ai-panel hidden aria-label="Robayer AI Reading Assistant" role="dialog" aria-modal="true">
+      <header class="ai-panel__header">
+        <h2 class="ai-panel__title"><span aria-hidden="true">&#10022;</span> Robayer AI</h2>
+        <button type="button" class="ai-panel__close" data-ai-panel-close aria-label="Close AI Reading Assistant">&times;</button>
+      </header>
+      <p class="ai-panel__subtitle text-small text-muted" data-ai-panel-subtitle></p>
+
+      <div class="ai-panel__modes" data-ai-panel-modes>
+        <button type="button" class="ai-mode-chip" data-ai-mode="explain">Explain</button>
+        <button type="button" class="ai-mode-chip" data-ai-mode="summarize">Summarize</button>
+        <button type="button" class="ai-mode-chip" data-ai-mode="teach">Teach Me</button>
+        <button type="button" class="ai-mode-chip" data-ai-mode="example">Example</button>
+        <button type="button" class="ai-mode-chip" data-ai-mode="quiz">Quiz Me</button>
+        <button type="button" class="ai-mode-chip" data-ai-mode="key_takeaways">Key Takeaways</button>
+      </div>
+
+      <div class="ai-panel__thread" data-ai-panel-thread aria-live="polite">
+        <p class="ai-panel__empty-state text-small text-muted" data-ai-panel-empty>
+          Ask about the chapter you're reading — summarize it, explain it simply, quiz yourself, or ask how it applies to Ghana or the wider Robayer WealthLab library. Grounded in this book first; anything beyond it is always clearly labeled.
+        </p>
+      </div>
+
+      <p class="ai-panel__error alert alert--error" role="alert" data-ai-panel-error hidden></p>
+
+      <form class="ai-panel__composer" data-ai-panel-form>
+        <label for="ai-panel-input" class="sr-only">Ask Robayer AI a question about this book</label>
+        <textarea id="ai-panel-input" class="field__input ai-panel__input" data-ai-panel-input rows="2" placeholder="Ask anything about this book…" maxlength="500"></textarea>
+        <button type="submit" class="btn btn--accent ai-panel__send" data-ai-panel-send>Ask</button>
+      </form>
+    </aside>
+
+    <!-- Digital Library 2.0 Phase H (Interactive Learning
+         Experience) — Quick Checks and Action boxes. Reuses the
+         same .reader-drawer-backdrop as the TOC/search/bookmark
+         drawers above (same fade, same z-index), a centered
+         card of its own rather than a side drawer. See
+         js/components/library-learning.js. -->
+    <div class="reader-drawer-backdrop" data-learning-backdrop hidden></div>
+    <div class="learning-overlay" data-learning-overlay hidden role="dialog" aria-modal="true" aria-labelledby="learning-overlay-prompt">
+      <div class="learning-overlay__card">
+        <button type="button" class="learning-overlay__close" data-learning-close aria-label="Close">&times;</button>
+
+        <div data-learning-quick-check hidden>
+          <span class="learning-overlay__eyebrow">🧠 Quick Check</span>
+          <p class="learning-overlay__prompt" id="learning-overlay-prompt" data-learning-prompt></p>
+          <div class="learning-overlay__choices" data-learning-choices role="radiogroup" aria-label="Answer choices"></div>
+          <button type="button" class="btn btn--accent learning-overlay__submit" data-learning-check-answer disabled>Check Answer</button>
+          <div class="learning-overlay__feedback" data-learning-feedback hidden role="status">
+            <p class="learning-overlay__feedback-verdict" data-learning-feedback-verdict></p>
+            <p class="learning-overlay__feedback-explanation" data-learning-feedback-explanation></p>
+            <button type="button" class="btn btn--secondary" data-learning-continue>Continue Reading</button>
           </div>
         </div>
 
-        <p data-reader-error class="alert alert--error" role="alert" hidden></p>
+        <div data-learning-action hidden>
+          <span class="learning-overlay__eyebrow">💡 Put It Into Action</span>
+          <p class="learning-overlay__prompt" data-learning-action-prompt></p>
+          <p class="learning-overlay__action-label" data-learning-action-label></p>
+          <div class="learning-overlay__actions">
+            <button type="button" class="btn btn--accent" data-learning-action-done>&check; Done</button>
+            <button type="button" class="btn btn--secondary" data-learning-action-skip>Continue Reading</button>
+          </div>
+        </div>
       </div>
-    </section>
+    </div>
+    </div>
   </main>
 
   <div data-include="/partials/footer.html"></div>
@@ -308,7 +278,9 @@
   <script src="/js/components/dashboard-auth.js?v=1252e5184d"></script>
   <script src="/js/components/dashboard-shell.js?v=1adee757af"></script>
   <script src="/js/components/ownership-helpers.js?v=e4bfbeb89f"></script>
-  <script type="module" src="/js/components/library-reader.js?v=3464e2ebd7"></script>
+  <script src="/js/components/book-editions.js?v=05d0ca840f"></script>
+  <script src="/js/components/reader-room.js?v=3b2aba5dec"></script>
+  <script type="module" src="/js/components/library-reader.js?v=2ade495867"></script>
   <script src="/js/components/library-ai-panel.js?v=d9e894806a"></script>
   <script src="/js/components/library-learning.js?v=72c256ec27"></script>
   <script src="/js/main.js?v=e37faf0861"></script>

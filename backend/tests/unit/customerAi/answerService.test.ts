@@ -14,7 +14,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { env } from 'cloudflare:test';
 import { createLogger } from '../../../utils/logger';
-import { answerCustomerQuestion, submitFeedback } from '../../../services/customerAi/answerService';
+import { answerCustomerQuestion, getBookPriceList, submitFeedback } from '../../../services/customerAi/answerService';
 import { queueOpenAiEmbeddingResponse, queueOpenAiResponse } from '../../outboundMock';
 import { createFakeVectorizeIndex } from '../../knowledgeTestHelpers';
 import { decryptText } from '../../../services/ai/promptEncryption';
@@ -293,5 +293,46 @@ describe('submitFeedback', () => {
   it('is a harmless no-op for the messageId <= 0 sentinel (a failed original log write)', async () => {
     const result = await submitFeedback(env as any, logger, 0, 'helpful');
     expect(result.ok).toBe(false);
+  });
+});
+
+describe('getBookPriceList - the only place the assistant may take a price from', () => {
+  const NOW = new Date('2027-01-02T12:00:00Z');
+
+  async function addProduct(slug: string, title: string, price: number | null, sale: number | null, extra: { status?: string; ends?: string } = {}): Promise<void> {
+    await env.DB.prepare(
+      `INSERT INTO products (product_id, slug, title, topic, product_type, status, price_pesewas, currency, sale_price_pesewas, sale_enabled, sale_ends_at)
+       VALUES (?, ?, ?, 'investing', 'ebook', ?, ?, 'GHS', ?, ?, ?)`
+    )
+      .bind(`price-${slug}`, `price-${slug}`, title, extra.status ?? 'active', price, sale, sale === null ? 0 : 1, extra.ends ?? null)
+      .run();
+  }
+
+  beforeEach(async () => {
+    await env.DB.prepare(`DELETE FROM products WHERE slug LIKE 'price-%'`).run();
+  });
+
+  it('gives each edition its own price under its full title', async () => {
+    await addProduct('first', 'Price Test Book', 8000, 5000);
+    await addProduct('second', 'Price Test Book: Second Edition', 10000, 8000);
+    const lines = (await getBookPriceList(env as any, logger, NOW)).split('\n');
+    expect(lines).toContain('- "Price Test Book": GH₵50.00 (reduced from GH₵80.00)');
+    expect(lines).toContain('- "Price Test Book: Second Edition": GH₵80.00 (reduced from GH₵100.00)');
+  });
+
+  it('shows the full price once a sale has ended, and leaves out drafts and books without a price', async () => {
+    await addProduct('ended', 'Price Test Ended', 6000, 4000, { ends: '2026-12-31T00:00:00Z' });
+    await addProduct('draft', 'Price Test Draft', 6000, null, { status: 'draft' });
+    await addProduct('unpriced', 'Price Test Unpriced', null, null);
+    const list = await getBookPriceList(env as any, logger, NOW);
+    expect(list).toContain('- "Price Test Ended": GH₵60.00');
+    expect(list).not.toContain('reduced from GH₵60.00');
+    expect(list).not.toContain('Price Test Draft');
+    expect(list).not.toContain('Price Test Unpriced');
+  });
+
+  it('returns an empty list, never an error, when the shop cannot be read', async () => {
+    const broken = { ...(env as any), DB: { prepare: () => { throw new Error('down'); } } };
+    expect(await getBookPriceList(broken, logger, NOW)).toBe('');
   });
 });

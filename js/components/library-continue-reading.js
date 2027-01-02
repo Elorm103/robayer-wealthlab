@@ -24,6 +24,8 @@
  * reading - never a placeholder, never an empty heading.
  */
 
+const MAX_SHOWN = 3;
+
 function initLibraryContinueReading() {
   const section = document.querySelector('[data-library-continue-reading-root]');
   if (!section || section.hasAttribute('data-bound')) return;
@@ -61,32 +63,22 @@ function initLibraryContinueReading() {
     if (items.length === 0) return;
 
     listEl.innerHTML = '';
-    items.forEach((item) => listEl.appendChild(renderCard(item)));
+    items.sort((a, b) => String(b.progress.lastReadAt || '').localeCompare(String(a.progress.lastReadAt || '')));
+    items.slice(0, MAX_SHOWN).forEach((item, index) => listEl.appendChild(renderCard(item, index)));
     section.hidden = false;
   }
 
-  function renderCard({ progress, purchase }) {
+  /* The newest book gets a large card with a clear button; others stay small beneath it. */
+  function renderCard({ progress, purchase }, index) {
     const card = document.createElement('a');
-    card.className = 'library-continue-card';
+    card.className = `library-continue-card${index === 0 ? ' library-continue-card--lead' : ''}`;
     card.href = `/dashboard/read/?ref=${encodeURIComponent(purchase.purchaseReference)}&assetId=${encodeURIComponent(progress.assetId)}`;
     card.setAttribute('data-library-continue-reading-cta', '');
 
-    const cover = document.createElement('div');
-    cover.className = 'library-continue-card__cover book-card__cover book-card__cover--compact';
-    if (purchase.coverImageUrl) {
-      cover.style.backgroundImage = `url('${purchase.coverImageUrl}')`;
-      cover.style.backgroundSize = 'cover';
-      cover.style.backgroundPosition = 'center';
-    } else {
-      const placeholder = document.createElement('span');
-      placeholder.className = 'book-card__cover-placeholder-text';
-      placeholder.setAttribute('aria-hidden', 'true');
-      const title = document.createElement('span');
-      title.className = 'book-card__cover-placeholder-title';
-      title.textContent = purchase.productTitle;
-      placeholder.appendChild(title);
-      cover.appendChild(placeholder);
-    }
+    const cover = document.createElement('img');
+    cover.className = 'library-continue-card__picture';
+    cover.alt = '';
+    window.RobayerEditions.showCover(cover, purchase.coverImageUrl);
     card.appendChild(cover);
 
     const body = document.createElement('div');
@@ -97,6 +89,13 @@ function initLibraryContinueReading() {
     title.textContent = purchase.productTitle;
     body.appendChild(title);
 
+    const meta = document.createElement('p');
+    meta.className = 'library-continue-card__meta';
+    meta.textContent = progress.currentPage != null && progress.totalPages != null
+      ? `Page ${progress.currentPage} of ${progress.totalPages}`
+      : `${progress.percentComplete}% read`;
+    body.appendChild(meta);
+
     const track = document.createElement('div');
     track.className = 'library-continue-card__track';
     const fill = document.createElement('div');
@@ -105,22 +104,12 @@ function initLibraryContinueReading() {
     track.appendChild(fill);
     body.appendChild(track);
 
-    const meta = document.createElement('p');
-    meta.className = 'library-continue-card__meta';
-    // PDF reports a real page/of/total; EPUB has no fixed page count
-    // (progress.currentPage/totalPages are genuinely null - see
-    // libraryProgressService.ts's own ProgressInput comment), so it
-    // shows only the real percentage rather than a fabricated "Page
-    // null of null."
-    meta.textContent = progress.currentPage != null && progress.totalPages != null
-      ? `Page ${progress.currentPage} of ${progress.totalPages} — ${progress.percentComplete}% complete`
-      : `${progress.percentComplete}% complete`;
-    body.appendChild(meta);
-
-    const cta = document.createElement('span');
-    cta.className = 'library-continue-card__cta';
-    cta.textContent = 'Continue reading';
-    body.appendChild(cta);
+    if (index === 0) {
+      const cta = document.createElement('span');
+      cta.className = 'btn btn--accent library-continue-card__button';
+      cta.textContent = 'Continue reading';
+      body.appendChild(cta);
+    }
 
     card.appendChild(body);
     return card;
