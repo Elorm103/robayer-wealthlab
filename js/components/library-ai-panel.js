@@ -313,7 +313,6 @@ function initLibraryAiPanel() {
       showError(error.message || 'Something went wrong. Please try again.');
     } finally {
       setBusy(false);
-      threadEl.scrollTop = threadEl.scrollHeight;
     }
   }
 
