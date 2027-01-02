@@ -643,7 +643,7 @@ function initLibraryList() {
    * entitlementService.ts is the real enforcement, unchanged).
    */
   function computeDownloadUsageText(asset) {
-    if (asset.maxDownloads === null) return null;
+    if (asset.maxDownloads === null || asset.downloadExpired) return null;
     const remaining = asset.downloadsRemaining ?? Math.max(0, asset.maxDownloads - asset.downloadsUsed);
     if (remaining <= 0) return null;
     return `${asset.downloadsUsed} of ${asset.maxDownloads} downloads used, ${remaining} remaining.`;

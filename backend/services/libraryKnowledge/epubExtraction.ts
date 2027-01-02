@@ -83,7 +83,7 @@ function findEndOfCentralDirectory(view: DataView): number {
   for (let i = view.byteLength - 22; i >= searchStart; i--) {
     if (view.getUint32(i, true) === EOCD_SIGNATURE) return i;
   }
-  throw new Error('Not a valid ZIP/EPUB archive — no End Of Central Directory record found.');
+  throw new Error('Not a valid ZIP/EPUB archive, no End Of Central Directory record found.');
 }
 
 function readCentralDirectory(bytes: Uint8Array): ZipEntry[] {
@@ -96,7 +96,7 @@ function readCentralDirectory(bytes: Uint8Array): ZipEntry[] {
   let offset = centralDirOffset;
   for (let i = 0; i < entryCount; i++) {
     if (view.getUint32(offset, true) !== CENTRAL_DIRECTORY_SIGNATURE) {
-      throw new Error('Malformed ZIP/EPUB archive — central directory entry signature mismatch.');
+      throw new Error('Malformed ZIP/EPUB archive, central directory entry signature mismatch.');
     }
     const compressionMethod = view.getUint16(offset + 10, true);
     const compressedSize = view.getUint32(offset + 20, true);
@@ -116,7 +116,7 @@ async function readEntryBytes(bytes: Uint8Array, entry: ZipEntry): Promise<Uint8
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const localOffset = entry.localHeaderOffset;
   if (view.getUint32(localOffset, true) !== LOCAL_FILE_HEADER_SIGNATURE) {
-    throw new Error(`Malformed ZIP/EPUB archive — local file header signature mismatch for "${entry.name}".`);
+    throw new Error(`Malformed ZIP/EPUB archive, local file header signature mismatch for "${entry.name}".`);
   }
   const localFileNameLength = view.getUint16(localOffset + 26, true);
   const localExtraFieldLength = view.getUint16(localOffset + 28, true);
@@ -124,7 +124,7 @@ async function readEntryBytes(bytes: Uint8Array, entry: ZipEntry): Promise<Uint8
   const compressed = bytes.subarray(dataStart, dataStart + entry.compressedSize);
 
   if (entry.compressionMethod === 0) return compressed; // stored, no compression (e.g. the mandatory "mimetype" entry)
-  if (entry.compressionMethod !== 8) throw new Error(`Unsupported ZIP compression method (${entry.compressionMethod}) for "${entry.name}" — expected stored or deflate.`);
+  if (entry.compressionMethod !== 8) throw new Error(`Unsupported ZIP compression method (${entry.compressionMethod}) for "${entry.name}", expected stored or deflate.`);
 
   const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
   const decompressed = await new Response(stream).arrayBuffer();

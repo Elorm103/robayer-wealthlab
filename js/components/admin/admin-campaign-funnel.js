@@ -89,7 +89,7 @@ function initAdminCampaignPerformance() {
     tag.className = 'text-secondary text-small mb-4';
     tag.textContent = data.utmCampaign
       ? `Email · Attribution tag: ${data.utmCampaign}`
-      : 'Email · No attribution tag set on this campaign — landing-page-onward figures cannot be attributed to it.';
+      : 'Email · No attribution tag set on this campaign. Landing-page-onward figures cannot be attributed to it.';
     card.appendChild(tag);
 
     const grid = document.createElement('div');

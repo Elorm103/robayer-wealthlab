@@ -745,6 +745,19 @@
   resize: vertical;
 }
 
+/* iPhones zoom the whole page in when a text box smaller than 16px is tapped,
+   and the page then hangs off the side of the screen. */
+@media (pointer: coarse) {
+  .field__input,
+  .field__textarea,
+  .field__select,
+  input:not([type='checkbox']):not([type='radio']),
+  textarea,
+  select {
+    font-size: max(16px, 1rem);
+  }
+}
+
 .field__input:focus,
 .field__textarea:focus,
 .field__select:focus {

@@ -250,7 +250,7 @@ function initAdminProducts() {
 
     const priceCell = document.createElement('td');
     priceCell.className = 'numeric';
-    priceCell.textContent = item.price === null ? '—' : `${item.currency} ${item.price.toFixed(2)}`;
+    priceCell.textContent = item.price === null ? '-' : `${item.currency} ${item.price.toFixed(2)}`;
 
     const updatedCell = document.createElement('td');
     updatedCell.textContent = formatDate(item.updatedAt);

@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="/css/tokens.css?v=2706187f0b">
   <link rel="stylesheet" href="/css/base.css?v=57a963bc6f">
   <link rel="stylesheet" href="/css/layout.css?v=a6fb0c7359">
-  <link rel="stylesheet" href="/css/components.css?v=0ba26e4b29">
+  <link rel="stylesheet" href="/css/components.css?v=0e02f41643">
   <link rel="stylesheet" href="/css/utilities.css?v=406dfe7300">
   <link rel="stylesheet" href="/css/admin.css?v=8ad9f6ff66">
 </head>
@@ -39,7 +39,7 @@
           <h1 class="mt-1 mb-1">Profitability</h1>
           <p class="text-secondary text-small">
             Contribution and campaign performance based on verified purchases, recorded payment fees, and
-            advertising spend. Contribution is revenue minus Paystack fees minus advertising spend — not gross
+            advertising spend. Contribution is revenue minus Paystack fees minus advertising spend, not gross
             profit or net profit, since costs like tax, refunds handling, or overhead are not tracked here.
             For profit or loss in cedis, with the tax Meta adds to ads, use the <a href="/admin/reports/">Business Report</a>.
           </p>
@@ -64,7 +64,7 @@
           <div class="stat-card">
             <p class="stat-card__label">Gross Revenue</p>
             <p class="stat-card__value" data-stat-gross-revenue><span class="skeleton skeleton--title" aria-hidden="true"></span></p>
-            <p class="stat-card__meta">Verified purchases only — refunded purchases already excluded</p>
+            <p class="stat-card__meta">Verified purchases only. Refunded purchases already excluded</p>
           </div>
           <div class="stat-card">
             <p class="stat-card__label">Paystack Fees</p>
@@ -74,7 +74,7 @@
           <div class="stat-card">
             <p class="stat-card__label">Ad Spend</p>
             <p class="stat-card__value" data-stat-ad-spend><span class="skeleton skeleton--title" aria-hidden="true"></span></p>
-            <p class="stat-card__meta">By currency — never converted or blended</p>
+            <p class="stat-card__meta">By currency, never converted or blended</p>
           </div>
           <div class="stat-card">
             <p class="stat-card__label">Contribution</p>
@@ -94,7 +94,7 @@
           <div class="stat-card">
             <p class="stat-card__label">Unattributed Revenue</p>
             <p class="stat-card__value" data-stat-unattributed-revenue><span class="skeleton skeleton--title" aria-hidden="true"></span></p>
-            <p class="stat-card__meta">Not lost revenue — just no campaign this platform can name</p>
+            <p class="stat-card__meta">Not lost revenue, just no campaign this platform can name</p>
           </div>
         </div>
 

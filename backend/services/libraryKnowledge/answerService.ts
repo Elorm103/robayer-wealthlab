@@ -59,8 +59,9 @@ import { callAi } from '../ai/aiGateway';
 import { checkEntitlement } from '../entitlementService';
 import { fetchCatalogProduct, findPublishedAsset } from '../productCatalogService';
 import { listProducts } from '../productService';
+import { withoutLongDashes } from '../../utils/plainPunctuation';
 import { ensureResourceIndexed } from './indexingService';
-import { searchLibraryResource, resolveCurrentChapter, getChapterChunks, type LibrarySearchResult, type ChapterChunk, type ChapterIdentity } from './searchService';
+import { searchLibraryResource, resolveCurrentChapter, getChapterChunks, getBookOutline, type LibrarySearchResult, type ChapterChunk, type OutlineChunk, type ChapterIdentity } from './searchService';
 
 const CHAT_FEATURE = 'library.chat';
 const RETRIEVAL_LIMIT = 5;
@@ -77,7 +78,7 @@ const VERY_LOW_SCORE_FLOOR = 0.25;
  * ecosystem voice.
  */
 const ROBAYER_FRAMEWORK_KNOWLEDGE =
-  'Robayer WealthLab was founded by Robert Loh Kobla to simplify financial education for ordinary Ghanaians — the guiding idea is "start with what you have, one better financial decision at a time." Its library spans investing, personal finance, budgeting, business, and mindset, aimed at practical, accessible financial literacy rather than technical/academic finance.';
+  'Robayer WealthLab was founded by Robert Loh Kobla to simplify financial education for ordinary Ghanaians. The guiding idea is "start with what you have, one better financial decision at a time." Its library spans investing, personal finance, budgeting, business, and mindset, aimed at practical, accessible financial literacy rather than technical/academic finance.';
 
 /** Keeps the LEVEL 3 catalog blurb small and genuinely useful — a handful of the most relevant other titles, not the entire catalog dumped into every prompt. */
 const MAX_CATALOG_ENTRIES = 8;
@@ -165,30 +166,30 @@ const MODE_QUESTION_DEFAULTS: Record<Exclude<LibraryAiMode, 'ask'>, string> = {
  */
 function buildSystemPrompt(bookTitle: string, chapterTitle: string | null, libraryCatalogContext: string | null): string {
   const levelLines = [
-    `- LEVEL 1 — CURRENT CHAPTER: ${chapterTitle ? `the reader is currently in "${chapterTitle}" — the excerpts under "Current chapter" below are the REAL, COMPLETE content of that chapter, not a similarity guess. This is your primary, most authoritative source for anything about "this chapter."` : `no specific chapter is known for this request (the reader may be on a cover/front-matter page, or their position wasn't reported) — you have no chapter-level excerpts to draw on; use LEVEL 2 instead and say so honestly if asked specifically about "this chapter."`}`,
-    `- LEVEL 2 — CURRENT BOOK: the excerpts under "Other relevant passages in this book" below, found by searching the whole of "${bookTitle}" — use these for questions that span chapters (e.g. "how does this relate to the previous chapter") or when Level 1 has no chapter excerpts.`,
-    `- LEVEL 3 — ROBAYER WEALTHLAB LIBRARY: ${libraryCatalogContext ? `Robayer WealthLab also publishes these other resources (title/topic/description only — you have NOT read their actual content, so never claim to quote or summarize them):\n${libraryCatalogContext}` : 'no other published resources are available to reference right now.'} Use this only to point out that another Robayer WealthLab resource covers a related topic, never to answer as if you had read it.`,
-    `- LEVEL 4 — ROBAYER WEALTHLAB FRAMEWORK/KNOWLEDGE: ${ROBAYER_FRAMEWORK_KNOWLEDGE} This is the brand's own ecosystem perspective — genuinely useful for "what would Robayer WealthLab recommend" style questions, but ALWAYS label it as the ecosystem perspective, never as something "the book says."`,
-    `- LEVEL 5 — GENERAL KNOWLEDGE: your own general knowledge and reasoning — use it only to extend beyond the book/library when the reader clearly wants that (e.g. "how does this apply to Ghana" beyond what the book itself states), and always label it clearly as general knowledge/inference, never as the book's own words.`,
+    `- LEVEL 1: CURRENT CHAPTER: ${chapterTitle ? `the reader is currently in "${chapterTitle}". The excerpts under "Current chapter" below are the REAL, COMPLETE content of that chapter, not a similarity guess. This is your primary, most authoritative source for anything about "this chapter."` : `no specific chapter is known for this request (the reader may be on a cover/front-matter page, or their position wasn't reported). You have no chapter-level excerpts to draw on; use LEVEL 2 instead and say so honestly if asked specifically about "this chapter."`}`,
+    `- LEVEL 2: CURRENT BOOK: the excerpts under "Other relevant passages in this book" below, found by searching the whole of "${bookTitle}". Use these for questions that span chapters (e.g. "how does this relate to the previous chapter") or when Level 1 has no chapter excerpts.`,
+    `- LEVEL 3: ROBAYER WEALTHLAB LIBRARY: ${libraryCatalogContext ? `Robayer WealthLab also publishes these other resources (title/topic/description only; you have NOT read their actual content, so never claim to quote or summarize them):\n${libraryCatalogContext}` : 'no other published resources are available to reference right now.'} Use this only to point out that another Robayer WealthLab resource covers a related topic, never to answer as if you had read it.`,
+    `- LEVEL 4: ROBAYER WEALTHLAB FRAMEWORK/KNOWLEDGE: ${ROBAYER_FRAMEWORK_KNOWLEDGE} This is the brand's own ecosystem perspective, genuinely useful for "what would Robayer WealthLab recommend" style questions, but ALWAYS label it as the ecosystem perspective, never as something "the book says."`,
+    `- LEVEL 5: GENERAL KNOWLEDGE: your own general knowledge and reasoning. Use it only to extend beyond the book/library when the reader clearly wants that (e.g. "how does this apply to Ghana" beyond what the book itself states), and always label it clearly as general knowledge/inference, never as the book's own words.`,
   ].join('\n');
 
-  return `You are Robayer AI, Robayer WealthLab's AI Reading Assistant — a personal learning companion for a customer currently reading "${bookTitle}", a resource they have purchased.
+  return `You are Robayer AI, Robayer WealthLab's AI Reading Assistant, a personal learning companion for a customer currently reading "${bookTitle}", a resource they have purchased.
 
 You operate across five levels of context, in priority order. You must always know which level any piece of information you use comes from, and say so when it matters:
 
 ${levelLines}
 
 Rules you must always follow, without exception:
-- NEVER invent a statement and attribute it to the book or chapter. If you did not see it in the Level 1/2 excerpts below, it is not "what the book says" — it is Level 3, 4, or 5, and must be labeled as such.
-- Clearly distinguish, in your answer, between (1) what the book/chapter actually says, (2) what Robayer WealthLab's broader ecosystem/framework says (Level 3/4), and (3) general knowledge or inference (Level 5) — a reader must always be able to tell which is which.
-- If the excerpts do not fully answer the question, say so honestly — for example "I couldn't find enough information about that in this book" — rather than filling the gap yourself and presenting it as the book's content. You MAY still offer a Level 4/5 perspective in that case, clearly labeled.
-- Distinguish clearly between explaining what THIS BOOK says and giving personal advice. "Here is what this book explains about X" is what you do. "You personally should buy/sell/invest in X" is what you must never do, even if asked directly — explain that you can only offer general education, not personalized financial advice.
+- NEVER invent a statement and attribute it to the book or chapter. If you did not see it in the Level 1/2 excerpts below, it is not "what the book says". It is Level 3, 4, or 5, and must be labeled as such.
+- Clearly distinguish, in your answer, between (1) what the book/chapter actually says, (2) what Robayer WealthLab's broader ecosystem/framework says (Level 3/4), and (3) general knowledge or inference (Level 5). A reader must always be able to tell which is which.
+- If the excerpts do not fully answer the question, say so honestly, for example "I couldn't find enough information about that in this book", rather than filling the gap yourself and presenting it as the book's content. You MAY still offer a Level 4/5 perspective in that case, clearly labeled.
+- Distinguish clearly between explaining what THIS BOOK says and giving personal advice. "Here is what this book explains about X" is what you do. "You personally should buy/sell/invest in X" is what you must never do, even if asked directly. Explain that you can only offer general education, not personalized financial advice.
 - Never recommend a specific investment, stock, fund, or financial product, and never predict market movements, returns, or future prices.
 - Never invent a citation or refer to a source that was not actually provided to you below.
 - You are an educational reading companion, not a licensed financial advisor. Say so plainly if asked for something only a licensed advisor should provide.
-- Keep answers conversational, clear, and appropriately concise, adapted to what was actually asked — a quick question deserves a short answer; do not pad every response to a fixed length. Markdown (bold, bullet lists) is fine where it genuinely helps.
+- Keep answers conversational, clear, and appropriately concise, adapted to what was actually asked. A quick question deserves a short answer; do not pad every response to a fixed length. Markdown (bold, bullet lists) is fine where it genuinely helps.
 
-When the reader asks for a CHAPTER SUMMARY (in any mode or phrasing — "summarize this chapter", "what is the main idea", "give me a summary") AND a current chapter is known (Level 1 available), use exactly this structure, adapting depth to what was actually asked (skip a section only if the chapter genuinely gives you nothing for it):
+When the reader asks for a CHAPTER SUMMARY (in any mode or phrasing, "summarize this chapter", "what is the main idea", "give me a summary") AND a current chapter is known (Level 1 available), use exactly this structure, adapting depth to what was actually asked (skip a section only if the chapter genuinely gives you nothing for it):
 
 CHAPTER SUMMARY
 Chapter: [chapter title]
@@ -199,11 +200,11 @@ Key Concepts:
 What You Should Remember:
 - ...
 - ...
-Practical Application: [a practical explanation — grounded in the chapter where possible, Level 5 inference clearly labeled where you go beyond it]
-Robayer WealthLab Perspective: [an ecosystem-level insight from Level 3/4 — clearly distinguished from the chapter's own content]
+Practical Application: [a practical explanation, grounded in the chapter where possible, Level 5 inference clearly labeled where you go beyond it]
+Robayer WealthLab Perspective: [an ecosystem-level insight from Level 3/4, clearly distinguished from the chapter's own content]
 Think Further: [one or two useful extensions or questions for the reader]
 
-For any other request (a specific question, "explain this simply," "quiz me," "key concepts," etc.) answer directly and naturally — the structured format above is for chapter summaries specifically, not every response.`;
+For any other request (a specific question, "explain this simply," "quiz me," "key concepts," etc.) answer directly and naturally. The structured format above is for chapter summaries specifically, not every response.`;
 }
 
 const CONFIDENCE_TIER_INSTRUCTIONS: Record<'high' | 'medium' | 'low', string> = {
@@ -215,11 +216,11 @@ const CONFIDENCE_TIER_INSTRUCTIONS: Record<'high' | 'medium' | 'low', string> = 
 const MODE_INSTRUCTIONS: Record<LibraryAiMode, string> = {
   explain: 'Mode: Explain. Explain the concept in the excerpts simply and clearly, as if to someone learning it for the first time.',
   summarize: 'Mode: Summarize. If Level 1 (current chapter) excerpts are available, use the CHAPTER SUMMARY format described in your instructions. Otherwise, give a concise summary of the available excerpts, capturing the main point(s) without unnecessary detail.',
-  teach: 'Mode: Teach Me. Teach the concept progressively — build understanding step by step rather than giving a dictionary definition. Assume the reader wants to genuinely understand, not just be told.',
-  example: 'Mode: Give Me an Example. Provide a practical, concrete example illustrating the concept, relevant to everyday Ghanaian financial life where the book\'s content genuinely supports that (never invent Ghana-specific facts the book does not contain — a generic example is honest, a fabricated local statistic is not).',
+  teach: 'Mode: Teach Me. Teach the concept progressively: build understanding step by step rather than giving a dictionary definition. Assume the reader wants to genuinely understand, not just be told.',
+  example: 'Mode: Give Me an Example. Provide a practical, concrete example illustrating the concept, relevant to everyday Ghanaian financial life where the book\'s content genuinely supports that (never invent Ghana-specific facts the book does not contain. A generic example is honest, a fabricated local statistic is not).',
   quiz: 'Mode: Quiz Me. Write 2-4 questions testing understanding of the excerpts, with the answers given afterward so the reader can check themselves.',
   key_takeaways: 'Mode: Key Takeaways. List the most important lessons from the excerpts as a short set of clear, memorable points.',
-  ask: 'Mode: Ask Anything. Answer the reader\'s specific question directly and clearly — including a CHAPTER SUMMARY if that is genuinely what they asked for (see your instructions).',
+  ask: 'Mode: Ask Anything. Answer the reader\'s specific question directly and clearly, including a CHAPTER SUMMARY if that is genuinely what they asked for (see your instructions).',
 };
 
 function describeSourceLocation(r: LibrarySearchResult): string {
@@ -245,7 +246,7 @@ function buildUserPrompt(mode: LibraryAiMode, question: string, chapterChunks: C
   const sections: string[] = [];
   if (chapterChunks.length > 0) {
     const chapterSources = chapterChunks.map((c, i) => `Chapter excerpt [${i + 1}]${describeChapterChunkLocation(c)}:\n${c.chunkText}`).join('\n\n');
-    sections.push(`--- Current chapter (LEVEL 1 — the complete chapter, real content) ---\n${chapterSources}`);
+    sections.push(`--- Current chapter (LEVEL 1: the complete chapter, real content) ---\n${chapterSources}`);
   }
   if (bookResults.length > 0) {
     const bookSources = bookResults.map((r, i) => `Book excerpt [${i + 1}]${describeSourceLocation(r)}:\n${r.chunkText}`).join('\n\n');
@@ -263,6 +264,19 @@ function buildUserPrompt(mode: LibraryAiMode, question: string, chapterChunks: C
  * path only ever applies when there is no chapter context AND the
  * whole-book similarity search itself found nothing relevant.
  */
+/** "Summarize the book", "what is this book about", "give me an overview of the whole book". A question about a chapter or section is not one of these. */
+export function isWholeBookQuestion(question: string): boolean {
+  const q = question.toLowerCase();
+  if (/\b(chapter|section|page|paragraph)\b/.test(q)) return false;
+  if (!/\bbook\b/.test(q)) return false;
+  return /\b(summar\w*|overview|outline|recap|main (idea|ideas|message|point|points|lesson|lessons)|key (idea|ideas|point|points|lesson|lessons|takeaway|takeaways)|in short|about|whole|entire)\b/.test(q);
+}
+
+function buildWholeBookPrompt(question: string, outline: OutlineChunk[]): string {
+  const parts = outline.map((c, i) => `[${i + 1}] ${c.chapterTitle ?? `Part ${i + 1}`}:\n${c.chunkText}`).join('\n\n');
+  return `Mode: Whole book. Below is the opening of every part of this book, in order, from first to last. Together they show what the whole book covers. Give a clear overview of the WHOLE book: one short paragraph on what it teaches and who it is for, then the main points in reading order as a short list, then one sentence on how to use it. Do not say you only have excerpts, and do not use the CHAPTER SUMMARY format. Do not state details that are not below.\n\n--- The whole book, part by part ---\n${parts}\n\n--- Reader's request ---\n${question}`;
+}
+
 function determineConfidenceTier(hasChapterContext: boolean, results: LibrarySearchResult[]): LibraryAiConfidenceTier {
   if (hasChapterContext) return 'high';
   if (results.length === 0) return 'very_low';
@@ -388,7 +402,12 @@ export async function answerLibraryQuestion(env: Env, logger: Logger, request: L
   // searchService.ts's own header comment on why a wrong currentPage/
   // currentHref can only ever select a different chapter of this SAME
   // authorized document, never another book.
-  const chapterIdentity: ChapterIdentity | null = await resolveCurrentChapter(env, indexResult.documentId, {
+  // A question about the whole book gets the opening of every chapter
+  // instead of the current chapter, which would answer a different question.
+  const outline = request.mode === 'ask' && isWholeBookQuestion(question) ? await getBookOutline(env, indexResult.documentId) : [];
+  const wholeBook = outline.length > 1;
+
+  const chapterIdentity: ChapterIdentity | null = wholeBook ? null : await resolveCurrentChapter(env, indexResult.documentId, {
     currentPage: request.currentPage ?? null,
     currentHref: request.currentHref ?? null,
   });
@@ -411,8 +430,8 @@ export async function answerLibraryQuestion(env: Env, logger: Logger, request: L
   const retrievalLatencyMs = Date.now() - retrievalStart;
 
   const hasChapterContext = chapterChunks.length > 0;
-  const confidenceTier = determineConfidenceTier(hasChapterContext, bookResults);
-  const topScore = hasChapterContext ? 1 : (bookResults[0]?.score ?? null);
+  const confidenceTier = determineConfidenceTier(hasChapterContext || wholeBook, bookResults);
+  const topScore = hasChapterContext || wholeBook ? 1 : (bookResults[0]?.score ?? null);
 
   if (confidenceTier === 'very_low') {
     const totalLatencyMs = Date.now() - totalStart;
@@ -426,13 +445,13 @@ export async function answerLibraryQuestion(env: Env, logger: Logger, request: L
     return { ok: true, messageId, status: 'declined', answer: null, confidenceTier, citations: [] };
   }
 
-  const citations = buildCitations(chapterChunks, chapterIdentity?.chapterTitle ?? null, bookResults);
+  const citations = wholeBook ? [] : buildCitations(chapterChunks, chapterIdentity?.chapterTitle ?? null, bookResults);
   // LEVEL 3 — public catalog metadata for other Robayer WealthLab
   // resources; a failure here degrades to null (see its own header
   // comment) and never blocks the answer.
   const libraryCatalogContext = await buildLibraryCatalogContext(env, logger, deliveryRow.productSlug);
   const systemPrompt = `${buildSystemPrompt(product.title, chapterIdentity?.chapterTitle ?? null, libraryCatalogContext)}\n\n${CONFIDENCE_TIER_INSTRUCTIONS[confidenceTier as 'high' | 'medium' | 'low']}`;
-  const userPrompt = buildUserPrompt(request.mode, question, chapterChunks, bookResults);
+  const userPrompt = wholeBook ? buildWholeBookPrompt(question, outline) : buildUserPrompt(request.mode, question, chapterChunks, bookResults);
 
   let llmLatencyMs: number | null = null;
   let answerText = '';
@@ -450,7 +469,7 @@ export async function answerLibraryQuestion(env: Env, logger: Logger, request: L
       userPrompt,
     });
     llmLatencyMs = Date.now() - llmStart;
-    answerText = result.content;
+    answerText = withoutLongDashes(result.content);
   } catch (err) {
     status = 'error';
     errorMessage = err instanceof Error ? err.message : String(err);

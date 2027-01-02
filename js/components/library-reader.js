@@ -144,7 +144,7 @@ function initLibraryReader() {
   let alreadyReviewed = false;
   let pdfDoc = null;
   let currentPage = 1;
-  let scale = null; // set on first render by computeFitScale()
+  let scale = null; // set on first render by fitScaleFor()
   let lastFitScale = null; // the whole-page size, which zoom is measured against
   let resizeTimer = null;
   let currentReference = null;
@@ -791,7 +791,7 @@ function initLibraryReader() {
         if (window.RobayerAnalytics) window.RobayerAnalytics.trackLibraryEvent('library-resume-restarted', currentProductSlug);
         goToPage(1);
       });
-    } else if (lastFitScale < 0.8 && comfortableEditionHref) {
+    } else if (canvasWrap.clientWidth < TRIM_BELOW_WIDTH && comfortableEditionHref) {
       // A full-size print page shrunk to a phone: offer the edition made for it.
       const href = comfortableEditionHref;
       room.toast('These pages are made for printing.', { label: 'Use easy reading', run: () => window.location.assign(href) });
@@ -845,7 +845,7 @@ function initLibraryReader() {
     room.setStatus({
       chapter: chapter ? chapter.label : titleEl.textContent,
       place: `Page ${pageNumber} of ${pdfDoc.numPages}`,
-      aside: pdfChapters.length === 0 ? `Page ${pageNumber} of ${pdfDoc.numPages}` : left > 0 ? `${left} ${left === 1 ? 'page' : 'pages'} left in chapter` : 'Last page of chapter',
+      aside: !chapter ? `${Math.round((pageNumber / pdfDoc.numPages) * 100)}% read` : left > 0 ? `${left} ${left === 1 ? 'page' : 'pages'} left in chapter` : 'Last page of chapter',
       fraction: pdfDoc.numPages > 1 ? (pageNumber - 1) / (pdfDoc.numPages - 1) : 1,
     });
     if (chapter) highlightActiveTocEntry(String(chapter.page));
@@ -1068,7 +1068,7 @@ function initLibraryReader() {
         });
       const safetyTimeout = new Promise((resolve) => {
         safetyTimer = setTimeout(() => {
-          console.error('[library-reader] EPUB operation exceeded the safety timeout — releasing the queue without it');
+          console.error('[library-reader] EPUB operation exceeded the safety timeout, releasing the queue without it');
           resolve();
         }, EPUB_BUSY_SAFETY_TIMEOUT_MS);
       });
@@ -1685,18 +1685,43 @@ function initLibraryReader() {
     bookmarkAddBtn.hidden = false;
     bookmarksTriggerBtn.hidden = false;
 
+    const findHere = () => {
+      const here = getPosition();
+      return here && savedBookmarks.find((b) => (here.format === 'PDF' ? b.pageNumber === here.pageNumber : b.cfi === here.cfi));
+    };
+    const showSaved = () => {
+      const saved = Boolean(findHere());
+      bookmarkAddBtn.classList.toggle('rr-icon--saved', saved);
+      bookmarkAddBtn.setAttribute('aria-pressed', String(saved));
+    };
+    paintBookmarkButton = showSaved;
+    fetchBookmarks().then(showSaved);
+    document.addEventListener('library-reader:page-changed', showSaved);
+
     bookmarkAddBtn.addEventListener('click', async () => {
       const position = getPosition();
       if (!position) return;
       bookmarkAddBtn.disabled = true;
+      const existing = findHere();
+      if (existing) {
+        try {
+          await removeBookmark(existing);
+          room.toast('Bookmark removed.');
+        } catch {
+          room.toast('The bookmark was not removed. Please try again.');
+        } finally {
+          bookmarkAddBtn.disabled = false;
+        }
+        return;
+      }
       try {
         await window.CustomerDashboard.customerFetch(`/api/customer/purchases/${encodeURIComponent(currentReference)}/bookmarks`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ assetId: currentAssetId, ...position }),
         });
-        bookmarkAddBtn.classList.add('rr-icon--saved');
-        setTimeout(() => bookmarkAddBtn.classList.remove('rr-icon--saved'), 2400);
+        await fetchBookmarks();
+        showSaved();
         room.toast('Bookmark saved.');
         if (window.RobayerAnalytics) window.RobayerAnalytics.trackLibraryEvent('library-bookmark-added', currentProductSlug);
       } catch {
@@ -1713,18 +1738,34 @@ function initLibraryReader() {
     bookmarksCloseBtn.addEventListener('click', closeReaderDrawers);
   }
 
-  async function loadBookmarksList(goTo) {
-    bookmarksListEl.innerHTML = '';
-    bookmarksEmptyEl.hidden = true;
-    let bookmarks = [];
+  /* What is bookmarked in this book, so the button can show it and a second
+     tap removes the bookmark instead of saving the same page twice. */
+  let savedBookmarks = [];
+  let paintBookmarkButton = () => {};
+
+  async function fetchBookmarks() {
     try {
       const result = await window.CustomerDashboard.customerFetch(
         `/api/customer/purchases/${encodeURIComponent(currentReference)}/bookmarks?assetId=${encodeURIComponent(currentAssetId)}`
       );
-      bookmarks = result.bookmarks || [];
+      savedBookmarks = result.bookmarks || [];
     } catch {
-      // Non-fatal — the panel just shows the empty state, same as genuinely having none.
+      // Not worth interrupting reading for; the list simply shows what is known.
     }
+    return savedBookmarks;
+  }
+
+  async function removeBookmark(bookmark) {
+    await window.CustomerDashboard.customerFetch(`/api/customer/bookmarks/${encodeURIComponent(bookmark.id)}`, { method: 'DELETE' });
+    savedBookmarks = savedBookmarks.filter((b) => b.id !== bookmark.id);
+    paintBookmarkButton();
+  }
+
+  async function loadBookmarksList(goTo) {
+    bookmarksListEl.innerHTML = '';
+    bookmarksEmptyEl.hidden = true;
+    const bookmarks = await fetchBookmarks();
+    paintBookmarkButton();
 
     if (bookmarks.length === 0) {
       bookmarksEmptyEl.hidden = false;
@@ -1760,7 +1801,7 @@ function initLibraryReader() {
       deleteBtn.addEventListener('click', async () => {
         deleteBtn.disabled = true;
         try {
-          await window.CustomerDashboard.customerFetch(`/api/customer/bookmarks/${encodeURIComponent(bookmark.id)}`, { method: 'DELETE' });
+          await removeBookmark(bookmark);
           row.remove();
           if (!bookmarksListEl.children.length) bookmarksEmptyEl.hidden = false;
         } catch {
@@ -1890,6 +1931,7 @@ function initLibraryReader() {
     // stuck at 99% and never reaching the library's Completed status.
     if (location.atEnd) roundedPct = 100;
     reportEpubPosition(location, roundedPct);
+    paintBookmarkButton();
     if (location.start.href) {
       highlightActiveTocEntry(location.start.href);
       // Digital Library 2.0 Phase H — the one new event this phase adds
@@ -2274,7 +2316,7 @@ function initLibraryReader() {
     canvasWrap.classList.toggle('reader-canvas-wrap--zoomed', isZoomed());
   }
 
-  /** Phase 9A — the CSS-pixel width actually available for the page to fill: clientWidth already includes padding, so it's subtracted back out. computeFitScale() divides this into the page's own unscaled width. */
+  /** Phase 9A — the CSS-pixel width actually available for the page to fill: clientWidth already includes padding, so it's subtracted back out. fitScaleFor() divides this into the width of the part of the page being shown. */
   function getWrapContentWidth() {
     const style = window.getComputedStyle(canvasWrap);
     const paddingX = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
@@ -2283,19 +2325,99 @@ function initLibraryReader() {
 
 
   /* The whole width of the page, capped on a computer so a line of text stays
-     a comfortable length. Small print on a phone is answered by the easy
-     reading edition, double-tap and pinch, never by a page that opens wider
-     than the screen and has to be dragged sideways for every line. */
-  function computeFitScale(unscaledWidth) {
-    lastFitScale = Math.min(getWrapContentWidth(), PDF_MAX_PAGE_WIDTH) / unscaledWidth;
-    return lastFitScale;
+     a comfortable length. A page never opens wider than the screen, so no line
+     has to be dragged sideways. */
+  function fitScaleFor(box) {
+    return Math.min(getWrapContentWidth(), PDF_MAX_PAGE_WIDTH) / box.width;
+  }
+
+  /* Paper needs wide margins; a phone screen does not. On a phone the empty
+     border is left out, so the words fill the screen and read about a third
+     larger. The trim is the same for every page of the book, so the text
+     never jumps about from one page to the next. Covers and other pages that
+     run to the edge are shown whole. */
+  const TRIM_BELOW_WIDTH = 700;
+  const pageBoxes = new Map(); // page number -> { x, y, width, height } in page units
+  let bookColumn = null;
+
+  /* Where the ink is on a page, from a thumbnail of it. Null when the page is
+     blank or its picture runs to the edge. */
+  async function findInk(pageNumber) {
+    const page = await pdfDoc.getPage(pageNumber);
+    const full = page.getViewport({ scale: 1 });
+    const ratio = 200 / full.width;
+    const viewport = page.getViewport({ scale: ratio });
+    const thumb = document.createElement('canvas');
+    thumb.width = Math.round(viewport.width);
+    thumb.height = Math.round(viewport.height);
+    const context = thumb.getContext('2d', { willReadFrequently: true });
+    context.fillStyle = '#FFFFFF';
+    context.fillRect(0, 0, thumb.width, thumb.height);
+    await page.render({ canvasContext: context, viewport }).promise;
+    const { data, width, height } = context.getImageData(0, 0, thumb.width, thumb.height);
+    let left = width, right = -1, top = height, bottom = -1;
+    for (let y = 0; y < height; y += 1) {
+      for (let x = 0; x < width; x += 1) {
+        const at = (y * width + x) * 4;
+        if (data[at] > 244 && data[at + 1] > 244 && data[at + 2] > 244) continue;
+        if (x < left) left = x;
+        if (x > right) right = x;
+        if (y < top) top = y;
+        if (y > bottom) bottom = y;
+      }
+    }
+    if (right < 0 || left <= 2 || right >= width - 3) return null;
+    return { left: left / ratio, right: (right + 1) / ratio, top: top / ratio, bottom: (bottom + 1) / ratio };
+  }
+
+  async function findBookColumn() {
+    const total = pdfDoc.numPages;
+    // The controlled reader sends one page per request, so only this page is looked at there.
+    const wanted = pdfDoc.controlled ? [] : [0.2, 0.35, 0.5, 0.65, 0.8].map((f) => Math.min(total, Math.max(1, Math.round(f * total))));
+    const found = [];
+    for (const n of new Set(wanted)) {
+      const ink = await findInk(n);
+      if (ink) found.push(ink);
+    }
+    if (found.length < 2) return null;
+    const middle = (key) => found.map((f) => f[key]).sort((a, b) => a - b)[Math.floor(found.length / 2)];
+    return { left: middle('left'), right: middle('right'), top: Math.min(...found.map((f) => f.top)), bottom: Math.max(...found.map((f) => f.bottom)) };
+  }
+
+  async function pageBox(pageNumber) {
+    if (pageBoxes.has(pageNumber)) return pageBoxes.get(pageNumber);
+    const page = await pdfDoc.getPage(pageNumber);
+    const full = page.getViewport({ scale: 1 });
+    let box = { x: 0, y: 0, width: full.width, height: full.height };
+    if (canvasWrap.clientWidth < TRIM_BELOW_WIDTH) {
+      try {
+        if (bookColumn === null) bookColumn = (await findBookColumn()) || false;
+        const ink = await findInk(pageNumber);
+        if (ink) {
+          const all = bookColumn ? [ink, bookColumn] : [ink];
+          const pad = full.width * 0.035;
+          const x = Math.max(0, Math.min(...all.map((b) => b.left)) - pad);
+          const y = Math.max(0, Math.min(...all.map((b) => b.top)) - pad);
+          const right = Math.min(full.width, Math.max(...all.map((b) => b.right)) + pad);
+          const bottom = Math.min(full.height, Math.max(...all.map((b) => b.bottom)) + pad);
+          // A page with one short line on it must not be blown up to fill the screen.
+          const width = Math.max(right - x, full.width * 0.6);
+          box = { x: Math.max(0, Math.min(x - (width - (right - x)) / 2, full.width - width)), y, width, height: bottom - y };
+        }
+      } catch {
+        // The whole page is always a safe answer.
+      }
+    }
+    pageBoxes.set(pageNumber, box);
+    return box;
   }
 
   async function refitAndRerender() {
     if (!pdfDoc) return;
     try {
-      const page = await pdfDoc.getPage(currentPage);
-      scale = computeFitScale(page.getViewport({ scale: 1 }).width);
+      scale = null;
+      pageBoxes.clear();
+      bookColumn = null;
       await renderPage(currentPage);
     } catch (error) {
       room.toast(error.message || 'This page could not be loaded. Please try again.');
@@ -2307,23 +2429,30 @@ function initLibraryReader() {
    * never flashes white. The pages either side are drawn ahead of time while
    * the reader is on this one, which is what makes the next turn instant.
    */
-  const drawnPages = new Map(); // "page@scale" -> canvas, oldest first
+  const drawnPages = new Map(); // "page@zoom@width" -> canvas, oldest first
   let renderTicket = 0;
 
-  async function drawPage(pageNumber, atScale) {
-    const key = `${pageNumber}@${atScale.toFixed(4)}`;
+  async function drawPage(pageNumber, zoom) {
+    const key = `${pageNumber}@${zoom.toFixed(4)}@${getWrapContentWidth()}`;
     if (drawnPages.has(key)) return drawnPages.get(key);
     const page = await pdfDoc.getPage(pageNumber);
-    const size = page.getViewport({ scale: atScale });
+    const box = await pageBox(pageNumber);
+    const fit = fitScaleFor(box);
+    const atScale = fit * zoom;
+    const size = { width: box.width * atScale, height: box.height * atScale };
     // Phones refuse canvases past roughly 16 million pixels, so a deep zoom
     // gives up a little sharpness instead of going blank.
     const sharpness = Math.min(window.devicePixelRatio || 1, Math.sqrt(MAX_CANVAS_PIXELS / (size.width * size.height)));
-    const viewport = page.getViewport({ scale: atScale * sharpness });
+    const viewport = page.getViewport({
+      scale: atScale * sharpness,
+      offsetX: -box.x * atScale * sharpness,
+      offsetY: -box.y * atScale * sharpness,
+    });
     const picture = document.createElement('canvas');
-    picture.width = Math.floor(viewport.width);
-    picture.height = Math.floor(viewport.height);
+    picture.width = Math.floor(size.width * sharpness);
+    picture.height = Math.floor(size.height * sharpness);
     await page.render({ canvasContext: picture.getContext('2d'), viewport }).promise;
-    const drawn = { picture, width: size.width, height: size.height };
+    const drawn = { picture, width: size.width, height: size.height, fit, scale: atScale };
     drawnPages.set(key, drawn);
     while (drawnPages.size > MAX_DRAWN_PAGES) {
       const [oldest, old] = drawnPages.entries().next().value;
@@ -2336,12 +2465,11 @@ function initLibraryReader() {
   async function renderPage(pageNumber) {
     renderTicket += 1;
     const ticket = renderTicket;
-    if (scale === null) {
-      const page = await pdfDoc.getPage(pageNumber);
-      scale = computeFitScale(page.getViewport({ scale: 1 }).width);
-    }
-    const drawn = await drawPage(pageNumber, scale);
+    const zoom = scale === null || lastFitScale === null ? 1 : scale / lastFitScale;
+    const drawn = await drawPage(pageNumber, zoom);
     if (ticket !== renderTicket) return; // the reader has already moved on
+    lastFitScale = drawn.fit;
+    scale = drawn.scale;
 
     canvas.width = drawn.picture.width;
     canvas.height = drawn.picture.height;
@@ -2363,7 +2491,7 @@ function initLibraryReader() {
     (async () => {
       for (const n of ahead) {
         if (ticket !== renderTicket) return;
-        await drawPage(n, scale);
+        await drawPage(n, 1);
       }
     })().catch(() => {
       // Drawing ahead is a courtesy; the real turn reports any real problem.

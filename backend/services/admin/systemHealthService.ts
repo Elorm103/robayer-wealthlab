@@ -282,7 +282,7 @@ async function checkAnalytics(env: Env): Promise<HealthCheckItem> {
     if (count > 0) {
       return { key: 'analytics', label: 'Analytics', status: 'healthy', detail: `${count} event${count === 1 ? '' : 's'} recorded in the last 24 hours.` };
     }
-    return { key: 'analytics', label: 'Analytics', status: 'warning', detail: 'No analytics events recorded in the last 24 hours — could mean no traffic, or a tracking issue.' };
+    return { key: 'analytics', label: 'Analytics', status: 'warning', detail: 'No analytics events recorded in the last 24 hours. This could mean no traffic, or a tracking issue.' };
   } catch (err) {
     return { key: 'analytics', label: 'Analytics', status: 'error', detail: err instanceof Error ? err.message : 'analytics_events query failed.' };
   }
@@ -306,7 +306,7 @@ function deriveCheckoutHealth(paystack: HealthCheckItem, rateLimitKv: HealthChec
       key: 'checkout',
       label: 'Checkout / Paystack',
       status: 'error',
-      detail: 'Paystack is unreachable or misconfigured — checkout cannot complete payments. ' + paystack.detail,
+      detail: 'Paystack is unreachable or misconfigured. Checkout cannot complete payments. ' + paystack.detail,
     };
   }
   if (paystack.status === 'warning') {

@@ -85,7 +85,7 @@ function initAdminProductsFunnel() {
         String(item.purchases),
         formatCurrency(item.revenuePesewas / 100),
         String(item.downloads),
-        item.conversionRate === null ? '—' : `${item.conversionRate}%`,
+        item.conversionRate === null ? '-' : `${item.conversionRate}%`,
       ];
       cells.forEach((text) => {
         const td = document.createElement('td');

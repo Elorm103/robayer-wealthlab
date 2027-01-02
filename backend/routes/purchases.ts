@@ -16,6 +16,7 @@ import type { Env } from '../worker/env';
 import type { Logger } from '../utils/logger';
 import { jsonError, jsonSuccess } from '../utils/responses';
 import { isRateLimited } from '../middleware/rateLimit';
+import { requireCustomerAuth } from '../middleware/requireCustomerAuth';
 import { getFulfilmentStatus } from '../services/fulfilmentService';
 import { generateDownloadPermission } from '../services/entitlementService';
 import { generateReceiptDownloadPermission } from '../services/orders/receiptEntitlementService';
@@ -24,6 +25,12 @@ const REFERENCE_PATTERN = /^RWL-\d{4}-\d{6,}$/;
 
 function isPlausibleReference(value: unknown): value is string {
   return typeof value === 'string' && REFERENCE_PATTERN.test(value);
+}
+
+/** The signed-in customer, if there is one. These routes also serve guests, so being signed out is not an error here. */
+async function signedInCustomerId(request: Request, env: Env, logger: Logger): Promise<number | undefined> {
+  const auth = await requireCustomerAuth(request, env, logger);
+  return auth.ok ? auth.auth.customerId : undefined;
 }
 
 const STATUS_RATE_LIMIT = { endpoint: 'purchases-status', limit: 20, windowSeconds: 60 };
@@ -84,7 +91,7 @@ export async function handleRequestDownload(request: Request, env: Env, logger: 
     return jsonError('VALIDATION_ERROR', 'A valid assetId is required.');
   }
 
-  const result = await generateDownloadPermission(env, logger, reference, body.assetId, 'download', body.accessToken);
+  const result = await generateDownloadPermission(env, logger, reference, body.assetId, 'download', body.accessToken, await signedInCustomerId(request, env, logger));
   if (!result.granted) {
     // Every EntitlementDenialReason maps to the same generic message —
     // never reveals which specific check failed. See
@@ -104,9 +111,9 @@ export async function handleRequestDownload(request: Request, env: Env, logger: 
 // entitlementService.ts's checkEntitlement() skips the download-limit
 // check entirely for this purpose, so a customer who has exhausted
 // their downloads can still read what they own; every other
-// ownership check (verified purchase, published asset, not revoked,
-// not past its access window) still applies exactly as it does for a
-// download. Redemption (GET /api/download/:token) is the SAME single
+// ownership check (verified purchase, published asset, not revoked)
+// still applies exactly as it does for a download. The access window
+// applies to guests only: a signed-in owner can always read. Redemption (GET /api/download/:token) is the SAME single
 // endpoint downloads already use — not a second download mechanism —
 // branching only on the token's own stored purpose, and never
 // incrementing deliveries.downloads_used for this purpose.
@@ -133,7 +140,7 @@ export async function handleRequestReadAccess(request: Request, env: Env, logger
     return jsonError('VALIDATION_ERROR', 'A valid assetId is required.');
   }
 
-  const result = await generateDownloadPermission(env, logger, reference, body.assetId, 'view', body.accessToken);
+  const result = await generateDownloadPermission(env, logger, reference, body.assetId, 'view', body.accessToken, await signedInCustomerId(request, env, logger));
   if (!result.granted) {
     return jsonError('DOWNLOAD_NOT_AVAILABLE', "This resource isn't available to read right now.");
   }

@@ -42,7 +42,7 @@ function initAdminNewsletter() {
   }
 
   function formatDate(isoString) {
-    if (!isoString) return '—';
+    if (!isoString) return '-';
     const normalized = isoString.includes('T') ? isoString : isoString.replace(' ', 'T') + 'Z';
     return new Date(normalized).toLocaleString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   }
@@ -64,16 +64,16 @@ function initAdminNewsletter() {
 
     els.tableBody.innerHTML = campaigns
       .map((c) => {
-        const deliveryText = c.status === 'draft' ? '—' : `${c.delivery.sent} sent, ${c.delivery.failed} failed, ${c.delivery.skipped} skipped`;
+        const deliveryText = c.status === 'draft' ? '-' : `${c.delivery.sent} sent, ${c.delivery.failed} failed, ${c.delivery.skipped} skipped`;
         return `
           <tr>
             <td><a href="/admin/newsletter/edit/?id=${c.id}">${escapeHtml(c.subject)}</a></td>
             <td><span class="badge ${STATUS_BADGE_CLASS[c.status] || ''}">${STATUS_LABELS[c.status] || c.status}</span></td>
-            <td>${c.createdByName ? escapeHtml(c.createdByName) : '—'}</td>
-            <td>${c.sentByName ? escapeHtml(c.sentByName) : '—'}</td>
+            <td>${c.createdByName ? escapeHtml(c.createdByName) : '-'}</td>
+            <td>${c.sentByName ? escapeHtml(c.sentByName) : '-'}</td>
             <td>${formatDate(c.createdAt)}</td>
             <td>${formatDate(c.sentAt)}</td>
-            <td>${c.intendedRecipientCount ?? '—'}</td>
+            <td>${c.intendedRecipientCount ?? '-'}</td>
             <td>${deliveryText}</td>
             <td><a href="/admin/newsletter/edit/?id=${c.id}" class="btn btn--secondary">View</a></td>
           </tr>

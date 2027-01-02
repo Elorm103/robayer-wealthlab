@@ -107,11 +107,11 @@ function initCampaignEditor() {
     els.statusBadge.hidden = false;
 
     els.observability.hidden = false;
-    els.createdBy.textContent = campaign.createdByName || '—';
+    els.createdBy.textContent = campaign.createdByName || '-';
     els.createdAt.textContent = formatDate(campaign.createdAt);
-    els.sentBy.textContent = campaign.sentByName || '—';
+    els.sentBy.textContent = campaign.sentByName || '-';
     els.sentAt.textContent = formatDate(campaign.sentAt);
-    els.recipientCount.textContent = campaign.intendedRecipientCount ?? '—';
+    els.recipientCount.textContent = campaign.intendedRecipientCount ?? '-';
 
     els.subject.value = campaign.subject;
     els.rtEditor.innerHTML = campaign.body || '';

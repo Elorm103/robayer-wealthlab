@@ -143,7 +143,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ productSlug, rating, body }),
         });
-        root.innerHTML = '<p class="alert alert--success">Thanks — your review has been submitted and will appear once approved.</p>';
+        root.innerHTML = '<p class="alert alert--success">Thank you. Your review has been submitted and will appear once approved.</p>';
       } catch (error) {
         errorEl.textContent = error.message || 'Something went wrong. Please try again.';
         errorEl.hidden = false;

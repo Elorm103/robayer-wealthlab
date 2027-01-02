@@ -126,8 +126,8 @@ function initAdminSettings() {
     root.querySelector('#setting-ai-retention-mode').value = settings.aiGatewayRetentionStorageMode.value;
     root.querySelector('#setting-ai-retention-days').value = settings.aiGatewayRetentionDays.value === null ? 'null' : String(settings.aiGatewayRetentionDays.value);
     els.aiGatewayEncryptionHint.textContent = status.aiGateway.retentionStatus.value.encryptionAvailable
-      ? 'AI_PROMPT_ENCRYPTION_KEY is configured — encrypted modes are available.'
-      : 'AI_PROMPT_ENCRYPTION_KEY is NOT configured — an encrypted mode will silently store as metadata_only until it is set.';
+      ? 'AI_PROMPT_ENCRYPTION_KEY is configured. Encrypted modes are available.'
+      : 'AI_PROMPT_ENCRYPTION_KEY is NOT configured. An encrypted mode will silently store as metadata_only until it is set.';
 
     renderProviderBudgets(settings, status);
 
@@ -353,7 +353,7 @@ function initAdminSettings() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ platformVersion, notes: els.baselineNotesInput.value.trim() || undefined }),
       });
-      els.baselineSuccess.textContent = 'Baseline captured — this snapshot is now permanent and cannot be edited or deleted.';
+      els.baselineSuccess.textContent = 'Baseline captured. This snapshot is now permanent and cannot be edited or deleted.';
       els.baselineSuccess.hidden = false;
       els.baselineVersionInput.value = '';
       els.baselineNotesInput.value = '';
@@ -391,7 +391,7 @@ function initAdminSettings() {
     els.aiGatewayTestButton.disabled = true;
     try {
       const result = await window.AdminAuth.adminFetch(`${SETTINGS_API_BASE}/ai-gateway/test`, { method: 'POST' });
-      els.aiGatewayTestSuccess.textContent = `Success — ${result.provider}/${result.model} responded "${result.content}" in ${result.latencyMs}ms (${formatUsdMicros(result.costUsdMicros)}${result.fallbackUsed ? ', fallback used' : ''}).`;
+      els.aiGatewayTestSuccess.textContent = `Success: ${result.provider}/${result.model} responded "${result.content}" in ${result.latencyMs}ms (${formatUsdMicros(result.costUsdMicros)}${result.fallbackUsed ? ', fallback used' : ''}).`;
       els.aiGatewayTestSuccess.hidden = false;
       await load();
     } catch (error) {
@@ -417,7 +417,7 @@ function initAdminSettings() {
     renderAiGatewayDashboard(status.aiGateway);
 
     const s = status.system;
-    const schemaVersionText = `v${s.settingsSchemaVersion.value.stored} (expects v${s.settingsSchemaVersion.value.expected})${s.settingsSchemaVersion.value.matches ? '' : ' — MISMATCH'}`;
+    const schemaVersionText = `v${s.settingsSchemaVersion.value.stored} (expects v${s.settingsSchemaVersion.value.expected})${s.settingsSchemaVersion.value.matches ? '' : ', MISMATCH'}`;
     els.systemDiagnostics.innerHTML = [
       diagnosticRow('Environment', s.environment.value === 'production' ? 'Production' : 'Development', s.environment.source),
       diagnosticRow('Application version', escapeHtml(s.appVersion.value), s.appVersion.source),
@@ -430,7 +430,7 @@ function initAdminSettings() {
     els.emailDiagnosticsBody.innerHTML = '';
     if (!status.email.resendConfigured.value) {
       const row = document.createElement('tr');
-      row.innerHTML = '<td colspan="5">Resend API key is not configured — no email can be sent.</td>';
+      row.innerHTML = '<td colspan="5">Resend API key is not configured. No email can be sent.</td>';
       els.emailDiagnosticsBody.appendChild(row);
     }
     status.email.perTemplate.forEach((entry) => {
@@ -522,7 +522,7 @@ function initAdminSettings() {
     els.aiGatewayRetentionStatus.innerHTML = [
       diagnosticRow('Storage mode', escapeHtml(ai.retentionStatus.value.storageMode), ai.retentionStatus.source),
       diagnosticRow('Retention period', ai.retentionStatus.value.retentionDays === null ? 'Forever' : `${ai.retentionStatus.value.retentionDays} days`, ai.retentionStatus.source),
-      diagnosticRow('Encryption available', ai.retentionStatus.value.encryptionAvailable ? 'Yes (AI_PROMPT_ENCRYPTION_KEY set)' : 'No — encrypted modes fall back to metadata_only', ai.retentionStatus.source),
+      diagnosticRow('Encryption available', ai.retentionStatus.value.encryptionAvailable ? 'Yes (AI_PROMPT_ENCRYPTION_KEY set)' : 'No, encrypted modes fall back to metadata_only', ai.retentionStatus.source),
     ].join('');
 
     els.aiGatewayGovernanceSummary.innerHTML = [

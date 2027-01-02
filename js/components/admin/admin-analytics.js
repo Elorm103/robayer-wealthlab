@@ -205,7 +205,7 @@ function initAdminAnalytics() {
     if (!valueEl || !metaEl) return;
 
     if (current === null) {
-      valueEl.textContent = '—';
+      valueEl.textContent = '-';
       metaEl.textContent = 'No orders in this range';
       return;
     }
@@ -256,7 +256,7 @@ function initAdminAnalytics() {
 
     const rateValueEl = root.querySelector('[data-kpi-checkoutCompletionRate-value]');
     const rateMetaEl = root.querySelector('[data-kpi-checkoutCompletionRate-meta]');
-    rateValueEl.textContent = activationSummary.checkoutCompletionRate === null ? '—' : `${activationSummary.checkoutCompletionRate}%`;
+    rateValueEl.textContent = activationSummary.checkoutCompletionRate === null ? '-' : `${activationSummary.checkoutCompletionRate}%`;
     rateMetaEl.textContent = 'of checkout starts in this range';
   }
 

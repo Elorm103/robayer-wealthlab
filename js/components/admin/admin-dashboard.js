@@ -136,7 +136,7 @@ async function initAdminDashboard() {
       body.className = 'health-item__body';
       const label = document.createElement('p');
       label.className = 'health-item__label';
-      label.textContent = statusWord(check.status) + ' — ' + check.label;
+      label.textContent = statusWord(check.status) + ' · ' + check.label;
       const detail = document.createElement('p');
       detail.className = 'health-item__detail';
       detail.textContent = check.detail;
@@ -245,12 +245,12 @@ async function initAdminDashboard() {
   function renderRevenueIntelligence(ri) {
     setText(
       '[data-ri-best-seller]',
-      ri.bestSellingProduct ? ri.bestSellingProduct.title + ' — ' + formatCurrency(ri.bestSellingProduct.revenuePesewas / 100) + ' (' + ri.bestSellingProduct.orderCount + ' orders)' : 'No verified orders yet.'
+      ri.bestSellingProduct ? ri.bestSellingProduct.title + ' · ' + formatCurrency(ri.bestSellingProduct.revenuePesewas / 100) + ' (' + ri.bestSellingProduct.orderCount + ' orders)' : 'No verified orders yet.'
     );
-    setText('[data-ri-best-day]', ri.highestRevenueDay ? ri.highestRevenueDay.date + ' — ' + formatCurrency(ri.highestRevenueDay.revenuePesewas / 100) : 'No verified orders yet.');
+    setText('[data-ri-best-day]', ri.highestRevenueDay ? ri.highestRevenueDay.date + ' · ' + formatCurrency(ri.highestRevenueDay.revenuePesewas / 100) : 'No verified orders yet.');
     setText(
       '[data-ri-fastest-growing]',
-      ri.fastestGrowingProduct ? ri.fastestGrowingProduct.title + ' — up ' + ri.fastestGrowingProduct.growthPercent + '% vs the prior 30 days' : 'Not enough data yet (needs orders in two consecutive 30-day windows).'
+      ri.fastestGrowingProduct ? ri.fastestGrowingProduct.title + ', up ' + ri.fastestGrowingProduct.growthPercent + '% vs the prior 30 days' : 'Not enough data yet (needs orders in two consecutive 30-day windows).'
     );
     setText('[data-ri-coupon-loss]', formatCurrency(ri.revenueLostToCouponsPesewas / 100));
     setText('[data-ri-avg-discount]', ri.averageDiscountPesewas === null ? 'No coupon orders yet.' : formatCurrency(ri.averageDiscountPesewas / 100));
@@ -265,7 +265,7 @@ async function initAdminDashboard() {
     setText('[data-fin-net]', formatCurrency(fin.netRevenuePesewas / 100));
     setText(
       '[data-fin-most-discounted]',
-      fin.mostDiscountedProduct ? fin.mostDiscountedProduct.title + ' — ' + formatCurrency(fin.mostDiscountedProduct.totalDiscountPesewas / 100) + ' given in discounts' : 'No coupon orders yet.'
+      fin.mostDiscountedProduct ? fin.mostDiscountedProduct.title + ' · ' + formatCurrency(fin.mostDiscountedProduct.totalDiscountPesewas / 100) + ' given in discounts' : 'No coupon orders yet.'
     );
   }
 
@@ -487,14 +487,14 @@ async function initAdminDashboard() {
       return;
     }
 
-    renderFeed('[data-feed-orders]', data.recentOrders, (o) => o.productTitle + ' — ' + formatCurrency(o.amountPesewas / 100), (o) => o.verifiedAt);
-    renderFeed('[data-feed-reviews]', data.recentReviews, (r) => r.productTitle + ' — ' + r.rating + '/5 (' + r.status + ')', (r) => r.createdAt);
+    renderFeed('[data-feed-orders]', data.recentOrders, (o) => o.productTitle + ' · ' + formatCurrency(o.amountPesewas / 100), (o) => o.verifiedAt);
+    renderFeed('[data-feed-reviews]', data.recentReviews, (r) => r.productTitle + ' · ' + r.rating + '/5 (' + r.status + ')', (r) => r.createdAt);
     renderFeed('[data-feed-contacts]', data.recentContactMessages, (c) => c.name + ': ' + c.messagePreview, (c) => c.createdAt);
     renderFeed('[data-feed-consultations]', data.recentConsultations, (c) => c.name + ' (' + c.status + ')', (c) => c.createdAt);
     renderFeed('[data-feed-newsletter]', data.recentNewsletterSignups, (s) => s.email, (s) => s.subscribedAt);
     renderFeed('[data-feed-logins]', data.recentLogins, (l) => l.email, (l) => l.createdAt);
     renderFeed('[data-feed-failed-logins]', data.recentFailedLogins, (l) => l.email + ' (' + humanizeAction(l.outcome) + ')', (l) => l.createdAt);
-    renderFeed('[data-feed-password-resets]', data.recentPasswordResets, (p) => p.recipient + ' — ' + humanizeAction(p.template), (p) => p.createdAt);
+    renderFeed('[data-feed-password-resets]', data.recentPasswordResets, (p) => p.recipient + ' · ' + humanizeAction(p.template), (p) => p.createdAt);
     renderFeed('[data-feed-admin-activity]', data.recentAdminActivity, (a) => humanizeAction(a.action), (a) => a.createdAt);
     renderFeed('[data-feed-product-changes]', data.recentProductChanges, (p) => humanizeAction(p.action) + (p.entityId ? ' (#' + p.entityId + ')' : ''), (p) => p.createdAt);
   }
@@ -546,7 +546,7 @@ async function initAdminDashboard() {
       failedTd.textContent = String(stage.failed);
       if (stage.failed > 0) failedTd.style.color = 'var(--color-error, #B3261E)';
       const lastSentTd = document.createElement('td');
-      lastSentTd.textContent = stage.lastSentAt ? formatRelativeTime(stage.lastSentAt) : '—';
+      lastSentTd.textContent = stage.lastSentAt ? formatRelativeTime(stage.lastSentAt) : '-';
       tr.append(nameTd, sentTd, failedTd, lastSentTd);
       bodyEl.appendChild(tr);
     });

@@ -158,7 +158,7 @@ function initLibraryLearning() {
       feedbackEl.hidden = false;
       feedbackVerdictEl.textContent = "Couldn't check your answer right now.";
       feedbackVerdictEl.className = 'learning-overlay__feedback-verdict';
-      feedbackExplanationEl.textContent = 'Please try again later — this never affects your reading progress.';
+      feedbackExplanationEl.textContent = 'Please try again later. This never affects your reading progress.';
     } finally {
       submitting = false;
     }

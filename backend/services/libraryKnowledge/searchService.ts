@@ -81,6 +81,39 @@ interface ChunkJoinRow {
   vector_id: string;
 }
 
+export interface OutlineChunk {
+  chunkId: number;
+  chunkText: string;
+  chapterTitle: string | null;
+}
+
+/** The most any one chapter puts into an outline, and the most the whole outline may hold. A book with many chapters gets shorter extracts, never missing chapters. */
+const OUTLINE_CHARS_PER_CHAPTER = 700;
+const OUTLINE_CHARS_TOTAL = 30_000;
+
+/**
+ * The opening of every chapter (or every page, for a PDF without chapter
+ * names), in reading order. Similarity search can only
+ * ever return a handful of passages, which is why "summarize the book" used
+ * to be refused; this gives the assistant the whole shape of the book.
+ */
+export async function getBookOutline(env: Env, documentId: number): Promise<OutlineChunk[]> {
+  const { results } = await env.DB.prepare(
+    `SELECT id AS chunkId, substr(chunk_text, 1, ${OUTLINE_CHARS_PER_CHAPTER}) AS chunkText, chapter_title AS chapterTitle
+     FROM library_knowledge_chunks
+     WHERE document_id = ?1
+       AND chunk_index IN (
+         SELECT MIN(chunk_index) FROM library_knowledge_chunks WHERE document_id = ?1
+         GROUP BY COALESCE(chapter_title, cfi, page_number)
+       )
+     ORDER BY chunk_index`
+  )
+    .bind(documentId)
+    .all<OutlineChunk>();
+  const share = Math.floor(OUTLINE_CHARS_TOTAL / Math.max(1, results.length));
+  return results.map((part) => ({ ...part, chunkText: part.chunkText.slice(0, share) }));
+}
+
 export async function searchLibraryResource(env: Env, logger: Logger, request: LibrarySearchRequest): Promise<LibrarySearchResponse> {
   const startedAt = Date.now();
   const limit = Math.min(10, Math.max(1, request.limit ?? 5));

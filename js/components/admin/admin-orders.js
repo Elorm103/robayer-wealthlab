@@ -218,7 +218,7 @@ function initAdminOrders() {
     });
 
     const refCell = document.createElement('td');
-    refCell.textContent = item.purchaseReference || '—';
+    refCell.textContent = item.purchaseReference || '-';
     if (item.isSyntheticTest) {
       const testBadge = document.createElement('span');
       testBadge.className = 'badge badge--warning';
@@ -230,9 +230,9 @@ function initAdminOrders() {
     const productCell = document.createElement('td');
     productCell.textContent = item.productTitle;
 
-    const customerCell = twoLineCell(item.customerEmail || '—', item.location);
-    const deviceCell = twoLineCell(item.client ? item.client.deviceName : '—', item.client && item.client.browser !== item.client.deviceName ? item.client.browser : null);
-    const sourceCell = twoLineCell(item.source || '—', null);
+    const customerCell = twoLineCell(item.customerEmail || '-', item.location);
+    const deviceCell = twoLineCell(item.client ? item.client.deviceName : '-', item.client && item.client.browser !== item.client.deviceName ? item.client.browser : null);
+    const sourceCell = twoLineCell(item.source || '-', null);
 
     const amountCell = document.createElement('td');
     amountCell.textContent = formatCurrency(item.amountPesewas, item.currency);
@@ -331,11 +331,11 @@ function initAdminOrders() {
   }
 
   function renderDrawer(detail) {
-    drawerEls.reference.textContent = detail.purchaseReference || '—';
+    drawerEls.reference.textContent = detail.purchaseReference || '-';
     drawerEls.meta.textContent = formatDateTime(detail.createdAt);
     drawerEls.testFlag.hidden = !detail.isSyntheticTest;
     drawerEls.product.textContent = detail.productTitle;
-    drawerEls.email.textContent = detail.customerEmail || '—';
+    drawerEls.email.textContent = detail.customerEmail || '-';
     drawerEls.amount.textContent = formatCurrency(detail.amountPesewas, detail.currency);
     updateStatusBadge(drawerEls.statusBadge, detail.status);
 
@@ -376,7 +376,7 @@ function initAdminOrders() {
       meta.className = 'drawer__note-meta';
       meta.textContent = `${tx.eventType} · ${formatDateTime(tx.createdAt)}`;
       const body = document.createElement('p');
-      body.textContent = `${tx.paystackReference} — ${formatCurrency(tx.amountPesewas, tx.currency)} (${labelize(tx.status)})`;
+      body.textContent = `${tx.paystackReference}: ${formatCurrency(tx.amountPesewas, tx.currency)} (${labelize(tx.status)})`;
       wrap.append(meta, body);
       drawerEls.transactions.appendChild(wrap);
     });
@@ -409,7 +409,7 @@ function initAdminOrders() {
       meta.className = 'drawer__note-meta';
       meta.textContent = `${email.template} · ${formatDateTime(email.createdAt)}`;
       const body = document.createElement('p');
-      body.textContent = `${email.recipient} — ${labelize(email.status)}`;
+      body.textContent = `${email.recipient}: ${labelize(email.status)}`;
       wrap.append(meta, body);
       drawerEls.emails.appendChild(wrap);
     });

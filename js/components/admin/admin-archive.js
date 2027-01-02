@@ -265,7 +265,7 @@ function initAdminArchive() {
       entity.columns.forEach((col) => {
         const td = document.createElement('td');
         const value = row[col.column];
-        td.textContent = value === null || value === undefined || value === '' ? '—' : String(value);
+        td.textContent = value === null || value === undefined || value === '' ? '-' : String(value);
         tr.appendChild(td);
       });
 
@@ -368,7 +368,7 @@ function initAdminArchive() {
     const { entity, record, related } = detail;
     const classification = record.data_classification;
 
-    drawerEls.title.textContent = entity.label + ' — record ' + (record.id ?? '');
+    drawerEls.title.textContent = entity.label + ', record ' + (record.id ?? '');
     drawerEls.subtitle.textContent = 'Classification: ' + classification;
 
     drawerEls.evidence.innerHTML = '';
@@ -377,7 +377,7 @@ function initAdminArchive() {
       dt.textContent = key;
       const dd = document.createElement('dd');
       const value = record[key];
-      dd.textContent = value === null || value === undefined || value === '' ? '—' : String(value);
+      dd.textContent = value === null || value === undefined || value === '' ? '-' : String(value);
       drawerEls.evidence.appendChild(dt);
       drawerEls.evidence.appendChild(dd);
     });
@@ -395,7 +395,7 @@ function initAdminArchive() {
         const list = document.createElement('ul');
         group.rows.forEach((row) => {
           const li = document.createElement('li');
-          li.textContent = '#' + row.id + ' — ' + row.classification;
+          li.textContent = '#' + row.id + ' · ' + row.classification;
           list.appendChild(li);
         });
         drawerEls.related.appendChild(list);

@@ -44,7 +44,7 @@ function initAdminAccount() {
       return; // admin-shell.js's own requireSession() call already handles the redirect case
     }
 
-    els.name.textContent = session.name || '—';
+    els.name.textContent = session.name || '-';
     els.email.textContent = session.email;
     els.role.textContent = labelize(session.role);
 
@@ -153,7 +153,7 @@ function initAdminAccount() {
       }
 
       const ipCell = document.createElement('td');
-      ipCell.textContent = session.ipCreated || '—';
+      ipCell.textContent = session.ipCreated || '-';
 
       const lastSeenCell = document.createElement('td');
       lastSeenCell.textContent = formatDate(session.lastSeenAt);
@@ -230,7 +230,7 @@ function initAdminAccount() {
       outcomeCell.appendChild(badge);
 
       const ipCell = document.createElement('td');
-      ipCell.textContent = entry.ipAddress || '—';
+      ipCell.textContent = entry.ipAddress || '-';
 
       const whenCell = document.createElement('td');
       whenCell.textContent = formatDate(entry.createdAt);

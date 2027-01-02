@@ -188,7 +188,7 @@ export async function getStaticPageDocuments(
 ): Promise<SourceDocument[]> {
   const sitemapResponse = await fetch(`${env.SITE_BASE_URL}/sitemap.xml`);
   if (!sitemapResponse.ok) {
-    throw new Error(`Could not fetch sitemap.xml (HTTP ${sitemapResponse.status}) — static-page indexing cannot proceed without it.`);
+    throw new Error(`Could not fetch sitemap.xml (HTTP ${sitemapResponse.status}). Static-page indexing cannot proceed without it.`);
   }
   const sitemapXml = await sitemapResponse.text();
 

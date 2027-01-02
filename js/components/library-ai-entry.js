@@ -53,7 +53,7 @@ function initLibraryAiEntry() {
     const context = resolveContext(progressResult.progress || [], purchases);
     if (!context) return;
 
-    questionEl.textContent = `Have a question about "${context.bookTitle}"? Ask Robayer AI — grounded in this book only.`;
+    questionEl.textContent = `Have a question about "${context.bookTitle}"? Ask Robayer AI, grounded in this book only.`;
     const params = new URLSearchParams({ ref: context.purchaseReference, assetId: context.assetId, ai: '1' });
     ctaEl.href = `/dashboard/read/?${params.toString()}`;
     section.hidden = false;

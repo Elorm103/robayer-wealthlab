@@ -243,7 +243,7 @@ const HEAD_ASSETS = `
   <link rel="stylesheet" href="/css/tokens.css?v=2706187f0b">
   <link rel="stylesheet" href="/css/base.css?v=57a963bc6f">
   <link rel="stylesheet" href="/css/layout.css?v=a6fb0c7359">
-  <link rel="stylesheet" href="/css/components.css?v=0ba26e4b29">
+  <link rel="stylesheet" href="/css/components.css?v=0e02f41643">
   <link rel="stylesheet" href="/css/utilities.css?v=406dfe7300">
 `;
 
@@ -618,7 +618,7 @@ const GENERIC_FAQ = `
         <span class="eyebrow text-center">Questions</span>
         <h2 id="faq-heading" class="mt-2 mb-5 text-center">Frequently asked questions</h2>
         <div class="faq">
-          <details class="faq__item"><summary class="faq__question">What exactly do I get when I buy this guide?<span class="faq__icon" aria-hidden="true"></span></summary><p class="faq__answer">A downloadable digital guide you can start reading right away, plus any updates we make to it later — at no extra cost.</p></details>
+          <details class="faq__item"><summary class="faq__question">What exactly do I get when I buy this guide?<span class="faq__icon" aria-hidden="true"></span></summary><p class="faq__answer">A downloadable digital guide you can start reading right away, plus any updates we make to it later, at no extra cost.</p></details>
           <details class="faq__item"><summary class="faq__question">Can I read it on my phone?<span class="faq__icon" aria-hidden="true"></span></summary><p class="faq__answer">Yes. It's designed to be comfortable to read on any device, phone included.</p></details>
           <details class="faq__item"><summary class="faq__question">Is this financial advice?<span class="faq__icon" aria-hidden="true"></span></summary><p class="faq__answer">No. Robayer WealthLab provides financial education, not licensed financial advice. Always do your own research before making investment decisions.</p></details>
           <details class="faq__item"><summary class="faq__question">What if I have questions after reading?<span class="faq__icon" aria-hidden="true"></span></summary><p class="faq__answer">Subscribe to the newsletter. We regularly answer reader questions there.</p></details>
@@ -965,8 +965,8 @@ export async function renderBookDetail(env: Env, slug: string, options: BookDeta
     <div class="mb-3" data-owner-mode hidden>
       <p class="badge badge--success mb-2" style="font-size:var(--text-body);padding:var(--space-2) var(--space-3);">&#10003;&nbsp; Purchased</p>
       <dl class="owner-purchase-summary">
-        <div><dt>Purchased on</dt><dd data-owner-purchased-date>&mdash;</dd></div>
-        <div><dt>Reference</dt><dd data-owner-reference>&mdash;</dd></div>
+        <div><dt>Purchased on</dt><dd data-owner-purchased-date>-</dd></div>
+        <div><dt>Reference</dt><dd data-owner-reference>-</dd></div>
       </dl>
     </div>`;
 
@@ -1031,7 +1031,7 @@ export async function renderBookDetail(env: Env, slug: string, options: BookDeta
         }</h2>
         ${
           reviewsResult.count === 0 && borrowedReviews.length === 0
-            ? '<p class="text-secondary mb-4">No reviews yet — be the first to share what you thought.</p>'
+            ? '<p class="text-secondary mb-4">No reviews yet. Be the first to share what you thought.</p>'
             : `<div class="stack gap-3 mb-4">${orderReviewsForDisplay(reviewsResult.count > 0 ? reviewsResult.reviews : borrowedReviews)
                 .map(
                   (r) => `
@@ -1561,7 +1561,7 @@ ${buyBar}`;
     faqPairs.length > 0
       ? faqPairs
       : [
-          { question: 'What exactly do I get when I buy this guide?', answer: 'A downloadable digital guide you can start reading right away, plus any updates we make to it later — at no extra cost.' },
+          { question: 'What exactly do I get when I buy this guide?', answer: 'A downloadable digital guide you can start reading right away, plus any updates we make to it later, at no extra cost.' },
           { question: 'Can I read it on my phone?', answer: "Yes. It's designed to be comfortable to read on any device, phone included." },
           { question: 'Is this financial advice?', answer: 'No. Robayer WealthLab provides financial education, not licensed financial advice. Always do your own research before making investment decisions.' },
           { question: 'What if I have questions after reading?', answer: 'Subscribe to the newsletter. We regularly answer reader questions there.' },
@@ -1616,10 +1616,10 @@ ${buyBar}`;
       '/js/components/book-landing.js?v=01509f5cac',
       '/js/components/buy-button.js?v=a6f93948d3',
       '/js/components/founder-bio.js?v=d293db3873',
-      '/js/components/product-reviews.js?v=52dfc03feb',
+      '/js/components/product-reviews.js?v=0162703956',
       '/js/components/countdown.js?v=b2f79caeca',
-      '/js/components/ownership-helpers.js?v=e4bfbeb89f',
-      '/js/components/book-purchase-state.js?v=25f3d3e770',
+      '/js/components/ownership-helpers.js?v=55b474cc98',
+      '/js/components/book-purchase-state.js?v=1fa8e7ea25',
       '/js/main.js?v=e37faf0861',
     ],
   });

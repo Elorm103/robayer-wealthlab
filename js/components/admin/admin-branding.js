@@ -73,7 +73,7 @@ function initAdminBranding() {
 
       const dims = assignment.asset.width && assignment.asset.height ? `${assignment.asset.width}×${assignment.asset.height} · ` : '';
       const altText = assignment.asset.altText ? `alt: "${assignment.asset.altText}"` : 'no alt text set';
-      meta.textContent = `${dims}${altText} — edit in Media Library`;
+      meta.textContent = `${dims}${altText}, edit in Media Library`;
     } else {
       removeButton.hidden = true;
       if (assignment.stale) {

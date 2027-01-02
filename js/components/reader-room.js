@@ -21,7 +21,7 @@ window.ReaderRoom = (function () {
     margin: ['narrow', 'normal', 'wide'],
     flow: ['paged', 'scroll'],
   };
-  const DEFAULTS = { theme: null, font: 'serif', leading: 'normal', margin: 'normal', flow: 'paged', size: 2 };
+  const DEFAULTS = { theme: null, font: 'serif', leading: 'normal', margin: 'normal', flow: 'paged', size: 3 };
 
   const TAP_SLOP_PX = 10;
   const SWIPE_MIN_PX = 44;

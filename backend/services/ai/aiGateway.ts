@@ -226,7 +226,7 @@ async function checkBudget(
 ): Promise<BudgetCheck> {
   const usingDefaultCap = maxCostUsdMicrosOverride === undefined;
   const effectiveCapUsdMicros = maxCostUsdMicrosOverride ?? budgetConfig.perRequestCapUsdMicros;
-  const capNote = usingDefaultCap ? ' (default cap inherited — no maxCostUsdMicros supplied)' : '';
+  const capNote = usingDefaultCap ? ' (default cap inherited, no maxCostUsdMicros supplied)' : '';
 
   if (estimatedCostUsdMicros > effectiveCapUsdMicros) {
     return { ok: false, decision: `rejected: estimated cost ${formatUsd(estimatedCostUsdMicros)} exceeds per-request cap ${formatUsd(effectiveCapUsdMicros)}${capNote}`, effectiveCapUsdMicros };
@@ -311,7 +311,7 @@ async function prepareStorageFields(env: Env, retentionConfig: AiGatewayRetentio
       promptTextToStore: null,
       responseTextToStore: null,
       maskingApplied,
-      retentionDecision: `${retentionConfig.storageMode} requested but AI_PROMPT_ENCRYPTION_KEY is not configured — stored as metadata_only instead`,
+      retentionDecision: `${retentionConfig.storageMode} requested but AI_PROMPT_ENCRYPTION_KEY is not configured, stored as metadata_only instead`,
       cleanupEligibleDays: null,
     };
   }
@@ -531,7 +531,7 @@ export async function callAi(env: Env, logger: Logger, request: AiGatewayRequest
           latencyMs,
           fallbackUsed,
           succeeded: false,
-          errorMessage: `Actual cost ${formatUsd(costUsdMicros)} exceeded cap ${formatUsd(budgetCheck.effectiveCapUsdMicros)} (post-call check — the pre-call estimate under-predicted this one).`,
+          errorMessage: `Actual cost ${formatUsd(costUsdMicros)} exceeded cap ${formatUsd(budgetCheck.effectiveCapUsdMicros)} (post-call check: the pre-call estimate under-predicted this one).`,
           providerDecision: `${candidate.provider}/${candidate.model}: called, response received`,
           budgetDecision: `post-call rejection: actual cost exceeded the cap the pre-call estimate said would be safe`,
         });
@@ -780,7 +780,7 @@ export async function embedText(env: Env, logger: Logger, request: AiEmbeddingRe
           latencyMs,
           fallbackUsed,
           succeeded: false,
-          errorMessage: `Actual cost ${formatUsd(costUsdMicros)} exceeded cap ${formatUsd(budgetCheck.effectiveCapUsdMicros)} (post-call check — the pre-call estimate under-predicted this one).`,
+          errorMessage: `Actual cost ${formatUsd(costUsdMicros)} exceeded cap ${formatUsd(budgetCheck.effectiveCapUsdMicros)} (post-call check: the pre-call estimate under-predicted this one).`,
           providerDecision: `${candidate.provider}/${candidate.model}: called, response received`,
           budgetDecision: `post-call rejection: actual cost exceeded the cap the pre-call estimate said would be safe`,
         });

@@ -374,14 +374,14 @@ function initAdminAiUsage() {
     drawerEls.errorRow.hidden = !detail.errorMessage;
     drawerEls.errorMessage.textContent = detail.errorMessage || '';
     drawerEls.promptText.textContent = detail.promptText || '(not recorded)';
-    drawerEls.responseText.textContent = detail.responseText || '(no response — call did not succeed)';
+    drawerEls.responseText.textContent = detail.responseText || '(no response, call did not succeed)';
 
     drawerEls.gatewayVersion.textContent = detail.gatewayVersion || 'Unknown';
     drawerEls.policyVersion.textContent = detail.policyVersion || 'Unknown';
     drawerEls.providerDecision.textContent = detail.providerDecision || 'Not recorded';
     drawerEls.budgetDecision.textContent = detail.budgetDecision || 'Not recorded';
     drawerEls.retentionDecision.textContent = detail.retentionDecision || 'Not recorded';
-    drawerEls.masking.textContent = detail.maskingApplied ? 'Yes — a recognizable secret pattern was detected' : 'No';
+    drawerEls.masking.textContent = detail.maskingApplied ? 'Yes, a recognizable secret pattern was detected' : 'No';
     drawerEls.cleanupEligible.textContent = detail.cleanupEligibleDate ? formatDateTime(detail.cleanupEligibleDate) : 'Not applicable (nothing stored, or retained forever)';
     drawerEls.purgedAt.textContent = detail.purgedAt ? formatDateTime(detail.purgedAt) : 'Not yet purged';
   }

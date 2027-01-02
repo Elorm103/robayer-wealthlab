@@ -78,9 +78,9 @@ function initAdminUserDetail() {
   }
 
   function render(admin) {
-    els.name.textContent = admin.name || '—';
+    els.name.textContent = admin.name || '-';
     els.email.textContent = admin.email;
-    els.createdBy.textContent = admin.createdByName || '—';
+    els.createdBy.textContent = admin.createdByName || '-';
     els.createdAt.textContent = formatDate(admin.createdAt);
 
     populateRoleSelect(admin.role);
@@ -91,7 +91,7 @@ function initAdminUserDetail() {
     els.saveRoleButton.hidden = isSelf;
     els.roleSelect.disabled = isSelf;
     if (isSelf) {
-      showLoadError('This is your own account — manage your own role, password, and sessions from My Account.');
+      showLoadError('This is your own account. Manage your own role, password, and sessions from My Account.');
     }
 
     els.statusBadge.className = `badge ${admin.deletedAt ? 'badge--error' : admin.isActive ? 'badge--success' : 'badge--warning'}`;
@@ -143,7 +143,7 @@ function initAdminUserDetail() {
       const device = document.createElement('td');
       device.textContent = summarizeUserAgent(session.userAgent);
       const ip = document.createElement('td');
-      ip.textContent = session.ipCreated || '—';
+      ip.textContent = session.ipCreated || '-';
       const lastSeen = document.createElement('td');
       lastSeen.textContent = formatDate(session.lastSeenAt);
       row.append(device, ip, lastSeen);
@@ -173,7 +173,7 @@ function initAdminUserDetail() {
       badge.textContent = outcome.label;
       outcomeCell.appendChild(badge);
       const ipCell = document.createElement('td');
-      ipCell.textContent = entry.ipAddress || '—';
+      ipCell.textContent = entry.ipAddress || '-';
       const whenCell = document.createElement('td');
       whenCell.textContent = formatDate(entry.createdAt);
       row.append(outcomeCell, ipCell, whenCell);
@@ -259,7 +259,7 @@ function initAdminUserDetail() {
     );
 
     els.delete.addEventListener('click', () =>
-      confirmAndRun('Delete this account?', 'It will be hidden from the admin and be signed out everywhere. It can be restored later — nothing is permanently deleted.', els.delete, async () => {
+      confirmAndRun('Delete this account?', 'It will be hidden from the admin and be signed out everywhere. It can be restored later. Nothing is permanently deleted.', els.delete, async () => {
         await window.AdminAuth.adminFetch(`${USERS_API_BASE}/${targetId}`, { method: 'DELETE' });
         window.location.href = '/admin/users/';
       })

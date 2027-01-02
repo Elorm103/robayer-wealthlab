@@ -152,19 +152,21 @@
    * show the honest state up front, before a click can ever fail
    * confusingly.
    *
-   * "Read eBook" and "Download PDF" deliberately still share the same
-   * underlying entitlement/download-permission call (existing
-   * architecture, preserved rather than forked into two systems) - so
-   * they also deliberately share the same remaining-downloads count.
-   * This is documented plainly in docs/v3.5.3-ownership-architecture-report.md
-   * rather than silently hidden.
+   * "Read" opens the reading room and never uses up a download. Only
+   * "Download" is affected by the download limit and download period.
    */
-  function disableOwnedLinks(readLink, downloadLink) {
-    [readLink, downloadLink].forEach((link) => {
-      if (!link) return;
-      link.setAttribute('aria-disabled', 'true');
-      link.classList.add('btn--disabled');
-    });
+  function disableDownloadLink(downloadLink) {
+    if (!downloadLink) return;
+    downloadLink.setAttribute('aria-disabled', 'true');
+    downloadLink.classList.add('btn--disabled');
+  }
+
+  /* On a phone, the edition whose text can be resized; otherwise the PDF. */
+  function readingRoomUrl(purchase) {
+    const owned = purchase.assets.filter((a) => !a.revoked);
+    const wanted = window.matchMedia('(max-width: 760px)').matches ? 'EPUB' : 'PDF';
+    const asset = owned.find((a) => (a.fileType || '').toUpperCase() === wanted) || owned[0];
+    return `/dashboard/read/?ref=${encodeURIComponent(purchase.purchaseReference)}&assetId=${encodeURIComponent(asset.assetId)}`;
   }
 
   function wireOwnedActions(purchase) {
@@ -185,19 +187,23 @@
 
     const initialState = window.RobayerOwnership.describeDownloadState(ebookAsset);
     if (initialState.limitReached) {
-      disableOwnedLinks(readLink, downloadLink);
+      disableDownloadLink(downloadLink);
       setDownloadStatus(initialState.message, 'notice');
     }
 
-    [readLink, downloadLink].forEach((link) => {
+    if (readLink) {
+      readLink.href = readingRoomUrl(purchase);
+      readLink.removeAttribute('target');
+    }
+
+    [downloadLink].forEach((link) => {
       if (!link) return;
       link.addEventListener('click', async (event) => {
         event.preventDefault();
         if (link.getAttribute('aria-disabled') === 'true') return;
 
-        const isDownload = link.hasAttribute('data-owned-download-action');
         const defaultLabel = link.textContent;
-        link.textContent = isDownload ? 'Downloading…' : 'Opening…';
+        link.textContent = 'Downloading…';
         link.setAttribute('aria-busy', 'true');
         setDownloadStatus(null);
 
@@ -207,17 +213,13 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ assetId: ebookAsset.assetId }),
           });
-          if (isDownload) {
-            window.location.href = data.downloadUrl;
-          } else {
-            window.open(data.downloadUrl, '_blank', 'noopener');
-          }
+          window.location.href = data.downloadUrl;
           // A successful download-permission grant consumes one use -
           // reflect that immediately rather than waiting for a reload.
           ebookAsset.downloadsUsed += 1;
           const afterState = window.RobayerOwnership.describeDownloadState(ebookAsset);
           if (afterState.limitReached) {
-            disableOwnedLinks(readLink, downloadLink);
+            disableDownloadLink(downloadLink);
             setDownloadStatus(afterState.message, 'notice');
           }
         } catch (error) {

@@ -489,7 +489,7 @@ function validatePilotCustomerIds(value: unknown, errors: SettingsValidationErro
     return undefined;
   }
   if (value.length > MAX_PILOT_CUSTOMER_IDS) {
-    errors.push({ field: 'controlledReaderPilotCustomerIds', message: `controlledReaderPilotCustomerIds must have at most ${MAX_PILOT_CUSTOMER_IDS} entries — this is a narrow pilot allowlist, not a rollout mechanism.` });
+    errors.push({ field: 'controlledReaderPilotCustomerIds', message: `controlledReaderPilotCustomerIds must have at most ${MAX_PILOT_CUSTOMER_IDS} entries. This is a narrow pilot allowlist, not a rollout mechanism.` });
     return undefined;
   }
   const ids: number[] = [];
@@ -512,7 +512,7 @@ function validatePilotPurchaseReferences(value: unknown, errors: SettingsValidat
     return undefined;
   }
   if (value.length > MAX_PILOT_PURCHASE_REFERENCES) {
-    errors.push({ field: 'controlledReaderPilotPurchaseReferences', message: `controlledReaderPilotPurchaseReferences must have at most ${MAX_PILOT_PURCHASE_REFERENCES} entries — this is a narrow pilot allowlist, not a rollout mechanism.` });
+    errors.push({ field: 'controlledReaderPilotPurchaseReferences', message: `controlledReaderPilotPurchaseReferences must have at most ${MAX_PILOT_PURCHASE_REFERENCES} entries. This is a narrow pilot allowlist, not a rollout mechanism.` });
     return undefined;
   }
   const refs: string[] = [];
@@ -1151,7 +1151,7 @@ async function getAiGatewayDiagnostics(env: Env): Promise<AiGatewayDiagnostics> 
   }));
 
   const warnings: string[] = [];
-  if (!openAiConfigured) warnings.push('OpenAI API key is not configured — the Gateway cannot serve any request.');
+  if (!openAiConfigured) warnings.push('OpenAI API key is not configured. The Gateway cannot serve any request.');
   if (consecutiveFailures >= 3) warnings.push(`${consecutiveFailures} consecutive AI Gateway calls have failed.`);
   if (failureRatePercent30d !== null && failureRatePercent30d > 20) warnings.push(`Failure rate over the last 30 days is ${failureRatePercent30d}%.`);
   if ((costCapRejections7d?.c ?? 0) > 0) warnings.push(`${costCapRejections7d!.c} call(s) were refused for exceeding the configured cost cap in the past 7 days.`);
@@ -1169,7 +1169,7 @@ async function getAiGatewayDiagnostics(env: Env): Promise<AiGatewayDiagnostics> 
   // recent block is itself worth surfacing prominently, distinct from
   // the "approaching" warnings above.
   if (governance.budgetBlocks30d > 0) {
-    warnings.push(`${governance.budgetBlocks30d} AI Gateway call(s) were blocked by budget enforcement in the last 30 days — no provider was contacted for these.`);
+    warnings.push(`${governance.budgetBlocks30d} AI Gateway call(s) were blocked by budget enforcement in the last 30 days. No provider was contacted for these.`);
   }
   if (governance.policyViolations30d > 0) {
     warnings.push(`${governance.policyViolations30d} AI Gateway call(s) were blocked by provider policy in the last 30 days.`);

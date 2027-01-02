@@ -68,6 +68,54 @@ function formatCitationLabel(c) {
   return c.chapterTitle || 'This section';
 }
 
+/**
+ * Shows the answer as headings, lists and bold text instead of raw "###" and
+ * "**" marks. Built from text nodes only, so nothing the model writes can
+ * ever become live HTML.
+ */
+function renderAnswerText(container, text) {
+  const addInline = (el, line) => {
+    line.split(/(\*\*[^*]+\*\*)/).forEach((part) => {
+      if (/^\*\*[^*]+\*\*$/.test(part)) {
+        const strong = document.createElement('strong');
+        strong.textContent = part.slice(2, -2);
+        el.appendChild(strong);
+      } else if (part) {
+        el.appendChild(document.createTextNode(part));
+      }
+    });
+  };
+  let list = null;
+  String(text || '').split('\n').forEach((raw) => {
+    const line = raw.trim();
+    const item = line.match(/^(?:[-*•]|(\d+)[.)])\s+(.*)$/);
+    if (item) {
+      const tag = item[1] ? 'OL' : 'UL';
+      if (!list || list.tagName !== tag) {
+        list = document.createElement(tag.toLowerCase());
+        if (item[1]) list.start = Number(item[1]);
+        container.appendChild(list);
+      }
+      const li = document.createElement('li');
+      addInline(li, item[2]);
+      list.appendChild(li);
+      return;
+    }
+    if (!line) return; // spacing comes from the styles; a list may continue after a blank line
+    list = null;
+    if (/^[-_*]{3,}$/.test(line)) return;
+    const heading = line.match(/^#{1,6}\s+(.*)$/);
+    const el = document.createElement('p');
+    if (heading) {
+      el.className = 'ai-panel__answer-heading';
+      el.textContent = heading[1].replace(/\*\*/g, '');
+    } else {
+      addInline(el, line);
+    }
+    container.appendChild(el);
+  });
+}
+
 function initLibraryAiPanel() {
   const panel = document.querySelector('[data-ai-panel]');
   const trigger = document.querySelector('[data-ai-panel-trigger]');
@@ -156,13 +204,13 @@ function initLibraryAiPanel() {
   function updateSubtitle() {
     let context;
     if (knownChapterTitle) {
-      context = ` — AI context: ${knownChapterTitle}`;
+      context = ` You are in: ${knownChapterTitle}.`;
     } else if (currentPage != null) {
-      context = ` — page ${currentPage}`;
+      context = ` You are on page ${currentPage}.`;
     } else {
       context = '';
     }
-    subtitleEl.textContent = `Ask about "${bookTitle}" — grounded in this book only${context}.`;
+    subtitleEl.textContent = `Answers come from this book.${context}`;
   }
 
   trigger.addEventListener('click', openPanel);
@@ -195,7 +243,8 @@ function initLibraryAiPanel() {
       panel.classList.add('ai-panel--open');
       backdrop.classList.add('ai-panel-backdrop--visible');
     });
-    input.focus();
+    // On a phone, focusing here would throw the keyboard over the answer.
+    if (!window.matchMedia('(pointer: coarse)').matches) input.focus();
   }
 
   function closePanel() {
@@ -281,9 +330,9 @@ function initLibraryAiPanel() {
     const bubble = document.createElement('div');
     bubble.className = 'ai-panel__bubble ai-panel__bubble--answer';
 
-    const textEl = document.createElement('p');
-    textEl.className = 'ai-panel__bubble-text';
-    textEl.textContent = text;
+    const textEl = document.createElement('div');
+    textEl.className = 'ai-panel__bubble-text ai-panel__bubble-text--rich';
+    renderAnswerText(textEl, text);
     bubble.appendChild(textEl);
 
     const realCitations = citations.filter(isRealCitation);
@@ -316,7 +365,8 @@ function initLibraryAiPanel() {
     }
 
     threadEl.appendChild(bubble);
-    threadEl.scrollTop = threadEl.scrollHeight;
+    // Start at the top of the answer; a long one would otherwise open at its last line.
+    threadEl.scrollTop += bubble.getBoundingClientRect().top - threadEl.getBoundingClientRect().top - 12;
     return bubble;
   }
 }

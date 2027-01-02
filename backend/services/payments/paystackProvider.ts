@@ -169,7 +169,7 @@ export const paystackProvider: PaymentProvider = {
     // Not implemented this sprint. See docs/commerce-foundation.md's
     // "Future refunds" section for the planned design
     // (POST /refund, admin-triggered only).
-    throw new Error('paystackProvider.refundPayment() is not implemented yet — see docs/commerce-foundation.md.');
+    throw new Error('paystackProvider.refundPayment() is not implemented yet. See docs/commerce-foundation.md.');
   },
 };
 

@@ -32,7 +32,7 @@ function initAdminAcceptInvite() {
     try {
       const invite = await window.AdminAuth.adminFetch(`/api/admin/auth/accept-invite?token=${encodeURIComponent(token)}`);
       const roleLabel = invite.role.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-      summaryEl.textContent = `${invite.email} — invited as ${roleLabel}.`;
+      summaryEl.textContent = `${invite.email}, invited as ${roleLabel}.`;
       summaryEl.hidden = false;
     } catch (error) {
       showError(error.message || 'This invitation is invalid or has expired.');

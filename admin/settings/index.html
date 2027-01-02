@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="/css/tokens.css?v=2706187f0b">
   <link rel="stylesheet" href="/css/base.css?v=57a963bc6f">
   <link rel="stylesheet" href="/css/layout.css?v=a6fb0c7359">
-  <link rel="stylesheet" href="/css/components.css?v=0ba26e4b29">
+  <link rel="stylesheet" href="/css/components.css?v=0e02f41643">
   <link rel="stylesheet" href="/css/utilities.css?v=406dfe7300">
   <link rel="stylesheet" href="/css/admin.css?v=8ad9f6ff66">
 </head>
@@ -167,7 +167,7 @@
           <div class="settings-field">
             <div>
               <p class="settings-field__label">Default download limits</p>
-              <p class="text-small text-secondary">Applied only to a brand-new product's blank fields — never changes an already-created product.</p>
+              <p class="text-small text-secondary">Applied only to a brand-new product's blank fields, never changes an already-created product.</p>
             </div>
             <span class="settings-source-tag" data-source="site_settings">site_settings</span>
           </div>
@@ -185,7 +185,7 @@
           <div class="settings-field">
             <div>
               <p class="settings-field__label">Newsletter campaign safety cap</p>
-              <p class="text-small text-secondary">Maximum recipients a single campaign send can attempt. This project sends campaigns synchronously (no queue infrastructure) — raising this well beyond its default is an architectural decision, not just a bigger number. See docs/v2.1-phase6-design.md.</p>
+              <p class="text-small text-secondary">Maximum recipients a single campaign send can attempt. This project sends campaigns synchronously (no queue infrastructure). Raising this well beyond its default is an architectural decision, not just a bigger number. See docs/v2.1-phase6-design.md.</p>
             </div>
             <span class="settings-source-tag" data-source="site_settings">site_settings</span>
           </div>
@@ -206,7 +206,7 @@
             <div class="field">
               <label class="field__label" for="setting-sender-name">Sender name</label>
               <input class="field__input" type="text" id="setting-sender-name" data-setting="emailSenderName" maxlength="100">
-              <span class="field__hint">Sends from hello@robayerwealthlab.com regardless — only the display name is configurable here.</span>
+              <span class="field__hint">Sends from hello@robayerwealthlab.com regardless. Only the display name is configurable here.</span>
             </div>
             <div class="field">
               <label class="field__label" for="setting-reply-to">Reply-to address</label>
@@ -236,19 +236,19 @@
 
         <section class="card mb-4">
           <h2 class="editor-section-title">Payments</h2>
-          <p class="text-small text-secondary mb-3">Operational visibility only — no API secret is ever displayed or editable here. Cloudflare Secrets remain the only source of truth.</p>
+          <p class="text-small text-secondary mb-3">Operational visibility only. No API secret is ever displayed or editable here. Cloudflare Secrets remain the only source of truth.</p>
           <dl data-payment-diagnostics></dl>
         </section>
 
         <section class="card mb-4">
           <div class="editor-field-row" style="align-items: center; justify-content: space-between;">
-            <h2 class="editor-section-title" style="margin-bottom: 0;">AI Gateway — Governance Dashboard</h2>
+            <h2 class="editor-section-title" style="margin-bottom: 0;">AI Gateway: Governance Dashboard</h2>
             <span class="badge" data-ai-gateway-status-badge></span>
           </div>
           <p class="text-small text-secondary mb-1" data-ai-gateway-status-reason></p>
           <p class="text-small text-secondary mb-3">
-            Version 5.0 Milestone 1.2. Every AI feature on this platform calls out through this Gateway only — no
-            component talks to a provider directly. Budgets below are now PREVENTIVE — a call estimated to exceed any
+            Version 5.0 Milestone 1.2. Every AI feature on this platform calls out through this Gateway only. No
+            component talks to a provider directly. Budgets below are now PREVENTIVE: a call estimated to exceed any
             configured limit is refused before any provider is contacted, at zero real cost. Operational visibility
             only; no API secret is ever displayed or editable here. Cloudflare Secrets remain the only source of
             truth. Super-admin only.
@@ -297,7 +297,7 @@
             </table>
           </div>
 
-          <p class="settings-field__label mt-3">Budgets (preventive — refuses a call before any provider is contacted)</p>
+          <p class="settings-field__label mt-3">Budgets (preventive, refuses a call before any provider is contacted)</p>
           <div class="editor-field-row">
             <div class="field mb-2">
               <label class="field__label" for="setting-ai-cost-cap">Per-request cost cap (USD)</label>
@@ -357,7 +357,7 @@
         <section class="card mb-4">
           <h2 class="editor-section-title">Production Launch Baseline</h2>
           <p class="text-small text-secondary mb-3">
-            Version 4.9 Phase 9. An immutable, point-in-time snapshot of true launch metrics (PRODUCTION-tier only) —
+            Version 4.9 Phase 9. An immutable, point-in-time snapshot of true launch metrics (PRODUCTION-tier only),
             once captured, a baseline is never edited or deleted, only superseded by a newer one. Super-admin only.
           </p>
           <p class="alert alert--error" role="alert" data-baseline-load-error hidden></p>
@@ -381,7 +381,7 @@
 
         <section class="card">
           <h2 class="editor-section-title">System Information</h2>
-          <p class="text-small text-secondary mb-3">For troubleshooting and operational awareness — not configuration.</p>
+          <p class="text-small text-secondary mb-3">For troubleshooting and operational awareness, not configuration.</p>
           <dl data-system-diagnostics></dl>
         </section>
       </main>
@@ -394,6 +394,6 @@
   <script src="/js/components/admin/admin-auth.js?v=bb1cec7934"></script>
   <script src="/js/components/admin/admin-shell.js?v=7233204897"></script>
   <script src="/js/components/admin/timeseries-chart.js?v=5ec461649c"></script>
-  <script src="/js/components/admin/admin-settings.js?v=093e3e9fa6"></script>
+  <script src="/js/components/admin/admin-settings.js?v=5a3cbae66f"></script>
 </body>
 </html>
