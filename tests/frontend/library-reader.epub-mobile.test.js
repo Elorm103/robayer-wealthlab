@@ -37,6 +37,13 @@
  * EPUB actually stay visible through navigation/font-size/resize) is
  * the live QA in this phase's report, not these tests.
  *
+ * Reading room (January 2027): the reader turns side-by-side pages again,
+ * and offers scrolling as a choice. The blank-page failure that once ruled
+ * side-by-side pages out was re-tested page by page with real pixels, and
+ * checkEpubPagePainted() moves a device to scrolling if it ever recurs.
+ * Changing the text size or margins now rebuilds the layout at the same
+ * place, which replaces the earlier fontSize()-then-resize() pair.
+ *
  * Run: node --test tests/frontend/
  */
 const test = require('node:test');
@@ -62,13 +69,11 @@ function fnBody(name) {
   return SOURCE.slice(bodyStart, i + 1);
 }
 
-test('setEpubFontSize() calls queueEpubResize() after themes.fontSize() — the actual fix for "Font +/- zooms the whole page", now serialized', () => {
-  const body = fnBody('setEpubFontSize');
-  const fontSizeCallIndex = body.indexOf('themes.fontSize(');
-  const resizeCallIndex = body.indexOf('queueEpubResize()');
-  assert.ok(fontSizeCallIndex !== -1, 'must still call themes.fontSize() to change the text size');
-  assert.ok(resizeCallIndex !== -1, 'must call queueEpubResize() — without it epub.js keeps a stale paginated-layout width after the font changes');
-  assert.ok(resizeCallIndex > fontSizeCallIndex, 'resize must happen AFTER fontSize(), so it re-measures against the new font, not the old one');
+test('changing the text size lays the book out again at the same place, through the shared queue, so pages are never measured against the old size', () => {
+  assert.match(fnBody('setEpubFontSize'), /room\.setPref\('size'/, 'the size must go through the saved preferences, which report the change');
+  const body = fnBody('onPreferenceChanged');
+  assert.match(body, /epubRendition\.location/, 'must read the current place before rebuilding');
+  assert.match(body, /queueEpubOperation\(\(\) => startEpubRendition\(cfi\)\)/, 'must rebuild at that place and through the queue; an unqueued rebuild can race a page turn');
 });
 
 test('wireEpubControls() does NOT register its own window resize listener — the blank-canvas root cause was TWO uncoordinated ones (this file\'s manual listener duplicating epub.js\'s own internal automatic one)', () => {
@@ -76,19 +81,13 @@ test('wireEpubControls() does NOT register its own window resize listener — th
   assert.doesNotMatch(body, /window\.addEventListener\('resize',/, 'a manual window resize listener here would duplicate epub.js\'s own internal DefaultViewManager resize handling (confirmed in the vendored source) and race it — see this function\'s own comment for the full evidence');
 });
 
-test('wireEpubControls() routes page navigation (both the toolbar buttons and arrow-key navigation) through queueEpubOperation() calling epubAdvancePage(), never epubRendition.next()/prev() directly', () => {
-  const body = fnBody('wireEpubControls');
-  const wrappedPrev = 'queueEpubOperation(() => epubAdvancePage(-1))';
-  const wrappedNext = 'queueEpubOperation(() => epubAdvancePage(1))';
-  const prevCount = body.split('epubAdvancePage(-1)').length - 1;
-  const nextCount = body.split('epubAdvancePage(1)').length - 1;
-  const wrappedPrevCount = body.split(wrappedPrev).length - 1;
-  const wrappedNextCount = body.split(wrappedNext).length - 1;
-  assert.ok(prevCount >= 2, 'expects both the toolbar button and the ArrowLeft key handler to call epubAdvancePage(-1)');
-  assert.ok(nextCount >= 2, 'expects both the toolbar button and the ArrowRight key handler to call epubAdvancePage(1)');
-  assert.equal(prevCount, wrappedPrevCount, 'every epubAdvancePage(-1) call must be wrapped in queueEpubOperation() — a bare one can race a concurrent display()/resize()');
-  assert.equal(nextCount, wrappedNextCount, 'every epubAdvancePage(1) call must be wrapped in queueEpubOperation() — a bare one can race a concurrent display()/resize()');
-  assert.doesNotMatch(body, /epubRendition\.(next|prev)\(\)/, 'the toolbar/keyboard handlers must go through epubAdvancePage(), not call epubRendition.next()/prev() directly — see epubAdvancePage()\'s own header comment for why a raw next()/prev() is too coarse a grain for a single Next/Prev press under \'scrolled-doc\' flow');
+test('every page turn goes through stepEpub(), which queues it, so a turn can never race another turn or a rebuild', () => {
+  const step = fnBody('stepEpub');
+  assert.match(step, /return queueEpubOperation\(\(\) => \{\s*if \(room\.prefs\.flow === 'scroll'\) return epubAdvancePage\(direction\);\s*return direction > 0 \? epubRendition\.next\(\) : epubRendition\.prev\(\);/, 'both layouts must turn inside the queue, and scrolling must move by a screen, not a whole chapter');
+  const start = fnBody('startEpubRendition');
+  assert.match(start, /next: \(\) => stepEpub\(1\)/);
+  assert.match(start, /prev: \(\) => stepEpub\(-1\)/);
+  assert.doesNotMatch(fnBody('wireEpubControls'), /epubRendition\.(next|prev)\(\)/, 'buttons and keys must not turn pages directly');
 });
 
 test('epubAdvancePage() — the \'scrolled-doc\'-flow page-turn implementation — only ever uses epub.js\'s own public manager.scrollBy()/rendition.next()/rendition.prev() APIs, never a raw scrollTop/scrollLeft assignment or any forced-repaint technique', () => {
@@ -132,23 +131,20 @@ test('queueEpubOperation() races its operation against a bounded safety timeout,
   assert.match(body, /setTimeout\(\(\) => \{/, 'the timeout must be a plain setTimeout, not itself chained to the (possibly permanently pending) operation promise');
 });
 
-test('queueEpubResize() passes the current CFI as resize()\'s own third argument — epub.js\'s native position-preserving redisplay path, not a bespoke one', () => {
-  const body = fnBody('queueEpubResize');
-  assert.match(body, /epubRendition\.resize\(undefined,\s*undefined,\s*cfi/, 'must pass the captured cfi through to resize(), so epub.js\'s own onResized() redisplays exactly that position after the relayout');
-  assert.match(body, /clientWidth === 0 \|\| .*clientHeight === 0/, 'must skip resizing against an unmeasurable (0-size) container rather than laying out against bogus dimensions');
+test('tables are fitted before the pages are counted, and the count is taken again afterwards, so a chapter never ends on an empty page', () => {
+  const body = fnBody('prepareEpubPage');
+  const css = body.indexOf('writeEpubPageCss(doc)');
+  const fit = body.indexOf('fitEpubTables(doc)');
+  const recount = body.indexOf('contents.expand()');
+  assert.ok(css !== -1 && fit > css && recount > fit, 'the order must be styles, tables, recount');
 });
 
-test('openEpubReadSession() wires the toolbar (wireEpubControls/wireEpubDrawers) only AFTER the initial display() has resolved, and calls queueEpubResize() as its post-load safety net', () => {
+test('openEpubReadSession() wires the controls only after the first page is showing, so an early tap cannot race it', () => {
   const body = fnBody('openEpubReadSession');
-  const removeLoadingIndex = body.lastIndexOf('removeLoadingNotice()');
-  const wireControlsIndex = body.indexOf('wireEpubControls()', removeLoadingIndex);
-  const resizeIndex = body.indexOf('queueEpubResize()', removeLoadingIndex);
-  assert.ok(removeLoadingIndex !== -1, 'removeLoadingNotice() must still be called');
-  assert.ok(
-    wireControlsIndex !== -1 && wireControlsIndex > removeLoadingIndex,
-    'wireEpubControls() must be called after the loading notice is removed — otherwise a customer could tap Next/Zoom while the very first display() is still in flight, racing it'
-  );
-  assert.ok(resizeIndex !== -1 && resizeIndex > removeLoadingIndex, 'the post-load safety-net resize must be called after the loading notice is removed and the reader is actually ready');
+  const shown = body.lastIndexOf('await startEpubRendition(');
+  assert.ok(shown !== -1);
+  assert.ok(body.indexOf('wireEpubControls()') > shown, 'wireEpubControls() must come after the first display');
+  assert.ok(body.indexOf('room.ready()') > body.indexOf('wireEpubControls()'), 'the opening screen must lift only once the controls work');
 });
 
 test('handleEpubRelocated() records lastKnownGoodCfi and clears any render-error state on every real relocation — the self-healing half of the render-error fallback', () => {
@@ -157,18 +153,26 @@ test('handleEpubRelocated() records lastKnownGoodCfi and clears any render-error
   assert.match(body, /hideEpubRenderError\(\)/);
 });
 
-test('openEpubReadSession() injects a content-reflow theme via epub.js\'s own theming API before the EPUB is displayed — images/tables/text must not be able to force horizontal overflow regardless of how a book was authored', () => {
-  const body = fnBody('openEpubReadSession');
-  assert.match(body, /epubRendition\.themes\.default\(/, 'must use Rendition.themes.default() to inject reflow-safety CSS into every chapter');
-  const themeCallIndex = body.indexOf('epubRendition.themes.default(');
-  const displayCallIndex = body.indexOf('epubRendition.display(');
-  assert.ok(themeCallIndex !== -1 && displayCallIndex !== -1 && themeCallIndex < displayCallIndex, 'the theme must be registered BEFORE display() ever runs, so even the first-shown chapter gets it');
+test('the page styles are registered before the first chapter is displayed and stop images, tables and long words from widening the page', () => {
+  const body = fnBody('startEpubRendition');
+  const hook = body.indexOf('hooks.content.register(prepareEpubPage)');
+  assert.ok(hook !== -1 && hook < body.indexOf('epubRendition.display('), 'even the first chapter must get them');
+  const css = fnBody('epubPageCss');
+  assert.match(css, /img, svg \{ max-width: 100% !important/);
+  assert.match(css, /table \{ max-width: 100% !important/);
+  assert.match(css, /overflow-wrap: break-word/);
+  assert.match(css, /overflow: visible !important/, 'a box that hides its overflow cannot be split between pages and would be cut off');
 });
 
-test('openEpubReadSession() renders with the \'scrolled-doc\' flow, not the default paginated (CSS multi-column) flow — the confirmed-unsafe architecture this phase moved away from', () => {
-  const body = fnBody('openEpubReadSession');
-  assert.match(body, /renderTo\(canvasWrap,\s*\{[^}]*flow:\s*'scrolled-doc'/, 'must explicitly opt into scrolled-doc flow — the default paginated flow lays each chapter out as CSS multi-column content scrolled by an ancestor, which was proven (live, against the real book) to fail to paint/hit-test content beyond the first on-screen column');
-  assert.doesNotMatch(body, /renderTo\(canvasWrap,\s*\{[^}]*gap:\s*0/, 'the old gap:0 renderTo() option was a fix specific to CSS multi-column pagination math and no longer applies once that flow is gone');
+test('a page whose words were laid out but not drawn is noticed, checked twice, and the device is moved to the scrolling layout', () => {
+  assert.match(fnBody('handleEpubRelocated'), /checkEpubPagePainted\(\)/, 'every move must be checked, including jumps and the first page');
+  const check = fnBody('checkEpubPagePainted');
+  assert.match(check, /room\.setPref\('flow', 'scroll'\)/, 'the fallback is the scrolling layout');
+  assert.match(check, /look\(true\)/);
+  assert.match(check, /look\(false\)/, 'one early look must not be enough to change the layout');
+  const painted = fnBody('epubPageIsPainted');
+  assert.match(painted, /getClientRects\(/);
+  assert.match(painted, /elementFromPoint\(/, 'text can be present in the document and still not be drawn');
 });
 
 test('the AI trigger button, panel title, panel aria-label, and composer label all say "Robayer AI", never the old "WealthLab AI"', () => {

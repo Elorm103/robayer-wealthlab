@@ -34,6 +34,9 @@ const TOPIC_LABELS = {
 };
 const TOPIC_ORDER = ['investing', 'personal-finance', 'budgeting', 'business', 'mindset'];
 
+const TOPIC_SHELVES_FROM = 12;
+const TOOLS_FROM = 5;
+
 function initLibraryList() {
   const root = document.querySelector('[data-library-root]');
   if (!root || root.hasAttribute('data-bound')) return;
@@ -104,7 +107,8 @@ function initLibraryList() {
     // Non-fatal on failure - cards simply show no progress line, same as a genuinely first-time-open resource.
 
     populateWelcome(allPurchases);
-    if (toolbarEl) toolbarEl.hidden = false;
+    const manyBooks = allPurchases.length >= TOOLS_FROM;
+    if (toolbarEl) toolbarEl.hidden = !manyBooks;
     if (downloadInfoPanel) downloadInfoPanel.hidden = false;
     if (filterTabsEl) filterTabsEl.hidden = false;
 
@@ -141,28 +145,15 @@ function initLibraryList() {
     // Search/sort and the downloads explainer apply to owned resources,
     // not to a list of saved positions - hidden while on Bookmarks
     // rather than left visible and inert.
-    if (toolbarEl) toolbarEl.hidden = filter === 'bookmarks';
+    if (toolbarEl) toolbarEl.hidden = filter === 'bookmarks' || allPurchases.length < TOOLS_FROM;
     if (downloadInfoPanel) downloadInfoPanel.hidden = filter === 'bookmarks';
     if (searchInput) searchInput.value = '';
     renderLibrary();
   }
 
-  /**
-   * Real, computed counts only - resources owned and the number of
-   * distinct real topics among them. No streaks, no percentages, no
-   * fabricated activity, per the brief's explicit instruction and the
-   * Phase 1-4 audit's confirmation that no such data exists anywhere
-   * in this system.
-   */
   function populateWelcome(purchases) {
     if (!welcomeSubEl) return;
-    const topics = new Set(purchases.map((p) => p.topic).filter(Boolean));
-    const resourceWord = purchases.length === 1 ? 'resource' : 'resources';
-    if (topics.size > 1) {
-      welcomeSubEl.textContent = `You own ${purchases.length} ${resourceWord} across ${topics.size} topics. Here is everything, ready when you are.`;
-    } else {
-      welcomeSubEl.textContent = `You own ${purchases.length} ${resourceWord}. Here is everything, ready when you are.`;
-    }
+    welcomeSubEl.textContent = purchases.length === 1 ? 'Your book is ready when you are.' : `${purchases.length} books, ready when you are.`;
   }
 
   /** True if any of this purchase's owned assets currently has real, server-persisted progress at the given status - a purchase can own more than one format (Phase 9C.6), so this checks every asset, never just the first. */
@@ -243,10 +234,13 @@ function initLibraryList() {
       // A deliberate search or a non-default sort reads as "show me
       // exactly this, in this order" - topic headers would just add
       // noise on top of an already-specific request.
-      const group = document.createElement('div');
-      group.className = 'library-group__cards';
-      purchases.forEach((purchase) => group.appendChild(renderCard(purchase, reviewedSlugs)));
-      listEl.appendChild(group);
+      listEl.appendChild(renderShelf(purchases));
+      return;
+    }
+
+    // A handful of books reads as one shelf; topics only help once there are many.
+    if (purchases.length <= TOPIC_SHELVES_FROM) {
+      listEl.appendChild(renderShelf(purchases));
       return;
     }
 
@@ -394,50 +388,213 @@ function initLibraryList() {
     heading.className = 'library-group__heading';
     heading.textContent = label;
     section.appendChild(heading);
-    const cards = document.createElement('div');
-    cards.className = 'library-group__cards';
-    purchases.forEach((purchase) => cards.appendChild(renderCard(purchase, reviewedSlugs)));
-    section.appendChild(cards);
+    section.appendChild(renderShelf(purchases));
     return section;
   }
 
-  function renderCard(purchase, reviewedSlugs) {
-    const card = document.createElement('article');
-    card.className = 'library-card';
+  function renderShelf(purchases) {
+    const shelf = document.createElement('div');
+    shelf.className = 'shelf';
+    purchases.forEach((purchase) => shelf.appendChild(renderBook(purchase)));
+    return shelf;
+  }
 
-    card.appendChild(renderCover(purchase));
+  /* A book on the shelf: the cover opens it, one line says where the reader
+     is, and everything about the purchase waits behind the "more" button. */
+  function renderBook(purchase) {
+    const book = document.createElement('article');
+    book.className = 'shelf-book';
+    const ready = purchase.status === 'ready';
+    const owned = (purchase.assets || []).filter((a) => !a.revoked);
+    const openable = ready && owned.length > 0;
+    const asset = openable ? choosePrimaryReadAsset(purchase, owned) : null;
+    const progress = asset ? progressByKey.get(`${purchase.purchaseReference}:${asset.assetId}`) : null;
+    const reading = progress && progress.status === 'in_progress';
+    const finished = progress && progress.status === 'completed';
 
-    const meta = document.createElement('div');
-    meta.className = 'library-card__meta';
+    const coverLink = document.createElement(openable ? 'a' : 'div');
+    coverLink.className = 'shelf-book__cover';
+    if (openable) {
+      coverLink.href = window.RobayerEditions.readUrl(purchase.purchaseReference, asset);
+      coverLink.setAttribute('aria-label', `${reading ? 'Continue reading' : 'Read'} ${purchase.productTitle}`);
+      coverLink.setAttribute('data-library-read-action', '');
+    }
+    const img = document.createElement('img');
+    img.alt = '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    coverLink.appendChild(img);
+    window.RobayerEditions.showCover(img, purchase.coverImageUrl, () => {
+      const name = document.createElement('span');
+      name.className = 'shelf-book__cover-name';
+      name.textContent = purchase.productTitle;
+      coverLink.appendChild(name);
+    });
+    if (reading) {
+      const track = document.createElement('span');
+      track.className = 'shelf-book__track';
+      const fill = document.createElement('i');
+      fill.style.width = `${progress.percentComplete}%`;
+      track.appendChild(fill);
+      coverLink.appendChild(track);
+    }
+    book.appendChild(coverLink);
 
     const title = document.createElement('h3');
-    title.className = 'library-card__title';
+    title.className = 'shelf-book__title';
     title.textContent = purchase.productTitle;
-    meta.appendChild(title);
+    book.appendChild(title);
 
-    meta.appendChild(renderStatusBadge(purchase.status));
+    const foot = document.createElement('div');
+    foot.className = 'shelf-book__foot';
+    if (ready) {
+      const state = document.createElement('span');
+      state.className = `shelf-book__state${finished ? ' shelf-book__state--done' : ''}`;
+      state.textContent = finished ? 'Finished' : reading ? `${progress.percentComplete}% read` : 'Not started';
+      foot.appendChild(state);
+    } else {
+      foot.appendChild(renderStatusBadge(purchase.status));
+    }
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'shelf-book__more';
+    more.setAttribute('aria-label', `Editions, downloads and receipt for ${purchase.productTitle}`);
+    more.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>';
+    more.addEventListener('click', () => openBookSheet(purchase));
+    foot.appendChild(more);
+    book.appendChild(foot);
+    return book;
+  }
 
-    const detailsList = document.createElement('dl');
-    detailsList.className = 'library-card__details';
-    appendDetail(detailsList, 'Purchased', window.RobayerOwnership.formatOwnedDate(purchase.createdAt));
-    if (purchase.productVersion) appendDetail(detailsList, 'Version', purchase.productVersion);
-    // Phase J.2.4 — the purchase reference moved out of this primary
-    // details list (a support/receipt identifier does not belong at the
-    // same visual tier as "Purchased"/"Version" on a premium bookshelf
-    // card, per the J.1 audit) and into renderActions() below, at the
-    // same quiet, secondary tier as the downloads-usage line — still
-    // visible and copyable for support/troubleshooting, never removed.
-    meta.appendChild(detailsList);
+  /* One <dialog> is reused for every book. The browser handles focus, Escape
+     and the page behind it. */
+  let sheet = null;
+  function openBookSheet(purchase) {
+    if (!sheet) {
+      sheet = document.createElement('dialog');
+      sheet.className = 'book-sheet';
+      sheet.addEventListener('click', (event) => { if (event.target === sheet) sheet.close(); });
+      document.body.appendChild(sheet);
+    }
+    sheet.setAttribute('aria-label', purchase.productTitle);
+    sheet.innerHTML = '';
+    const inner = document.createElement('div');
+    inner.className = 'book-sheet__inner';
+    sheet.appendChild(inner);
+
+    const head = document.createElement('header');
+    head.className = 'book-sheet__head';
+    const heading = document.createElement('div');
+    const title = document.createElement('h2');
+    title.textContent = purchase.productTitle;
+    const bought = document.createElement('p');
+    bought.textContent = `Bought ${window.RobayerOwnership.formatOwnedDate(purchase.createdAt)}${purchase.productVersion ? `, version ${purchase.productVersion}` : ''}`;
+    heading.appendChild(title);
+    heading.appendChild(bought);
+    head.appendChild(heading);
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'book-sheet__close';
+    close.setAttribute('aria-label', 'Close');
+    close.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    close.addEventListener('click', () => sheet.close());
+    head.appendChild(close);
+    inner.appendChild(head);
 
     const statusEl = document.createElement('p');
-    statusEl.className = 'text-small mt-2 mb-0';
+    statusEl.className = 'text-small mb-0';
     statusEl.hidden = true;
     statusEl.setAttribute('role', 'status');
-    meta.appendChild(statusEl);
 
-    card.appendChild(meta);
-    card.appendChild(renderActions(purchase, reviewedSlugs, statusEl));
-    return card;
+    const owned = purchase.status === 'ready' ? purchase.assets.filter((a) => !a.revoked) : [];
+    if (owned.length > 0) {
+      const primary = choosePrimaryReadAsset(purchase, owned);
+      const editions = document.createElement('div');
+      editions.className = 'book-sheet__editions';
+      [primary, ...owned.filter((a) => a !== primary)].forEach((asset) => editions.appendChild(renderEdition(purchase, asset, asset === primary, statusEl)));
+      inner.appendChild(editions);
+    } else if (purchase.status === 'ready') {
+      showStatus(statusEl, window.RobayerOwnership.describeDownloadState(null).message, 'notice');
+    }
+    inner.appendChild(statusEl);
+
+    const links = document.createElement('div');
+    links.className = 'book-sheet__links';
+    const addLink = (href, label) => {
+      const link = document.createElement('a');
+      link.href = href;
+      link.textContent = label;
+      links.appendChild(link);
+    };
+    if (purchase.status === 'ready') {
+      addLink(`/books/${encodeURIComponent(purchase.productSlug)}/#reviews`, reviewedSlugs.has(purchase.productSlug) ? 'Edit your review' : 'Write a review');
+    }
+    if (purchase.receiptNumber) addLink(`/api/customer/receipts/${encodeURIComponent(purchase.receiptNumber)}/download`, 'View receipt');
+    if (links.children.length) inner.appendChild(links);
+
+    const reference = document.createElement('p');
+    reference.className = 'book-sheet__reference';
+    reference.textContent = `Reference ${purchase.purchaseReference}`;
+    inner.appendChild(reference);
+
+    sheet.showModal();
+  }
+
+  function renderEdition(purchase, asset, isPrimary, statusEl) {
+    const info = window.RobayerEditions.describe(asset);
+    const progress = progressByKey.get(`${purchase.purchaseReference}:${asset.assetId}`);
+    const state = window.RobayerOwnership.describeDownloadState(asset);
+    const row = document.createElement('div');
+    row.className = 'book-edition';
+
+    const text = document.createElement('div');
+    text.className = 'book-edition__text';
+    const name = document.createElement('strong');
+    name.textContent = info.name;
+    const hint = document.createElement('small');
+    if (progress && progress.status === 'completed') hint.textContent = 'Finished';
+    else if (progress && progress.status === 'in_progress') hint.textContent = `${progress.percentComplete}% read`;
+    else hint.textContent = info.hint;
+    text.appendChild(name);
+    text.appendChild(hint);
+    row.appendChild(text);
+
+    const actions = document.createElement('div');
+    actions.className = 'book-edition__actions';
+    const read = document.createElement('a');
+    read.className = `btn ${isPrimary ? 'btn--accent' : 'btn--secondary'}`;
+    read.href = window.RobayerEditions.readUrl(purchase.purchaseReference, asset);
+    read.textContent = 'Read';
+    read.setAttribute('aria-label', `Read: ${info.name}`);
+    read.setAttribute('data-library-read-action', '');
+    actions.appendChild(read);
+
+    const download = document.createElement('button');
+    download.type = 'button';
+    download.className = 'btn btn--secondary';
+    download.textContent = 'Download';
+    download.setAttribute('aria-label', `Download: ${info.file}`);
+    download.setAttribute('data-library-download-action', '');
+    actions.appendChild(download);
+    row.appendChild(actions);
+
+    // A used-up download allowance never blocks reading, only the download.
+    let usageLine = null;
+    const usageText = computeDownloadUsageText(asset);
+    if (usageText) {
+      usageLine = document.createElement('small');
+      usageLine.className = 'book-edition__usage';
+      usageLine.textContent = usageText;
+      row.appendChild(usageLine);
+    }
+    if (state.limitReached) {
+      download.disabled = true;
+      download.classList.add('btn--disabled');
+      showStatus(statusEl, state.message, 'notice');
+    } else {
+      download.addEventListener('click', () => requestDownload(purchase.purchaseReference, asset, download, statusEl, usageLine));
+    }
+    return row;
   }
 
   function renderCover(purchase) {
@@ -458,17 +615,6 @@ function initLibraryList() {
       cover.appendChild(placeholder);
     }
     return cover;
-  }
-
-  function appendDetail(list, label, value) {
-    const pair = document.createElement('div');
-    const dt = document.createElement('dt');
-    dt.textContent = label;
-    const dd = document.createElement('dd');
-    dd.textContent = value;
-    pair.appendChild(dt);
-    pair.appendChild(dd);
-    list.appendChild(pair);
   }
 
   function renderStatusBadge(status) {
@@ -514,35 +660,7 @@ function initLibraryList() {
     }
   }
 
-  /**
-   * Phase 9C.6 (EPUB Library Availability & Production Integration) —
-   * a purchase's non-revoked assets can now be more than one (e.g. a
-   * PDF and an EPUB edition of the same book, once both are published
-   * and entitled), so a card's format label needs to distinguish them.
-   * `fileType` is the same free-text column product_files.file_type
-   * already carries (see backend/database/migrations/0008); only the
-   * two real formats today get a clean uppercase label, anything else
-   * falls back to the asset's own display name rather than showing a
-   * raw/unexpected fileType string.
-   */
-  function assetFormatLabel(asset) {
-    const type = (asset.fileType || '').toUpperCase();
-    if (type === 'PDF' || type === 'EPUB') return type;
-    return asset.displayName || type || 'File';
-  }
-
-  /**
-   * Phase 6A — which owned format the single primary "Read" button
-   * should open. Prefers whichever format the customer has REAL,
-   * server-persisted progress in (most recently read, if more than
-   * one) — resuming where they actually left off is a better default
-   * than an arbitrary format order. Falls back to PDF (this catalog's
-   * long-standing default format) when neither has been started yet,
-   * then to the first owned asset for a hypothetical non-PDF/EPUB
-   * format pair. Never changes which assets are OWNED — purely which
-   * one the primary button's href points at; the alternate format(s)
-   * are still one plain click away via the secondary link.
-   */
+  /* Whatever they were last reading wins; otherwise the edition that suits this screen. */
   function choosePrimaryReadAsset(purchase, ownedAssets) {
     let best = null;
     let bestReadAt = null;
@@ -555,289 +673,7 @@ function initLibraryList() {
         }
       }
     }
-    if (best) return best;
-    return ownedAssets.find((a) => (a.fileType || '').toUpperCase() === 'PDF') || ownedAssets[0];
-  }
-
-  function renderActions(purchase, reviewedSlugs, statusEl) {
-    const wrap = document.createElement('div');
-    // Phase 6.1 fix: the existing `.library-card__actions { grid-column: 1 / -1; }`
-    // rule only ever applied to a direct child of the `.library-card` grid
-    // container. Wrapping it in this outer div (originally added so the
-    // downloads-used line could sit alongside it) silently turned it into
-    // a grandchild, so the rule stopped doing anything - every card's
-    // actions and usage line were squeezed into the 96px cover column at
-    // every width from 641px up. This wrapper now carries the spanning
-    // rule itself instead.
-    wrap.className = 'library-card__actions-wrap';
-
-    const actions = document.createElement('div');
-    actions.className = 'library-card__actions';
-
-    let usageLine = null;
-
-    if (purchase.status === 'ready') {
-      // Phase 9C.6: the pre-existing bug this replaces was
-      // `purchase.assets.find((a) => !a.revoked)` - picking exactly one
-      // owned asset even when the backend correctly returned several
-      // (e.g. PDF + EPUB). A product with only one owned asset renders
-      // through the exact same single-asset markup/wording as before
-      // (byte-identical - no regression for the PDF-only catalog that
-      // exists today); two or more owned assets is the new, real path.
-      const ownedAssets = purchase.assets.filter((a) => !a.revoked);
-      const ebookAsset = ownedAssets[0] || null;
-
-      if (ownedAssets.length > 1) {
-        // Phase 6A (Library card UX polish) — replaces the old "every
-        // Read button, then every Download button" grid (up to 5
-        // equally-weighted controls: Read PDF, Read EPUB, Download PDF,
-        // Download EPUB, Review) with the approved hierarchy: ONE
-        // primary Read action (real navigation to dashboard/read/, same
-        // non-download-consuming 'view' token as always - completely
-        // unchanged), a single quiet secondary link for the other owned
-        // format (format selection "only where necessary" - i.e. only
-        // ever shown when a second format genuinely exists), downloads
-        // demoted to small inline text-style controls that stay fully
-        // functional but no longer visually compete with Read, and
-        // Review kept as its own clearly tertiary action. No entitlement/
-        // download-token/click-handler logic changed anywhere below -
-        // only how these same real actions are grouped and styled.
-        const primaryAsset = choosePrimaryReadAsset(purchase, ownedAssets);
-        const altAssets = ownedAssets.filter((a) => a !== primaryAsset);
-        const usageLines = [];
-        const progressEls = [];
-
-        const primaryState = window.RobayerOwnership.describeDownloadState(primaryAsset);
-        const primaryLabel = assetFormatLabel(primaryAsset);
-        const readButton = document.createElement('a');
-        readButton.className = 'btn btn--accent library-card__action-primary';
-        readButton.textContent = ownedAssets.length > 2 ? `Read ${primaryLabel}` : 'Read';
-        readButton.setAttribute('data-library-read-action', '');
-        readButton.href = `/dashboard/read/?ref=${encodeURIComponent(purchase.purchaseReference)}&assetId=${encodeURIComponent(primaryAsset.assetId)}`;
-        if (primaryState.revoked) {
-          readButton.setAttribute('aria-disabled', 'true');
-          readButton.tabIndex = -1;
-          readButton.removeAttribute('href');
-          readButton.classList.add('btn--disabled');
-        }
-        actions.appendChild(readButton);
-
-        // Secondary: format selection, only where necessary — a plain,
-        // quiet link per alternate format, never a second equally-
-        // weighted button. Format switching also remains available
-        // inside the reader itself (library-reader.js's own
-        // renderReaderMeta(), Phase 4/5) once a customer is already
-        // reading; this is only the Library-card entry point.
-        if (altAssets.length > 0) {
-          const formatAlt = document.createElement('p');
-          formatAlt.className = 'library-card__format-alt text-small text-muted mt-2 mb-0';
-          const prefix = document.createTextNode('Also own this as ');
-          formatAlt.appendChild(prefix);
-          altAssets.forEach((asset, i) => {
-            const altState = window.RobayerOwnership.describeDownloadState(asset);
-            const altLabel = assetFormatLabel(asset);
-            if (i > 0) formatAlt.appendChild(document.createTextNode(', '));
-            const altLink = document.createElement('a');
-            altLink.textContent = `${altLabel} edition`;
-            altLink.setAttribute('data-library-read-action', '');
-            altLink.href = `/dashboard/read/?ref=${encodeURIComponent(purchase.purchaseReference)}&assetId=${encodeURIComponent(asset.assetId)}`;
-            if (altState.revoked) {
-              altLink.setAttribute('aria-disabled', 'true');
-              altLink.removeAttribute('href');
-            }
-            formatAlt.appendChild(altLink);
-          });
-          formatAlt.appendChild(document.createTextNode('.'));
-          actions.appendChild(formatAlt);
-        }
-
-        // Tertiary: downloads. Still the exact same requestDownload()
-        // mechanism/click handler for every owned asset — only styled
-        // as small inline text controls (library-card__download-link,
-        // css/components.css) instead of full-weight .btn--secondary
-        // buttons, so they read as "also available" rather than
-        // competing with the primary Read action for attention.
-        const downloadsLine = document.createElement('p');
-        downloadsLine.className = 'library-card__downloads text-small mt-2 mb-0';
-        downloadsLine.appendChild(document.createTextNode('Download: '));
-        ownedAssets.forEach((asset, i) => {
-          const state = window.RobayerOwnership.describeDownloadState(asset);
-          const label = assetFormatLabel(asset);
-
-          if (i > 0) downloadsLine.appendChild(document.createTextNode(' · '));
-          const downloadButton = document.createElement('button');
-          downloadButton.type = 'button';
-          downloadButton.className = 'library-card__download-link';
-          downloadButton.textContent = label;
-          downloadButton.setAttribute('data-library-download-action', '');
-
-          let assetUsageLine = null;
-          if (state.limitReached) {
-            downloadButton.disabled = true;
-            downloadButton.classList.add('library-card__download-link--disabled');
-            showStatus(statusEl, state.message, 'notice');
-          } else {
-            downloadButton.addEventListener('click', () =>
-              requestDownload(purchase.purchaseReference, asset, downloadButton, statusEl, assetUsageLine)
-            );
-          }
-          downloadsLine.appendChild(downloadButton);
-
-          const usageText = computeDownloadUsageText(asset);
-          if (usageText) {
-            assetUsageLine = document.createElement('p');
-            assetUsageLine.className = 'text-small text-muted mt-2 mb-0';
-            assetUsageLine.textContent = `${label}: ${usageText}`;
-            usageLines.push(assetUsageLine);
-          }
-
-          const progress = progressByKey.get(`${purchase.purchaseReference}:${asset.assetId}`);
-          const progressEl = renderProgressLine(progress);
-          if (progressEl) progressEls.push(progressEl);
-        });
-        actions.appendChild(downloadsLine);
-
-        const reviewLink = document.createElement('a');
-        reviewLink.className = 'btn btn--secondary';
-        reviewLink.href = `/books/${encodeURIComponent(purchase.productSlug)}/#reviews`;
-        reviewLink.textContent = reviewedSlugs.has(purchase.productSlug) ? 'Edit Review' : 'Leave a Review';
-        actions.appendChild(reviewLink);
-
-        wrap.appendChild(actions);
-        usageLines.forEach((el) => wrap.appendChild(el));
-        progressEls.forEach((el) => wrap.appendChild(el));
-      } else if (ebookAsset) {
-        const state = window.RobayerOwnership.describeDownloadState(ebookAsset);
-
-        // Digital Library Phase 7A: Read is a real navigation to the
-        // in-app reader (dashboard/read/), not a click handler that
-        // mints a download - see js/components/library-reader.js. It
-        // never calls requestDownload() below, so it never touches
-        // downloadsUsed at all; the reader page mints its own,
-        // separate, non-consuming 'view' token. Gated only on
-        // `revoked` (ownership itself), never on the download limit -
-        // per the Phase 7 product model, reading does not draw from
-        // the download count, so a customer who has exhausted their
-        // downloads can still read what they own.
-        const readButton = document.createElement('a');
-        readButton.className = 'btn btn--accent library-card__action-primary';
-        readButton.textContent = 'Read eBook';
-        readButton.setAttribute('data-library-read-action', '');
-        readButton.href = `/dashboard/read/?ref=${encodeURIComponent(purchase.purchaseReference)}&assetId=${encodeURIComponent(ebookAsset.assetId)}`;
-        actions.appendChild(readButton);
-
-        const downloadButton = document.createElement('button');
-        downloadButton.type = 'button';
-        downloadButton.className = 'btn btn--secondary';
-        downloadButton.textContent = `Download ${ebookAsset.displayName}`;
-        downloadButton.setAttribute('data-library-download-action', '');
-        actions.appendChild(downloadButton);
-
-        if (state.revoked) {
-          readButton.setAttribute('aria-disabled', 'true');
-          readButton.tabIndex = -1;
-          readButton.removeAttribute('href');
-          readButton.classList.add('btn--disabled');
-        }
-        if (state.limitReached) {
-          downloadButton.disabled = true;
-          downloadButton.classList.add('btn--disabled');
-          showStatus(statusEl, state.message, 'notice');
-        } else {
-          // usageLine is resolved inside this closure at click time, not
-          // definition time - by then it already holds whatever element
-          // (or null) the render below assigns it, so requestDownload()
-          // always refreshes the real, current line for this card.
-          downloadButton.addEventListener('click', () => requestDownload(purchase.purchaseReference, ebookAsset, downloadButton, statusEl, usageLine));
-        }
-
-        const reviewLink = document.createElement('a');
-        reviewLink.className = 'btn btn--secondary';
-        reviewLink.href = `/books/${encodeURIComponent(purchase.productSlug)}/#reviews`;
-        reviewLink.textContent = reviewedSlugs.has(purchase.productSlug) ? 'Edit Review' : 'Leave a Review';
-        actions.appendChild(reviewLink);
-
-        wrap.appendChild(actions);
-        const usageText = computeDownloadUsageText(ebookAsset);
-        if (usageText) {
-          usageLine = document.createElement('p');
-          usageLine.className = 'text-small text-muted mt-2 mb-0';
-          usageLine.textContent = usageText;
-          wrap.appendChild(usageLine);
-        }
-
-        const progress = progressByKey.get(`${purchase.purchaseReference}:${ebookAsset.assetId}`);
-        const progressEl = renderProgressLine(progress);
-        if (progressEl) wrap.appendChild(progressEl);
-      } else {
-        wrap.appendChild(actions);
-      }
-    } else {
-      wrap.appendChild(actions);
-    }
-
-    if (purchase.receiptNumber) {
-      const link = document.createElement('a');
-      link.className = 'btn btn--secondary';
-      link.href = `/api/customer/receipts/${encodeURIComponent(purchase.receiptNumber)}/download`;
-      link.textContent = 'View receipt';
-      actions.appendChild(link);
-    }
-
-    // Phase J.2.4 — the purchase reference, demoted here from the
-    // primary details list above: still visible and copyable (support/
-    // receipts/troubleshooting all genuinely need it), but at the same
-    // quiet, secondary tier as the downloads-usage line rather than
-    // sitting under the title as if it were reading information.
-    const referenceLine = document.createElement('p');
-    referenceLine.className = 'text-small text-muted mt-2 mb-0';
-    referenceLine.textContent = `Reference: ${purchase.purchaseReference}`;
-    wrap.appendChild(referenceLine);
-
-    return wrap;
-  }
-
-  /**
-   * Digital Library Phase 7B — the Library card's own learning-progress
-   * signal, real and server-persisted (see js/components/library-reader.js
-   * and backend/services/customer/libraryProgressService.ts). Returns
-   * null for `not_started` or no progress row at all - a resource
-   * nobody has opened yet gets no extra line, never a fabricated
-   * "0% complete."
-   */
-  function renderProgressLine(progress) {
-    if (!progress || progress.status === 'not_started') return null;
-
-    if (progress.status === 'completed') {
-      const badge = document.createElement('p');
-      badge.className = 'library-card__completed-badge mb-0';
-      badge.textContent = 'Completed';
-      return badge;
-    }
-
-    const wrap = document.createElement('div');
-    wrap.className = 'library-card__progress';
-
-    const meta = document.createElement('p');
-    meta.className = 'library-card__progress-meta';
-    // Same PDF-vs-EPUB shape difference library-continue-reading.js's
-    // own card handles - EPUB has no fixed page count, so
-    // currentPage/totalPages are genuinely null and this falls back to
-    // the real percentage instead of a fabricated "Page null of null."
-    meta.textContent = progress.currentPage != null && progress.totalPages != null
-      ? `Continue reading — Page ${progress.currentPage} of ${progress.totalPages}`
-      : `Continue reading — ${progress.percentComplete}% complete`;
-    wrap.appendChild(meta);
-
-    const track = document.createElement('div');
-    track.className = 'library-card__progress-track';
-    const fill = document.createElement('div');
-    fill.className = 'library-card__progress-track-fill';
-    fill.style.width = `${progress.percentComplete}%`;
-    track.appendChild(fill);
-    wrap.appendChild(track);
-
-    return wrap;
+    return best || window.RobayerEditions.preferred(ownedAssets);
   }
 
   function showStatus(statusEl, message, tone) {

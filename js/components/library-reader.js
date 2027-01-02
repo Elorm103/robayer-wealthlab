@@ -56,34 +56,10 @@ import * as pdfjsLib from '/js/vendor/pdfjs/pdf.min.mjs';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = '/js/vendor/pdfjs/pdf.worker.min.mjs';
 
-const MIN_SCALE = 0.6;
-const MAX_SCALE = 2.4;
-const SCALE_STEP = 0.2;
-// Phase 9A (Reader Readability) — replaces the old fixed DEFAULT_SCALE.
-// A single constant scale looked fine on the desktop widths it was
-// tuned against and forced constant pinching on a phone, because the
-// canvas's *displayed* size used to be capped by CSS `max-width:100%`
-// regardless of this value anyway (see components.css's own comment on
-// the canvas rule) - scale genuinely changing the display size (this
-// file's other Phase 9A change) makes a fixed default wrong for most
-// screens. computeFitScale() below replaces it with a real "fit this
-// page to the available width" calculation, recomputed on load and on
-// resize/orientation-change.
+const PDF_MAX_PAGE_WIDTH = 820;
+const MAX_CANVAS_PIXELS = 16000000;
+const MAX_DRAWN_PAGES = 4;
 const RESIZE_DEBOUNCE_MS = 150;
-// Phase 9A follow-up (Reader Readability, round 2) — a real gap found
-// after shipping fit-to-width: fitting a standard document-page-width
-// PDF (Letter/A4, ~10.5-12pt body text - confirmed against actual
-// Library books, not assumed) into a phone-width wrap produces
-// legible-on-paper-but-not-on-screen text (~5-8px effective at
-// 320-430px, measured directly). Fit-to-width alone cannot fix this -
-// the page and the phone screen are just different shapes - so the
-// default scale now also guarantees at least this many CSS pixels of
-// actual body-text height, even if that means the page becomes wider
-// than the viewport (horizontal scroll already works via this file's
-// other Phase 9A change to .reader-canvas-wrap). See
-// getDominantFontSizePt()'s own comment for why this reads the PDF's
-// real, embedded font size instead of guessing at page layout.
-const MIN_READABLE_FONT_PX = 15;
 
 // Phase 9C.4 — EPUB is untrusted content (a ZIP of arbitrary HTML/CSS,
 // even when it came from our own generation pipeline): scripts and
@@ -101,51 +77,26 @@ const EPUB_READER_CSP =
   "font-src 'self' data: blob:; media-src 'self' data: blob:; script-src 'none'; " +
   "connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';";
 
-// Phase 9C.5 — epub.js's own themes API (never hand-rewriting chapter
-// DOM); index 1 (100%) is the default. Locations count is epub.js's
-// own commonly-used granularity for percentageFromCfi() - proven at
-// this value across every Phase 9C.1-9C.4 test against the real book.
-const EPUB_FONT_SIZE_STEPS = [90, 100, 110, 120, 130, 140, 150];
-const EPUB_DEFAULT_FONT_INDEX = 1;
-const EPUB_LOCATIONS_COUNT = 1000;
-
-// White-flash/readability fix — confirmed directly against the real
-// "Understanding the Ghana Stock Exchange" EPUB: its own style/main.css
-// sets font-family/line-height and a handful of heading colors, but
-// never an explicit background-color or body text color. Without an
-// explicit one from this reader, a chapter's <html>/<body> render
-// browser-default black text over whatever background happens to show
-// through - live-confirmed to be nearly unreadable (near-black-on-
-// near-black) against a dark reading surface, and jarring (default
-// opaque white, the real source of the reported "bright/white EPUB
-// page" - an <iframe> is opaque white by default regardless of its own
-// content unless something says otherwise, and nothing here ever did)
-// wherever that transparency chain doesn't resolve to something dark.
-// Two named epub.js themes (see applyEpubReadingTheme() below), so the
-// reading surface always matches the reader shell around it and
-// switches live with the site's own dark-mode toggle. `!important` is
-// deliberately scoped to ONLY html/body background-color and color -
-// this sets the page's baseline/inherited default, never a book
-// element's own explicit styling (a class-based heading color, a
-// callout box's own background, etc.), which only competes for the
-// SAME property on the SAME element it targets and so is completely
-// unaffected by an !important rule on a different element (see this
-// file's own header comment on EPUB_READING_THEMES for the fuller
-// reasoning). Literal hex values, not var() references, because CSS
-// custom properties don't cross into an epub.js iframe's own isolated
-// document - these are the exact values of this site's own
-// --color-bg-alt/--color-text-primary/--color-accent tokens
-// (tokens.css), kept in sync with that file, not a separate palette.
-const EPUB_READING_THEMES = {
-  light: {
-    'html, body': { 'background-color': '#FAF6EF !important', color: '#22252B !important' },
-    a: { color: '#206F34 !important' },
-  },
-  dark: {
-    'html, body': { 'background-color': '#1B222D !important', color: '#E4E1D8 !important' },
-    a: { color: '#53C679 !important' },
-  },
+// Comfort settings for EPUB text. Sizes are percentages of the phone's own
+// 16px; reader-room.js starts a new reader on the third one (17px).
+const EPUB_FONT_SIZE_STEPS = [88, 97, 106, 115, 125, 137, 150, 166, 184];
+const EPUB_LINE_HEIGHTS = { tight: 1.4, normal: 1.6, airy: 1.85 };
+const EPUB_MARGINS = { narrow: 28, normal: 44, wide: 76 }; // both sides together, and the gutter between two pages
+const EPUB_TWO_PAGE_WIDTH = 900;
+const READING_CHARS_PER_MINUTE = 1200; // about 210 words
+// Must match the page colours in css/reading-room.css: a stylesheet cannot
+// reach inside the book's frame.
+const EPUB_PAGE_COLOURS = {
+  white: { page: '#FFFFFF', ink: '#1B1D22', accent: '#206F34', line: 'rgba(22, 35, 61, 0.18)' },
+  paper: { page: '#FBF8F1', ink: '#22252B', accent: '#206F34', line: 'rgba(22, 35, 61, 0.18)' },
+  sepia: { page: '#F1E4CC', ink: '#43321F', accent: '#7A4E12', line: 'rgba(67, 50, 31, 0.25)' },
+  night: { page: '#14181F', ink: '#CFCBC0', strong: '#EDE9DE', accent: '#6FCF8F', box: '#222933', line: 'rgba(237, 233, 222, 0.2)' },
 };
+// How long after a move the drawn page is checked, and then checked again. See checkEpubPagePainted().
+const EPUB_PAINT_CHECK_MS = 300;
+const EPUB_PAINT_RECHECK_MS = 700;
+// Characters between markers, the spacing epub.js uses to work out percentages.
+const EPUB_LOCATIONS_COUNT = 1000;
 
 function initLibraryReader() {
   const root = document.querySelector('[data-reader-root]');
@@ -155,23 +106,15 @@ function initLibraryReader() {
   const loadingEl = document.querySelector('[data-reader-loading]');
   const errorEl = document.querySelector('[data-reader-error]');
   const titleEl = document.querySelector('[data-reader-title]');
-  const topicEl = document.querySelector('[data-reader-topic]');
-  const formatSwitchEl = document.querySelector('[data-reader-format-switch]');
   const reviewLinkEl = document.querySelector('[data-reader-review-link]');
-  const shellEl = document.querySelector('[data-reader-shell]');
   const unsupportedEl = document.querySelector('[data-reader-unsupported]');
   const canvasWrap = document.querySelector('[data-reader-canvas-wrap]');
   const canvas = document.querySelector('[data-reader-canvas]');
-  const pageIndicatorEl = document.querySelector('[data-reader-page-indicator]');
-  const progressFillEl = document.querySelector('[data-reader-progress-fill]');
   const prevBtn = document.querySelector('[data-reader-prev-page]');
   const nextBtn = document.querySelector('[data-reader-next-page]');
   const zoomInBtn = document.querySelector('[data-reader-zoom-in]');
   const zoomOutBtn = document.querySelector('[data-reader-zoom-out]');
   const fallbackDownloadBtn = document.querySelector('[data-reader-fallback-download]');
-  const resumeBannerEl = document.querySelector('[data-reader-resume-banner]');
-  const resumeBannerTextEl = document.querySelector('[data-reader-resume-text]');
-  const resumeRestartBtn = document.querySelector('[data-reader-resume-restart]');
   const tocTriggerBtn = document.querySelector('[data-reader-toc-trigger]');
   const tocPanel = document.querySelector('[data-reader-toc-panel]');
   const tocCloseBtn = document.querySelector('[data-reader-toc-close]');
@@ -190,26 +133,19 @@ function initLibraryReader() {
   const bookmarksCloseBtn = document.querySelector('[data-reader-bookmarks-close]');
   const bookmarksListEl = document.querySelector('[data-reader-bookmarks-list]');
   const bookmarksEmptyEl = document.querySelector('[data-reader-bookmarks-empty]');
-  const moreMenuTriggerBtn = document.querySelector('[data-reader-more-trigger]');
-  const moreMenuPanel = document.querySelector('[data-reader-more-panel]');
+  const restartBtn = document.querySelector('[data-rr-restart]');
+  const sizeLabelEl = document.querySelector('[data-rr-size-label]');
   const epubRenderErrorEl = document.querySelector('[data-reader-epub-render-error]');
   const epubRenderRetryBtn = document.querySelector('[data-reader-epub-retry]');
 
-  const TOPIC_LABELS = {
-    investing: 'Investing',
-    'personal-finance': 'Personal Finance',
-    budgeting: 'Budgeting',
-    business: 'Business',
-    mindset: 'Mindset',
-  };
-
   const PROGRESS_WRITE_DEBOUNCE_MS = 2000;
 
+  let comfortableEditionHref = null;
+  let alreadyReviewed = false;
   let pdfDoc = null;
   let currentPage = 1;
-  let scale = null; // set on first render via computeFitScale() — see that function's own comment
-  let lastFitScale = null; // the most recent fit-to-width value, see setScale()'s own comment on why manual zoom-out needs this
-  let rendering = false;
+  let scale = null; // set on first render by computeFitScale()
+  let lastFitScale = null; // the whole-page size, which zoom is measured against
   let resizeTimer = null;
   let currentReference = null;
   let currentAssetId = null;
@@ -225,9 +161,10 @@ function initLibraryReader() {
   // groups is ever actually used).
   let epubBook = null;
   let epubRendition = null;
-  let epubFontIndex = EPUB_DEFAULT_FONT_INDEX;
+  let epubFileBytes = 0;
+  let epubBusy = false;
   let epubLocationsGenerated = false;
-  let epubSearching = false;
+  let searching = false;
   let epubCfiSaveTimer = null;
   /**
    * Blank-canvas root-cause fix — confirmed directly by reading the
@@ -257,6 +194,9 @@ function initLibraryReader() {
   /** Digital Library 2.0 Phase H — the last spine href a 'library-reader:section-changed' event was dispatched for, so relocations WITHIN a chapter (scrolling/paging, which epub.js also reports via 'relocated') don't re-fire it. */
   let lastDispatchedEpubHref = null;
 
+  const room = window.ReaderRoom;
+  room.init((name) => onPreferenceChanged(name));
+
   document.addEventListener('dashboard:ready', load, { once: true });
 
   /** See load()'s own comment on why this is a top-level function rather than nested inside load() - every EPUB entry point (legacy and controlled) needs to call this once, after its own controlled-vs-legacy decision is known, not before. */
@@ -280,51 +220,69 @@ function initLibraryReader() {
     return { reference: params.get('ref'), assetId: params.get('assetId'), jumpPage: params.get('page'), jumpCfi: params.get('cfi') };
   }
 
-  /**
-   * Phase 4 (production-readiness pass, Section C) — closes two real
-   * gaps found while reviewing the reader's own controls: (1) a
-   * customer who owns both PDF and EPUB for this book had to leave the
-   * reader entirely to switch formats (the only "Read PDF"/"Read EPUB"
-   * links lived on the My Library card, each pointing at a different
-   * reader URL); (2) finishing a book here had no path to reviewing it
-   * without navigating away to the book's own public page. Both are
-   * pure navigation/presentation - no entitlement, download, purchase,
-   * or review-writing logic is touched; every link here still goes
-   * through this same reader's own existing load()/read-access flow, or
-   * to the site's own existing, unmodified review UI.
-   */
   async function renderReaderMeta(purchase, asset) {
     const ownedAssets = (purchase.assets || []).filter((a) => !a.revoked);
-    if (formatSwitchEl && ownedAssets.length > 1) {
-      formatSwitchEl.innerHTML = '';
-      ownedAssets.forEach((a) => {
-        const label = a.fileType === 'PDF' ? 'Read PDF' : a.fileType === 'EPUB' ? 'Read EPUB' : `Read ${a.displayName || a.fileType}`;
-        const isCurrent = a.assetId === asset.assetId;
-        const link = document.createElement('a');
-        link.className = `btn ${isCurrent ? 'btn--accent' : 'btn--secondary'} reader-header__format-btn`;
-        link.textContent = label;
-        if (isCurrent) {
-          link.setAttribute('aria-current', 'true');
-        } else {
-          link.href = `/dashboard/read/?ref=${encodeURIComponent(purchase.purchaseReference)}&assetId=${encodeURIComponent(a.assetId)}`;
-        }
-        formatSwitchEl.appendChild(link);
-      });
-      formatSwitchEl.hidden = false;
-    }
+    room.setEditions(
+      ownedAssets.map((a) => ({
+        ...window.RobayerEditions.describe(a),
+        current: a.assetId === asset.assetId,
+        href: `/dashboard/read/?ref=${encodeURIComponent(purchase.purchaseReference)}&assetId=${encodeURIComponent(a.assetId)}`,
+      }))
+    );
+    const comfortable = ownedAssets.find((a) => a.fileType === 'EPUB');
+    comfortableEditionHref =
+      comfortable && comfortable.assetId !== asset.assetId
+        ? `/dashboard/read/?ref=${encodeURIComponent(purchase.purchaseReference)}&assetId=${encodeURIComponent(comfortable.assetId)}`
+        : null;
 
     if (reviewLinkEl) {
       reviewLinkEl.href = `/books/${encodeURIComponent(purchase.productSlug)}/#reviews`;
       reviewLinkEl.hidden = false;
       try {
         const result = await window.CustomerDashboard.customerFetch('/api/customer/reviews');
-        const reviewedSlugs = new Set((result.reviews || []).map((r) => r.productSlug));
-        reviewLinkEl.textContent = reviewedSlugs.has(purchase.productSlug) ? 'Edit Review' : 'Write a Review';
+        alreadyReviewed = (result.reviews || []).some((r) => r.productSlug === purchase.productSlug);
+        reviewLinkEl.querySelector('[data-rr-review-label]').textContent = alreadyReviewed ? 'Edit your review' : 'Write a review';
       } catch {
-        // Non-fatal, same as library-list.js's own reviewedSlugs fetch —
-        // the link still works, just defaults to the "Write" wording.
+        // Leaves the default "Write a review" wording in place. Never blocks reading.
       }
     }
+  }
+
+  /* Says where the book opened, with a way back to the start. Replaces a
+     permanent banner that pushed the page down. */
+  function announcePosition(message, restart) {
+    room.toast(message, { label: 'Start again', run: restart });
+  }
+
+  function announceEnd() {
+    if (alreadyReviewed) room.toast('That is the end of the book. Well done.');
+    else room.toast('That is the end of the book. Well done.', { label: 'Write a review', run: () => { window.location.href = reviewLinkEl.href; } });
+  }
+
+  /* Downloads the book and reports how far it has got, because a few
+     megabytes on mobile data is long enough to wonder if it is stuck. */
+  async function fetchBook(readUrl) {
+    const response = await fetch(readUrl);
+    if (!response.ok) throw new Error('bad response');
+    const total = Number(response.headers.get('Content-Length'));
+    if (!response.body || !total) return response.arrayBuffer();
+    const reader = response.body.getReader();
+    const parts = [];
+    let received = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      parts.push(value);
+      received += value.length;
+      room.opening(received / total);
+    }
+    const bytes = new Uint8Array(received);
+    let offset = 0;
+    parts.forEach((part) => {
+      bytes.set(part, offset);
+      offset += part.length;
+    });
+    return bytes.buffer;
   }
 
   async function load() {
@@ -358,10 +316,6 @@ function initLibraryReader() {
     loadingEl.hidden = true;
     root.hidden = false;
     titleEl.textContent = purchase.productTitle;
-    if (purchase.topic && TOPIC_LABELS[purchase.topic]) {
-      topicEl.textContent = TOPIC_LABELS[purchase.topic];
-      topicEl.hidden = false;
-    }
     document.title = `${purchase.productTitle} | Robayer WealthLab`;
 
     currentReference = reference;
@@ -403,7 +357,7 @@ function initLibraryReader() {
       // Phase 9C.4 — minimal, CSP-hardened EPUB initialization; see
       // openEpubReadSession()'s own header comment for exactly what
       // this does and, just as importantly, does not do yet.
-      shellEl.hidden = false;
+      room.enter(purchase.productTitle, purchase.coverImageUrl);
       // Controlled Library Reader - tries the protected, chapter-scoped
       // reader session first; falls back to the existing, unmodified
       // whole-file epub.js flow only when the backend explicitly
@@ -424,12 +378,13 @@ function initLibraryReader() {
     }
 
     if (asset.fileType !== 'PDF') {
+      root.hidden = true;
       unsupportedEl.hidden = false;
       wireFallbackDownload(reference, asset);
       return;
     }
 
-    shellEl.hidden = false;
+    room.enter(purchase.productTitle, purchase.coverImageUrl);
 
     // A single, fast, indexed lookup - checked before minting the read
     // token so the resume decision is known before the first page ever
@@ -511,6 +466,7 @@ function initLibraryReader() {
    */
   function createControlledPdfDocShim(sessionToken, totalPages) {
     return {
+      controlled: true,
       numPages: totalPages,
       async getPage(pageNumber) {
         const response = await fetch(`/api/reader/${encodeURIComponent(sessionToken)}/page/${pageNumber}`);
@@ -528,46 +484,7 @@ function initLibraryReader() {
   /** Controlled counterpart to openReadSession() - identical resume/navigation/progress behavior, the only difference is pdfDoc being the per-page shim above instead of the whole file loaded once. */
   async function openReadSessionControlled(reference, asset, savedProgress, jumpPage, controlledSession) {
     pdfDoc = createControlledPdfDocShim(controlledSession.token, controlledSession.totalPages);
-
-    const jumpPageNum = jumpPage ? parseInt(jumpPage, 10) : NaN;
-    const validJump = Number.isInteger(jumpPageNum) && jumpPageNum >= 1 && jumpPageNum <= pdfDoc.numPages;
-    const canResume =
-      !validJump &&
-      savedProgress &&
-      savedProgress.status !== 'completed' &&
-      typeof savedProgress.currentPage === 'number' &&
-      savedProgress.currentPage > 1 &&
-      savedProgress.currentPage <= pdfDoc.numPages;
-
-    currentPage = validJump ? jumpPageNum : canResume ? savedProgress.currentPage : 1;
-    if (canResume && savedProgress.currentPage >= pdfDoc.numPages) completionAlreadyReported = true;
-    wireControls();
-    window.addEventListener('pagehide', flushProgressOnUnload);
-
-    try {
-      await renderPage(currentPage);
-    } catch (error) {
-      showError(error.message || 'This resource could not be opened right now. Please try again.');
-      return;
-    }
-
-    if (validJump) {
-      resumeBannerTextEl.textContent = `Jumped to your bookmark - page ${jumpPageNum}.`;
-      resumeBannerEl.hidden = false;
-      resumeRestartBtn.addEventListener('click', () => {
-        resumeBannerEl.hidden = true;
-        goToPage(1);
-      });
-    } else if (canResume) {
-      resumeBannerTextEl.textContent = `Resumed - page ${savedProgress.currentPage} of ${pdfDoc.numPages}.`;
-      resumeBannerEl.hidden = false;
-      if (window.RobayerAnalytics) window.RobayerAnalytics.trackLibraryEvent('library-resume-shown', currentProductSlug);
-      resumeRestartBtn.addEventListener('click', () => {
-        resumeBannerEl.hidden = true;
-        if (window.RobayerAnalytics) window.RobayerAnalytics.trackLibraryEvent('library-resume-restarted', currentProductSlug);
-        goToPage(1);
-      });
-    }
+    await startPdfReading(savedProgress, jumpPage);
   }
 
   // ============================================================
@@ -597,13 +514,11 @@ function initLibraryReader() {
   function applyControlledEpubTheme(iframeEl) {
     const doc = iframeEl.contentDocument;
     if (!doc || !doc.documentElement) return;
-    const dark = isSiteDarkTheme();
-    doc.documentElement.style.setProperty('background-color', dark ? '#1B222D' : '#FAF6EF', 'important');
-    doc.documentElement.style.setProperty('color', dark ? '#E4E1D8' : '#22252B', 'important');
-    if (doc.body) {
-      doc.body.style.setProperty('background-color', dark ? '#1B222D' : '#FAF6EF', 'important');
-      doc.body.style.setProperty('color', dark ? '#E4E1D8' : '#22252B', 'important');
-    }
+    const colours = EPUB_PAGE_COLOURS[room.theme];
+    [doc.documentElement, doc.body].filter(Boolean).forEach((el) => {
+      el.style.setProperty('background-color', colours.page, 'important');
+      el.style.setProperty('color', colours.ink, 'important');
+    });
   }
 
   async function renderControlledEpubChapter(index, options) {
@@ -640,10 +555,11 @@ function initLibraryReader() {
     applyControlledEpubTheme(iframe);
 
     const chapterPercent = Math.round(((index + 1) / controlledEpubSpine.length) * 100);
-    pageIndicatorEl.textContent = `Chapter ${index + 1} of ${controlledEpubSpine.length}`;
-    progressFillEl.style.width = `${chapterPercent}%`;
-    prevBtn.disabled = index <= 0;
-    nextBtn.disabled = index >= controlledEpubSpine.length - 1;
+    room.setStatus({
+      chapter: `Chapter ${index + 1} of ${controlledEpubSpine.length}`,
+      place: `${chapterPercent}%`,
+      fraction: controlledEpubSpine.length > 1 ? index / (controlledEpubSpine.length - 1) : 1,
+    });
     highlightActiveTocEntry(href);
 
     // Phase 5 fix — real chapter-index percentage, not the always-0
@@ -700,23 +616,22 @@ function initLibraryReader() {
 
   function wireControlledEpubControls() {
     window.addEventListener('pagehide', flushControlledEpubProgressOnUnload);
-    prevBtn.addEventListener('click', () => renderControlledEpubChapter(controlledEpubChapterIndex - 1));
-    nextBtn.addEventListener('click', () => renderControlledEpubChapter(controlledEpubChapterIndex + 1));
-    // In-book search and font-size stepping are epub.js-specific
-    // features not reimplemented for this deliberately smaller controlled
-    // path. Search stays hidden (its default state). The zoom buttons
-    // default to VISIBLE (PDF reuses them for real zoom, so the markup
-    // doesn't hide them by default) - explicitly hidden here rather
-    // than left visible with no handler attached, which would be a
-    // dead, non-functional control.
-    zoomInBtn.hidden = true;
-    zoomOutBtn.hidden = true;
-    const themeObserver = new MutationObserver(() => {
-      const iframe = controlledEpubIframe();
-      if (iframe) applyControlledEpubTheme(iframe);
+    wireTurnButtons();
+    restartBtn.addEventListener('click', () => {
+      room.closeSheet();
+      renderControlledEpubChapter(0);
     });
-    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    window.addEventListener('pagehide', () => themeObserver.disconnect());
+    const step = (direction) => {
+      const target = controlledEpubChapterIndex + direction;
+      if (target < 0 || target >= controlledEpubSpine.length) return false;
+      return renderControlledEpubChapter(target);
+    };
+    room.attach({
+      kind: 'basic',
+      next: () => step(1),
+      prev: () => step(-1),
+      seek: (fraction) => renderControlledEpubChapter(Math.round(fraction * (controlledEpubSpine.length - 1))),
+    });
 
     if (bookmarkAddBtn) {
       bookmarkAddBtn.hidden = false;
@@ -731,13 +646,13 @@ function initLibraryReader() {
         }
       );
     }
-    // wireEpubDrawers() wires both TOC and Search open/close, but only
+    // wireDrawers() wires both TOC and Search open/close, but only
     // the TOC trigger is ever unhidden above - the search button stays
     // hidden (its default state), so its own listener here is simply
     // unreachable, not a functional gap. Neither depends on
     // epubRendition, so this is safe to reuse as-is in the controlled path.
     if (tocTriggerBtn) tocTriggerBtn.hidden = false;
-    wireEpubDrawers();
+    wireDrawers(null);
   }
 
   async function openEpubReadSessionControlled(reference, asset, controlledSession, jumpCfi) {
@@ -782,14 +697,8 @@ function initLibraryReader() {
 
     await renderControlledEpubChapter(startIndex, { skipProgressSave: true });
 
-    if (resumeNotice) {
-      resumeBannerTextEl.textContent = resumeNotice;
-      resumeBannerEl.hidden = false;
-      resumeRestartBtn.addEventListener('click', () => {
-        resumeBannerEl.hidden = true;
-        renderControlledEpubChapter(0);
-      });
-    }
+    room.ready();
+    if (resumeNotice) announcePosition(resumeNotice, () => renderControlledEpubChapter(0));
 
     dispatchReaderReady(reference, asset.assetId, currentProductSlug, titleEl.textContent, false);
   }
@@ -815,12 +724,6 @@ function initLibraryReader() {
     });
   }
 
-  /**
-   * Mints a 'view' token, redeems it in one shot as a blob (so the
-   * single-use token is only ever consumed once, regardless of how
-   * many pages PDF.js subsequently renders from the in-memory
-   * document it already has), and hands that blob to PDF.js.
-   */
   async function openReadSession(reference, asset, savedProgress, jumpPage) {
     let readUrl;
     try {
@@ -835,51 +738,29 @@ function initLibraryReader() {
       return;
     }
 
-    let response;
+    let bytes;
     try {
-      response = await fetch(readUrl);
+      bytes = await fetchBook(readUrl);
     } catch {
-      showError('Could not reach the server. Please check your connection and try again.');
-      return;
-    }
-    if (!response.ok) {
-      showError('This resource could not be opened right now. Please try again, or use My Library.');
+      showError('This book could not be opened right now. Please check your connection and try again.');
       return;
     }
 
-    // The blob URL is deliberately NOT revoked right after getDocument()
-    // resolves - PDF.js reads from it lazily, per page, not all upfront
-    // into memory. Revoking it that early breaks every page beyond the
-    // first (confirmed directly: page 1 renders fine from data already
-    // buffered while establishing numPages, but page 2 needs a fresh
-    // read from the URL and silently fails once it's revoked). Instead
-    // it's released on `pagehide` - this page is a single-document
-    // session, so "the customer is done with this blob" and "the
-    // customer is leaving this page" are the same moment.
-    let blobUrl;
     try {
-      const blob = await response.blob();
-      blobUrl = URL.createObjectURL(blob);
-      window.addEventListener('pagehide', () => URL.revokeObjectURL(blobUrl));
-      pdfDoc = await pdfjsLib.getDocument(blobUrl).promise;
+      pdfDoc = await pdfjsLib.getDocument({ data: bytes }).promise;
     } catch {
       showError('This file could not be displayed. Please try again, or download it instead from My Library.');
       return;
     }
+    await startPdfReading(savedProgress, jumpPage);
+  }
 
-    // A bookmark deep-link (see getQueryParams()'s own comment) takes
-    // priority over the saved reading position - the customer explicitly
-    // asked to jump here from the Library's Bookmarks view. Same
-    // "genuinely valid in THIS document" guard as the resume decision
-    // below; an invalid/out-of-range page number just falls back to the
-    // normal resume behavior rather than erroring.
+  /* Shared by both PDF paths (whole file, or page by page through the
+     controlled reader). An explicit jump target, from a library bookmark,
+     wins over the saved position: it is this moment's actual request. */
+  async function startPdfReading(savedProgress, jumpPage) {
     const jumpPageNum = jumpPage ? parseInt(jumpPage, 10) : NaN;
     const validJump = Number.isInteger(jumpPageNum) && jumpPageNum >= 1 && jumpPageNum <= pdfDoc.numPages;
-
-    // Resume decision: only jump to a saved page if it's genuinely
-    // still a valid, in-progress position in THIS document - a stale
-    // currentPage beyond the real page count (e.g. the file changed)
-    // just falls back to page 1 rather than erroring.
     const canResume =
       !validJump &&
       savedProgress &&
@@ -892,73 +773,230 @@ function initLibraryReader() {
     if (canResume && savedProgress.currentPage >= pdfDoc.numPages) completionAlreadyReported = true;
     wireControls();
     window.addEventListener('pagehide', flushProgressOnUnload);
-    await renderPage(currentPage);
+
+    try {
+      await renderPage(currentPage);
+    } catch (error) {
+      showError(error.message || 'This book could not be opened right now. Please try again.');
+      return;
+    }
+    room.ready();
+    loadPdfContents();
 
     if (validJump) {
-      resumeBannerTextEl.textContent = `Jumped to your bookmark — page ${jumpPageNum}.`;
-      resumeBannerEl.hidden = false;
-      resumeRestartBtn.addEventListener('click', () => {
-        resumeBannerEl.hidden = true;
-        goToPage(1);
-      });
+      announcePosition(`Opened at your bookmark, page ${jumpPageNum}.`, () => goToPage(1));
     } else if (canResume) {
-      resumeBannerTextEl.textContent = `Resumed — page ${savedProgress.currentPage} of ${pdfDoc.numPages}.`;
-      resumeBannerEl.hidden = false;
-      // Phase 8 — the banner appearing IS the resume already having
-      // happened (currentPage was already set to the saved page above,
-      // before this render); there's no separate "accept" click in this
-      // UI, only an opt-out. "Acceptance" is computed downstream as
-      // shown-minus-restarted, so this pair of events is the complete,
-      // honest signal - firing a redundant "accepted" event equal to
-      // "shown" here would add no real information.
       if (window.RobayerAnalytics) window.RobayerAnalytics.trackLibraryEvent('library-resume-shown', currentProductSlug);
-      resumeRestartBtn.addEventListener('click', () => {
-        resumeBannerEl.hidden = true;
+      announcePosition(`Welcome back. Page ${savedProgress.currentPage} of ${pdfDoc.numPages}.`, () => {
         if (window.RobayerAnalytics) window.RobayerAnalytics.trackLibraryEvent('library-resume-restarted', currentProductSlug);
         goToPage(1);
       });
+    } else if (lastFitScale < 0.8 && comfortableEditionHref) {
+      // A full-size print page shrunk to a phone: offer the edition made for it.
+      const href = comfortableEditionHref;
+      room.toast('These pages are made for printing.', { label: 'Use easy reading', run: () => window.location.assign(href) });
     }
   }
 
-  /**
-   * Phase 9C.4 — strips any author-supplied CSP (never trusted - see
-   * this file's EPUB_READER_CSP comment) and inserts the reader's own,
-   * tolerating a `<head>` with attributes (e.g. `<head lang="en">`)
-   * and mismatched case, without disturbing the rest of the chapter's
-   * markup. Registered on `book.spine.hooks.serialize`, which epub.js
-   * itself already uses internally for its own blob-URL resource
-   * substitution (confirmed via source inspection) - reading
-   * `section.output` here, not the possibly-stale `output` argument,
-   * is what makes this compose correctly with that internal hook
-   * regardless of which one runs first.
-   */
-  function isSiteDarkTheme() {
-    return document.documentElement.getAttribute('data-theme') === 'dark';
+  /* A PDF carries its own chapter list (its "outline") when the designer
+     added one. Entries are resolved to page numbers once, up front. */
+  let pdfChapters = []; // [{ label, page }] in page order
+
+  async function loadPdfContents() {
+    if (!pdfDoc.getOutline) return;
+    try {
+      const outline = await pdfDoc.getOutline();
+      if (!outline || outline.length === 0) return;
+      const toItem = async (entry) => {
+        let page = null;
+        try {
+          const dest = typeof entry.dest === 'string' ? await pdfDoc.getDestination(entry.dest) : entry.dest;
+          if (dest && dest[0]) page = (typeof dest[0] === 'number' ? dest[0] : await pdfDoc.getPageIndex(dest[0])) + 1;
+        } catch {
+          page = null; // a broken entry shows as plain text, never a dead button
+        }
+        return { label: entry.title || '', href: page ? String(page) : null, subitems: await Promise.all((entry.items || []).map(toItem)) };
+      };
+      const items = await Promise.all(outline.map(toItem));
+      // Only the top level counts as a chapter; the sections inside one are for the contents list.
+      const flat = items.filter((item) => item.href).map((item) => ({ label: item.label.trim(), page: Number(item.href) }));
+      if (flat.length === 0) return;
+      pdfChapters = flat.sort((a, b) => a.page - b.page);
+      tocListEl.innerHTML = '';
+      renderTocItems(items, tocListEl, (href) => goToPage(Number(href)));
+      tocTriggerBtn.hidden = false;
+      reportPdfPosition(currentPage);
+    } catch {
+      // No chapter list: the button simply stays hidden.
+    }
   }
 
+  function reportPdfPosition(pageNumber) {
+    let chapter = null;
+    let nextChapterPage = null;
+    for (const entry of pdfChapters) {
+      if (entry.page <= pageNumber) chapter = entry;
+      else {
+        nextChapterPage = entry.page;
+        break;
+      }
+    }
+    const left = nextChapterPage ? nextChapterPage - pageNumber - 1 : pdfDoc.numPages - pageNumber;
+    room.setStatus({
+      chapter: chapter ? chapter.label : titleEl.textContent,
+      place: `Page ${pageNumber} of ${pdfDoc.numPages}`,
+      aside: pdfChapters.length === 0 ? `Page ${pageNumber} of ${pdfDoc.numPages}` : left > 0 ? `${left} ${left === 1 ? 'page' : 'pages'} left in chapter` : 'Last page of chapter',
+      fraction: pdfDoc.numPages > 1 ? (pageNumber - 1) / (pdfDoc.numPages - 1) : 1,
+    });
+    if (chapter) highlightActiveTocEntry(String(chapter.page));
+  }
+
+
   /**
-   * Selects the epub.js theme ('light'/'dark', registered from
-   * EPUB_READING_THEMES) matching the site's current data-theme, and
-   * is re-run live if that attribute ever changes while a chapter is
-   * open (see the MutationObserver set up once in
-   * openEpubReadSession() below — theme-toggle.js has no change event
-   * of its own, and a MutationObserver on this file's own DOM read is
-   * a non-invasive way to react to it without modifying that shared,
-   * site-wide file). themes.select() is synchronous, touches only
-   * CSS/class state on the currently-rendered content, and never
-   * triggers a pagination/layout recalculation (confirmed in the
-   * vendored epub.js source — Themes.select() → update() → add() →
-   * CSSStyleSheet.insertRule()), so this is deliberately NOT routed
-   * through queueEpubOperation() like next()/prev()/display()/resize()
-   * are. It can't race a chapter transition either: epub.js's own
-   * content hook re-applies whichever theme is current to every
-   * newly-created chapter view at creation time, reading that value
-   * fresh each time, regardless of exactly when a theme switch and a
-   * navigation happen to overlap.
+   * The reader's "Aa" choices, as CSS for one chapter.
+   *
+   * White and Paper leave the book's own colours alone (they were designed
+   * for a light page). Night recolours everything, because a navy heading
+   * or a cream box from the book would otherwise be unreadable on a dark
+   * page. `data-rr-box` marks elements that had a background of their own,
+   * see prepareEpubPage().
    */
-  function applyEpubReadingTheme() {
-    if (!epubRendition) return;
-    epubRendition.themes.select(isSiteDarkTheme() ? 'dark' : 'light');
+  function epubPageCss() {
+    const prefs = room.prefs;
+    const colours = EPUB_PAGE_COLOURS[room.theme];
+    const leading = EPUB_LINE_HEIGHTS[prefs.leading];
+    const paged = prefs.flow === 'paged';
+    let css = `
+      html { font-size: ${epubFontPercent()}% !important; background: ${colours.page} !important; -webkit-text-size-adjust: 100%; }
+      body { font-size: 1rem !important; color: ${colours.ink} !important; background: ${colours.page} !important; }
+      body, p, li, dd, blockquote { line-height: ${leading} !important; }
+      p { text-wrap: pretty; orphans: 2; widows: 2; }
+      h1, h2, h3, h4 { text-wrap: balance; break-after: avoid; }
+      p, li, h1, h2, h3, h4, td, th, blockquote { overflow-wrap: break-word; }
+      a { color: ${colours.accent} !important; }
+      table { max-width: 100% !important; }
+      table[data-rr-tight] { font-size: 0.78em !important; }
+      table[data-rr-wide] { display: block !important; overflow-x: auto !important; }
+      table[data-rr-stack], [data-rr-stack] tbody, [data-rr-stack] tr, [data-rr-stack] td, [data-rr-stack] tr > th { display: block !important; width: auto !important; min-width: 0 !important; }
+      table[data-rr-stack] { border: 0 !important; background: none !important; }
+      [data-rr-stack] thead, [data-rr-stack] [data-rr-head] { display: none !important; }
+      [data-rr-stack] tr { margin: 0 0 12px !important; padding: 12px 16px !important; border: 1px solid ${colours.line} !important; border-radius: 12px; }
+      [data-rr-stack] td, [data-rr-stack] tr > th { padding: 0 0 8px !important; border: 0 !important; background: none !important; text-align: left !important; }
+      [data-rr-stack] tr > :first-child { font-weight: 600; }
+      [data-rr-stack] tr > :last-child { padding-bottom: 0 !important; }
+      [data-rr-stack] tr > :not(:first-child)::before { display: block; content: attr(data-rr-label); font-size: 0.78em; font-weight: 400; opacity: 0.75; }
+      tr, img, figure { break-inside: avoid; }
+      img, svg { max-width: 100% !important; }
+      pre { white-space: pre-wrap !important; }
+    `;
+    if (paged) {
+      css += `
+      img, svg { max-height: 88vh !important; object-fit: contain; }
+      /* A box that hides its overflow cannot be split between pages, so a tall one would be cut off. */
+      body *:not([data-rr-wide]):not(svg):not(svg *) { overflow: visible !important; }`;
+    } else {
+      css += `
+      html { overflow-x: hidden; }
+      body { box-sizing: border-box; max-width: 42rem !important; margin: 0 auto !important; padding: 8px ${EPUB_MARGINS[prefs.margin] / 2}px 72px !important; }
+      img, svg { height: auto; }`;
+    }
+    if (prefs.font === 'sans') {
+      css += `
+      body, body *:not(code):not(pre) { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif !important; }`;
+    }
+    if (room.theme === 'night') {
+      css += `
+      body * { color: inherit !important; border-color: ${colours.line} !important; }
+      body h1, body h2, body h3, body h4, body h5, body strong, body th { color: ${colours.strong} !important; }
+      body a, body a * { color: ${colours.accent} !important; }
+      [data-rr-box] { background: ${colours.box} !important; }
+      img { filter: brightness(0.88); }`;
+    }
+    return css;
+  }
+
+  function epubFontPercent() {
+    return EPUB_FONT_SIZE_STEPS[Math.min(EPUB_FONT_SIZE_STEPS.length - 1, room.prefs.size)];
+  }
+
+  function writeEpubPageCss(doc) {
+    let style = doc.getElementById('rr-page-style');
+    if (!style) {
+      style = doc.createElement('style');
+      style.id = 'rr-page-style';
+      doc.head.appendChild(style);
+    }
+    style.textContent = epubPageCss();
+  }
+
+  /* Runs for each chapter after its own styles load and before it is measured into pages. */
+  function prepareEpubPage(contents) {
+    const doc = contents.document;
+    // One book follows the phone's dark setting by itself. The page colour is
+    // the reader's choice here, so the two must not fight.
+    Array.from(doc.styleSheets).forEach((sheet) => {
+      try {
+        for (let i = sheet.cssRules.length - 1; i >= 0; i -= 1) {
+          const rule = sheet.cssRules[i];
+          if (rule.media && /prefers-color-scheme/.test(rule.media.mediaText)) sheet.deleteRule(i);
+        }
+      } catch {
+        // A sheet that cannot be read cannot be adjusted either.
+      }
+    });
+    doc.body.querySelectorAll('*').forEach((el) => {
+      const style = doc.defaultView.getComputedStyle(el);
+      const clear = style.backgroundColor === 'transparent' || /^rgba\(.*,\s*0\)$/.test(style.backgroundColor);
+      if (!clear || style.backgroundImage !== 'none') el.setAttribute('data-rr-box', '');
+    });
+    writeEpubPageCss(doc);
+    fitEpubTables(doc);
+    // epub.js counted the chapter's pages before the tables were tightened;
+    // without a recount a chapter can end on an empty page.
+    contents.expand();
+  }
+
+  /* Tables are made to fit first by tightening the text. One that still cannot
+     fit is stacked: each row becomes a small card with its values labelled
+     from the header. Only a table without a plain header row is left as a
+     strip the finger can slide. */
+  function fitEpubTables(doc) {
+    const tables = Array.from(doc.querySelectorAll('table'));
+    if (tables.length === 0) return;
+    const column = epubColumnWidth();
+    const before = doc.body.style.cssText;
+    doc.body.style.cssText = `${before}; width: ${column}px !important; max-width: ${column}px !important; padding: 0 !important; margin: 0 !important;`;
+    tables.forEach((table) => {
+      table.removeAttribute('data-rr-tight');
+      table.removeAttribute('data-rr-wide');
+      table.removeAttribute('data-rr-stack');
+      if (table.offsetWidth <= column + 1) return;
+      table.setAttribute('data-rr-tight', '');
+      if (table.offsetWidth > column + 1) {
+        table.removeAttribute('data-rr-tight');
+        table.setAttribute(labelEpubTable(table) ? 'data-rr-stack' : 'data-rr-wide', '');
+      }
+    });
+    doc.body.style.cssText = before;
+  }
+
+  /* Notes each cell's column name on the cell. False when the table has no simple header to take names from. */
+  function labelEpubTable(table) {
+    const rows = Array.from(table.rows);
+    const head = rows[0] && Array.from(rows[0].cells);
+    if (rows.length < 2 || !head.every((cell) => cell.tagName.toLowerCase() === 'th')) return false;
+    if (table.querySelector('[colspan]:not([colspan="1"]), [rowspan]:not([rowspan="1"]), table')) return false;
+    if (rows.some((row) => row.cells.length !== head.length)) return false;
+    rows[0].setAttribute('data-rr-head', '');
+    rows.slice(1).forEach((row) => Array.from(row.cells).forEach((cell, index) => cell.setAttribute('data-rr-label', head[index].textContent.trim())));
+    return true;
+  }
+
+  function epubColumnWidth() {
+    const gap = EPUB_MARGINS[room.prefs.margin];
+    const width = canvasWrap.clientWidth;
+    if (room.prefs.flow === 'scroll') return Math.min(width, 42 * 16 * (epubFontPercent() / 100)) - gap;
+    return width >= EPUB_TWO_PAGE_WIDTH ? width / 2 - gap : width - gap;
   }
 
   function injectReaderCsp(output, section) {
@@ -1013,36 +1051,9 @@ function initLibraryReader() {
 
   function queueEpubOperation(operation) {
     const run = () => {
-      canvasWrap.classList.add('reader-canvas-wrap--busy');
-      // Confirmed live, not hypothetical: a sufficiently pathological
-      // epub.js-internal failure (reproduced with a deliberately
-      // malformed CFI — no real code path in this app can ever produce
-      // one) can leave epub.js's own internal state confused enough
-      // that the promise this operation returns never settles AT ALL,
-      // even though a LATER call recovers real, correct content. An
-      // ordinary `.then()` chain attached only to that promise would
-      // therefore never run either — meaning every operation queued
-      // AFTER this one would be blocked forever too, a genuine
-      // deadlock, not just a stuck-looking UI. Promise.race() against a
-      // plain, independent timeout is what guarantees run()'s own
-      // returned promise — and so the shared epubOperationChain itself
-      // — always settles within EPUB_BUSY_SAFETY_TIMEOUT_MS regardless
-      // of what the underlying epub.js promise ever does, so the queue
-      // can never be blocked longer than that bound. If the operation
-      // genuinely does complete later, its own .then()/.catch() below
-      // still run then and update the UI correctly at that point — this
-      // only bounds how long everything ELSE has to wait behind it.
-      //
-      // Real bug found and fixed here (live-instrumented, not assumed):
-      // the timer backing safetyTimeout was never cancelled once attempt
-      // won the race, so on completely NORMAL navigation (confirmed live:
-      // every ordinary next()/prev()/display() actually settles in well
-      // under 100ms) this still fired 8 seconds later and logged a false
-      // "exceeded the safety timeout" error — every single page turn, for
-      // every reader session, regardless of whether anything was ever
-      // actually wrong. clearTimeout() below is what makes that log line
-      // mean what it says: a genuine, otherwise-never-settling operation,
-      // not routine noise on top of completely healthy navigation.
+      epubBusy = true;
+      // Most page turns finish well under this, so they never flicker.
+      const slowTimer = setTimeout(() => canvasWrap.classList.add('reader-canvas-wrap--slow'), 350);
       let safetyTimer;
       const attempt = Promise.resolve()
         .then(operation)
@@ -1062,13 +1073,9 @@ function initLibraryReader() {
         }, EPUB_BUSY_SAFETY_TIMEOUT_MS);
       });
       return Promise.race([attempt, safetyTimeout]).then(() => {
-        canvasWrap.classList.remove('reader-canvas-wrap--busy');
-        // A real relocated event (handleEpubRelocated) is the normal,
-        // authoritative way the render-error state clears. Reached here
-        // only once the safety timeout has already won the race, so a
-        // genuine relocation in the meantime is the best evidence
-        // available that content actually recovered — trust it the
-        // same way handleEpubRelocated itself does.
+        clearTimeout(slowTimer);
+        epubBusy = false;
+        canvasWrap.classList.remove('reader-canvas-wrap--slow');
         if (epubRendition && epubRendition.currentLocation && epubRendition.currentLocation().start) hideEpubRenderError();
       });
     };
@@ -1076,29 +1083,6 @@ function initLibraryReader() {
     return epubOperationChain;
   }
 
-  /**
-   * Resize specifically — queued like everything else above, and
-   * passes the CURRENT cfi as resize()'s own third argument rather than
-   * this file re-implementing "remember and restore position" by hand:
-   * Rendition.onResized() (confirmed in the vendored source) already
-   * redisplays exactly that cfi once the manager's relayout finishes,
-   * so this uses epub.js's own native position-preserving path instead
-   * of a bespoke one. Skips a resize outright while the container is
-   * momentarily unmeasurable (e.g. mid-orientation-change, or a
-   * hidden/backgrounded tab) rather than laying out against a bogus
-   * 0×0 size — a later resize (epub.js's own internal listener, or the
-   * next font-size change) simply retries once the container is
-   * measurable again.
-   */
-  function queueEpubResize() {
-    return queueEpubOperation(() => {
-      if (!epubRendition) return;
-      if (canvasWrap.clientWidth === 0 || canvasWrap.clientHeight === 0) return;
-      const loc = epubRendition.currentLocation();
-      const cfi = (loc && loc.start && loc.start.cfi) || lastKnownGoodCfi;
-      return epubRendition.resize(undefined, undefined, cfi || undefined);
-    });
-  }
 
   /**
    * A true fallback for a genuine render failure — a queued operation
@@ -1124,7 +1108,7 @@ function initLibraryReader() {
    * reaches that function's own .catch() no matter how it's written,
    * because by the time it fires the operation's own promise has
    * already settled (however it settled) and the queue has moved on.
-   * Gated on canvasWrap still carrying `reader-canvas-wrap--busy` (i.e.
+   * Gated on canvasWrap being marked busy, `epubBusy` (i.e.
    * a queued operation is genuinely still in flight right now) —
    * confirmed live this matters: without that gate, a stray error from
    * an ALREADY-superseded failed attempt can arrive after a LATER,
@@ -1138,28 +1122,19 @@ function initLibraryReader() {
     return typeof source === 'string' && /epub\.min\.js|epubjs/i.test(source);
   }
   window.addEventListener('error', (event) => {
-    if (!epubRendition || !canvasWrap.classList.contains('reader-canvas-wrap--busy')) return;
+    if (!epubRendition || !epubBusy) return;
     if (!looksLikeEpubJsError(event.filename) && !looksLikeEpubJsError(event.error && event.error.stack)) return;
     console.error('[library-reader] Uncaught EPUB render error', event.error || event.message);
     showEpubRenderError();
   });
   window.addEventListener('unhandledrejection', (event) => {
-    if (!epubRendition || !canvasWrap.classList.contains('reader-canvas-wrap--busy')) return;
+    if (!epubRendition || !epubBusy) return;
     const stack = event.reason && event.reason.stack;
     if (!looksLikeEpubJsError(stack)) return;
     console.error('[library-reader] Unhandled EPUB render rejection', event.reason);
     showEpubRenderError();
   });
 
-  /**
-   * Phase 9C.5 — the actual EPUB reading experience, built on the
-   * Phase 9C.4 CSP-hardened foundation: chapter navigation, TOC,
-   * search, font size, and resume. Reuses the exact same read-access
-   * token/Blob pipeline openReadSession() (above) already uses for
-   * PDF - entitlement/access control is untouched here, only the
-   * format differs. AI citations and annotations are explicitly not
-   * part of this phase.
-   */
   async function openEpubReadSession(reference, asset, jumpCfi) {
     dispatchReaderReady(reference, asset.assetId, currentProductSlug, titleEl.textContent, true);
     let readUrl;
@@ -1177,248 +1152,282 @@ function initLibraryReader() {
 
     let arrayBuffer;
     try {
-      const response = await fetch(readUrl);
-      if (!response.ok) throw new Error('bad response');
-      arrayBuffer = await response.arrayBuffer();
+      [arrayBuffer] = await Promise.all([fetchBook(readUrl), loadEpubJsLibrary()]);
     } catch {
-      showError('This resource could not be opened right now. Please try again, or use My Library.');
+      showError('This book could not be opened right now. Please check your connection and try again.');
       return;
     }
+    epubFileBytes = arrayBuffer.byteLength;
 
-    try {
-      await loadEpubJsLibrary();
-    } catch (error) {
-      showError(error.message);
-      return;
-    }
-
-    canvas.style.display = 'none'; // this render target is PDF.js's canvas - EPUB renders into an epub.js-managed iframe alongside it instead
-    // Phase 9C.10 — real, confirmed bug (not a `min-height` fix, which
-    // was already here and did NOT work): epub.js's `renderTo(el,
-    // {height: '100%'})` needs its *host* element to already have a
-    // DEFINITE height for that percentage to resolve against. With the
-    // PDF <canvas> hidden, `.reader-canvas-wrap` had nothing else to
-    // size itself from - `height: auto` plus a child needing
-    // `height: 100%` is a circular dependency CSS resolves to 0, not
-    // to `min-height`'s value (`min-height` only floors an
-    // already-definite height; it does not make an auto height
-    // definite). `.reader-canvas-wrap--epub` (css/components.css)
-    // gives the wrap a real `height` instead. Confirmed directly: the
-    // iframe epub.js created was always present with the real chapter
-    // text already inside it - this was never a fetch/CSP/entitlement
-    // problem, purely a layout one.
+    canvas.style.display = 'none'; // PDF.js's target; an EPUB draws into an epub.js-managed iframe beside it
     canvasWrap.classList.add('reader-canvas-wrap--epub');
-    pageIndicatorEl.textContent = 'Reading…';
-    const loadingNotice = document.createElement('p');
-    loadingNotice.className = 'text-secondary';
-    loadingNotice.textContent = 'Loading your book…';
-    loadingNotice.setAttribute('data-reader-epub-loading', '');
-    canvasWrap.appendChild(loadingNotice);
-    const removeLoadingNotice = () => {
-      const el = canvasWrap.querySelector('[data-reader-epub-loading]');
-      if (el) el.remove();
-    };
 
     try {
       epubBook = window.ePub(arrayBuffer);
       await epubBook.ready;
     } catch {
-      removeLoadingNotice();
       showError('This file could not be displayed. Please try again, or download it instead from My Library.');
       return;
     }
 
-    // Registered before renderTo()/display() ever runs, so every
-    // section - including the very first one shown - gets the
-    // reader's CSP before its content is ever parsed.
+    // Registered on the book, not the rendition: it must be in place before
+    // any chapter is turned into a page, and it survives a change of layout.
     epubBook.spine.hooks.serialize.register(injectReaderCsp);
-    // Rendering architecture — 'scrolled-doc' flow, not the default
-    // paginated (CSS multi-column) flow a much earlier version of this
-    // file used. Root-caused directly, live, against the real GSE book:
-    // the paginated flow renders an entire chapter into ONE very wide
-    // multi-column iframe and pages through it by scrolling an ANCESTOR
-    // element horizontally. Using Range.getClientRects() (real layout
-    // geometry) against document.elementFromPoint() (real paint/hit-
-    // test state), both read from INSIDE the chapter iframe's own
-    // document, proved that content in any column beyond whichever one
-    // was on-screen when that iframe was first inserted was correctly
-    // laid out but never actually painted or hit-testable - a genuinely
-    // blank page, 100% reproducible, on every chapter tested, at every
-    // viewport tested. No CSS/paint workaround fixed it (forced reflow,
-    // resize, GPU-layer promotion via transform/will-change, and even
-    // epub.js's own official manager.resize()/view.reframe() APIs were
-    // all tried and all failed) - the ONLY thing that worked was
-    // force-reloading the iframe, which also destroyed this reader's
-    // injected theme/CSS state and epub.js's own internal view wiring,
-    // an unacceptable trade-off for a production reader.
-    // 'scrolled-doc' avoids the specific combination that triggers this
-    // (CSS multi-column layout + horizontal ancestor-scroll of a huge
-    // iframe) entirely: it lays each chapter out as ordinary vertical
-    // document flow in an iframe scrolled VERTICALLY by an ancestor -
-    // architecturally the exact same "ancestor scrolls a big iframe"
-    // shape, but without CSS columns. Verified directly, the same way
-    // the bug itself was found: walked Range.getClientRects()/
-    // elementFromPoint() across the full height of multiple real
-    // chapters, across multiple real books (including one much larger
-    // than this one), through repeated virtual-page navigation,
-    // font-size changes, and container resizes - zero paint/hit-test
-    // failures anywhere, at any depth. This is a well-supported,
-    // documented epub.js flow (not an undocumented internal hack),
-    // deliberately NOT combined with epub.js's own paginated-vertical
-    // internal mode (isPaginated + axis:'vertical' does exist in the
-    // vendored source, but is not reachable through any public
-    // configuration option - only by mutating manager internals
-    // directly, which is exactly the kind of unsupported hack this
-    // phase's fix is trying to get away from).
-    //
-    // A much earlier version of this comment claimed 'scrolled-doc'
-    // "never resolves display()" in this reader's actual layout. That
-    // was re-tested directly against this exact canvasWrap/CSS this
-    // phase, including while canvasWrap starts hidden and the PDF
-    // canvas is display:none (the exact circumstances Phase 9C.10's own
-    // fix above was about) - display() resolves correctly and
-    // reliably. Whatever caused that original observation, it isn't
-    // reproducible now; if it resurfaces, it needs its own root-cause
-    // investigation rather than reverting to the multi-column flow this
-    // phase just proved is unsafe for production.
-    //
-    // "Pages" are now an application-level concept the paginated flow
-    // used to provide for free - epubAdvancePage() below (used by both
-    // the toolbar buttons and arrow-key navigation) turns a Next/Prev
-    // press into "scroll the chapter by one viewport, or cross into the
-    // next/previous chapter at a boundary" using epub.js's own public
-    // manager.scrollBy()/next()/prev() APIs - never a raw DOM/scroll
-    // hack. Progress/percentage/TOC-highlighting need no changes at
-    // all: epub.js's 'relocated' event (handleEpubRelocated, wired
-    // below) fires correctly off BOTH this app-level page-turn AND any
-    // organic mouse-wheel/touch scroll the customer does directly on
-    // the chapter (confirmed live) - this reader is not turning that
-    // off, since free scrolling is a genuine improvement over the old
-    // paginated flow's fixed page boundaries, not a regression.
-    epubRendition = epubBook.renderTo(canvasWrap, { width: '100%', height: '100%', flow: 'scrolled-doc' });
-    epubRendition.on('relocated', handleEpubRelocated);
-    epubRendition.on('rendered', cleanupDuplicateEpubContainers);
-    // Mobile reader fix — a real stylesheet injected into every rendered
-    // chapter via epub.js's own theming API (Rendition.themes.default()),
-    // not a page-level CSS hack: the EPUB's own content must never be
-    // able to force horizontal overflow regardless of how a given book
-    // was authored (an oversized image, a wide table, an un-breakable
-    // long word/URL). Scoped entirely to the chapter document epub.js
-    // controls - never touches this app's own DOM/CSS.
-    epubRendition.themes.default({
-      // Structural safety rules — unrelated to the flow/architecture
-      // decision above (these apply identically whether the chapter is
-      // laid out in columns or, as now, plain vertical flow): the
-      // book's own content must never be able to force horizontal
-      // overflow regardless of how it was authored. No column-gap rule
-      // here any more - that was a fix for a CSS-multicolumn pagination
-      // math bug (epub.js's paginated Layout.calculate() under-counting
-      // column-gap in its Next()/Prev() scroll distance) that doesn't
-      // exist for 'scrolled-doc' flow, which uses no CSS columns at
-      // all.
-      'html, body': { 'max-width': '100%', 'overflow-x': 'hidden', 'box-sizing': 'border-box' },
-      'img, svg, video': { 'max-width': '100%', height: 'auto' },
-      table: { 'max-width': '100%', display: 'block', 'overflow-x': 'auto' },
-      // Targeted at the actual block content the book's text lives in
-      // (per the brief's own list: headings, paragraphs, lists, quotes)
-      // rather than a blanket `*` — a universal max-width/box-sizing
-      // override risks distorting an EPUB's own inline/table-based
-      // layout choices, which this fix has no reason to touch.
-      'p, div, section, article, h1, h2, h3, h4, h5, h6, li, blockquote, pre': {
-        'max-width': '100%',
-        'overflow-wrap': 'break-word',
-        'word-wrap': 'break-word',
-      },
-    });
-    // White-flash/readability fix — registers the two named themes
-    // from EPUB_READING_THEMES (composed together with the safety
-    // rules above, not replacing them — epub.js applies every
-    // registered theme matching either 'default' or the current
-    // selection to each rendered chapter) and selects the one
-    // matching the site's current dark/light mode. The observer keeps
-    // that selection correct if the customer toggles the site's own
-    // theme while a chapter is already open — disconnected on
-    // pagehide alongside this file's other unload cleanup, since
-    // nothing after that point can still call applyEpubReadingTheme().
-    epubRendition.themes.register(EPUB_READING_THEMES);
-    applyEpubReadingTheme();
-    const epubThemeObserver = new MutationObserver(applyEpubReadingTheme);
-    epubThemeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    window.addEventListener('pagehide', () => epubThemeObserver.disconnect());
 
     epubBook.loaded.navigation
       .then((nav) => {
         tocListEl.innerHTML = '';
         renderTocItems(nav.toc, tocListEl);
+        nameEpubChapters(nav.toc);
       })
       .catch(() => {
-        // non-fatal - TOC just stays empty; chapter prev/next still works
+        // No usable table of contents: the drawer stays empty, reading is unaffected.
       });
 
     const savedCfi = await loadEpubProgress(reference, asset.assetId);
-    // A bookmark deep-link (see getQueryParams()'s own comment) takes
-    // priority over the saved reading position, same as the PDF path
-    // above.
     const displayTarget = jumpCfi || savedCfi;
+    let openedAtTarget = Boolean(displayTarget);
     try {
-      if (displayTarget) {
-        await epubRendition.display(displayTarget);
-        resumeBannerTextEl.textContent = jumpCfi ? 'Jumped to your bookmark.' : 'Resumed from where you left off.';
-        resumeBannerEl.hidden = false;
-        if (!jumpCfi && window.RobayerAnalytics) window.RobayerAnalytics.trackLibraryEvent('library-resume-shown', currentProductSlug);
-        resumeRestartBtn.addEventListener('click', () => {
-          resumeBannerEl.hidden = true;
-          if (!jumpCfi && window.RobayerAnalytics) window.RobayerAnalytics.trackLibraryEvent('library-resume-restarted', currentProductSlug);
-          queueEpubOperation(() => epubRendition.display());
-        });
-      } else {
-        await epubRendition.display();
-      }
+      await startEpubRendition(displayTarget || undefined);
     } catch {
-      // Phase 9C.5 — an invalid/stale saved CFI (e.g. the file changed
-      // since it was saved) must never crash the reader; fall back to
-      // the beginning exactly like a first-time open, and clear the
-      // now-untrustworthy saved position rather than trying it again
-      // next time. A bookmark's own cfi failing is a stale BOOKMARK, not
-      // corrupted saved progress - never clear real reading progress
-      // over that.
+      // A saved place from an older version of the file may no longer exist.
+      openedAtTarget = false;
       if (!jumpCfi) clearEpubProgress(asset.assetId);
       try {
-        await epubRendition.display();
+        await startEpubRendition();
       } catch {
-        removeLoadingNotice();
         showError('This file could not be displayed. Please try again, or download it instead from My Library.');
         return;
       }
     }
 
-    removeLoadingNotice();
-    // Blank-canvas root-cause fix — controls are wired only once the
-    // FIRST display() above has genuinely resolved, not before: with
-    // the toolbar visible (and interactive) from the moment the
-    // "Loading your book…" notice appears, a customer tapping
-    // Next/Zoom during that async window used to be able to fire
-    // straight into a rendition that hadn't finished its first
-    // display() yet - exactly the kind of overlapping-operation race
-    // this whole fix is about closing. Wiring the controls here instead
-    // means every click these listeners can possibly produce is
-    // already safely behind this point.
     wireEpubControls();
-    wireEpubDrawers();
-    // Mobile reader fix — a one-time safety-net resize/relayout once
-    // the reader is actually done loading. `renderTo(canvasWrap,
-    // {width:'100%', height:'100%'})` measures the container at the
-    // moment it's called, which is before the "Loading your book…"
-    // notice above is removed and before the resume banner/toolbar have
-    // necessarily finished their own layout - on a phone, where every
-    // pixel of width is already tight, a stale measurement from
-    // mid-load is exactly the kind of thing that produces
-    // "desktop-style dimensions" on first open. Routed through
-    // queueEpubResize() like every other epub.js-mutating call now
-    // (see that function's own comment) rather than calling
-    // epubRendition.resize() directly.
-    queueEpubResize();
+    wireDrawers(runEpubSearch);
+    room.ready();
     ensureEpubLocationsGenerated();
+
+    if (openedAtTarget) {
+      if (!jumpCfi && window.RobayerAnalytics) window.RobayerAnalytics.trackLibraryEvent('library-resume-shown', currentProductSlug);
+      announcePosition(jumpCfi ? 'Opened at your bookmark.' : 'Welcome back. This is where you stopped.', () => {
+        if (!jumpCfi && window.RobayerAnalytics) window.RobayerAnalytics.trackLibraryEvent('library-resume-restarted', currentProductSlug);
+        queueEpubOperation(() => epubRendition.display());
+      });
+    }
+  }
+
+  /**
+   * Lays the book out as pages to turn, or as one long scroll per chapter.
+   * Called again when the reader switches between the two or changes the
+   * margins, because epub.js fixes both when a rendition is created.
+   */
+  async function startEpubRendition(target) {
+    if (epubRendition) epubRendition.destroy();
+    const paged = room.prefs.flow === 'paged';
+    epubRendition = epubBook.renderTo(canvasWrap, {
+      width: '100%',
+      height: '100%',
+      flow: paged ? 'paginated' : 'scrolled-doc',
+      spread: paged ? 'auto' : 'none',
+      minSpreadWidth: EPUB_TWO_PAGE_WIDTH,
+      gap: EPUB_MARGINS[room.prefs.margin],
+    });
+    epubRendition.on('relocated', handleEpubRelocated);
+    epubRendition.on('rendered', cleanupDuplicateEpubContainers);
+    epubRendition.hooks.content.register(prepareEpubPage);
+    await epubRendition.display(target);
+    canvasWrap.querySelectorAll('iframe').forEach((frame) => { frame.title = 'Book page'; });
+
+    room.attach({
+      kind: 'epub',
+      layer: paged,
+      next: () => stepEpub(1),
+      prev: () => stepEpub(-1),
+      seek: (fraction) => {
+        if (!epubLocationsGenerated) return;
+        queueEpubOperation(() => epubRendition.display(epubBook.locations.cfiFromPercentage(Math.min(fraction, 0.9999))));
+      },
+      describe: (fraction) => `${Math.round(fraction * 100)}%`,
+      hit: epubHit,
+      scrollerAt: (x, y) => {
+        const el = epubElementAt(x, y);
+        const table = el && el.closest('[data-rr-wide]');
+        return table && table.scrollWidth > table.clientWidth + 2 ? table : null;
+      },
+    });
+    if (!paged && epubRendition.manager && epubRendition.manager.container) room.followScroll(epubRendition.manager.container);
+  }
+
+  function stepEpub(direction) {
+    const at = epubRendition.location;
+    const stuck = at && (direction > 0 ? at.atEnd : at.atStart);
+    if (stuck && (room.prefs.flow === 'paged' || direction < 0 || epubScrolledToEnd())) {
+      if (direction > 0) announceEnd();
+      return false;
+    }
+    const before = epubViewMark();
+    return queueEpubOperation(() => {
+      if (room.prefs.flow === 'scroll') return epubAdvancePage(direction);
+      return direction > 0 ? epubRendition.next() : epubRendition.prev();
+    }).then(() => {
+      // epub.js does not always report the last page as the end, so "nothing
+      // moved" is the dependable sign that there is nowhere further to go.
+      const after = epubViewMark();
+      if (after.frame !== before.frame || after.left !== before.left || after.top !== before.top) return true;
+      const last = epubRendition.location && epubRendition.location.start.index >= epubBook.spine.spineItems.length - 1;
+      if (direction > 0 && last) announceEnd();
+      return false;
+    });
+  }
+
+  /**
+   * Safety net for side-by-side pages. An earlier version of this reader was
+   * moved off them because, in that layout, pages beyond the first could be
+   * laid out yet never drawn. That does not happen with the current layout
+   * (every page of every book was checked), but browsers differ, and a blank
+   * page is the worst thing a reader can show. So after each move the words
+   * that belong on the page are checked to be really there, and if they are
+   * not, twice in a row, this device is moved to the scrolling layout.
+   */
+  let epubPaintTimer = null;
+  function checkEpubPagePainted() {
+    clearTimeout(epubPaintTimer);
+    if (room.prefs.flow !== 'paged') return;
+    const look = (again) => {
+      if (room.prefs.flow !== 'paged' || epubBusy || epubPageIsPainted()) return;
+      if (again) {
+        epubPaintTimer = setTimeout(() => look(false), EPUB_PAINT_RECHECK_MS);
+        return;
+      }
+      console.error('[library-reader] page text was laid out but not drawn; using the scrolling layout');
+      room.setPref('flow', 'scroll');
+      room.toast('Changed to scrolling, so every page shows properly on this phone.');
+    };
+    epubPaintTimer = setTimeout(() => look(true), EPUB_PAINT_CHECK_MS);
+  }
+
+  /* True when some of the words placed on the visible page can be found there, or the page has none (a picture). */
+  function epubPageIsPainted() {
+    const area = canvasWrap.getBoundingClientRect();
+    let expected = false;
+    for (const frame of canvasWrap.querySelectorAll('iframe')) {
+      const doc = frame.contentDocument;
+      if (!doc || !doc.body) continue;
+      const box = frame.getBoundingClientRect();
+      const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+      const range = doc.createRange();
+      while (walker.nextNode()) {
+        if (!walker.currentNode.textContent.trim()) continue;
+        range.selectNodeContents(walker.currentNode);
+        for (const rect of range.getClientRects()) {
+          const x = rect.left + rect.width / 2;
+          const y = rect.top + rect.height / 2;
+          if (rect.width < 2 || x + box.left < area.left || x + box.left > area.right || y + box.top < area.top || y + box.top > area.bottom) continue;
+          expected = true;
+          const el = doc.elementFromPoint(x, y);
+          if (el && (el === walker.currentNode.parentElement || (el !== doc.body && el !== doc.documentElement))) return true;
+        }
+      }
+    }
+    return !expected;
+  }
+
+  function epubViewMark() {
+    const container = epubRendition.manager && epubRendition.manager.container;
+    return { frame: canvasWrap.querySelector('iframe'), left: container ? container.scrollLeft : 0, top: container ? container.scrollTop : 0 };
+  }
+
+  function epubScrolledToEnd() {
+    const container = epubRendition.manager && epubRendition.manager.container;
+    return Boolean(container) && container.scrollTop + container.clientHeight >= container.scrollHeight - 1;
+  }
+
+  /* What is under a finger. The tap itself lands on a clear layer above the
+     book's frame, so the point is looked up inside the frame instead. */
+  function epubElementAt(x, y) {
+    for (const frame of canvasWrap.querySelectorAll('iframe')) {
+      const box = frame.getBoundingClientRect();
+      if (x < box.left || x > box.right || y < box.top || y > box.bottom || !frame.contentDocument) continue;
+      return frame.contentDocument.elementFromPoint(x - box.left, y - box.top);
+    }
+    return null;
+  }
+
+  function epubHit(x, y) {
+    const el = epubElementAt(x, y);
+    if (!el || !el.closest) return null;
+    const link = el.closest('a[href]');
+    if (link) {
+      return {
+        link: () => {
+          // epub.js gives in-book links a handler; anything else goes to a new tab.
+          if (typeof link.onclick === 'function') link.onclick(new Event('click'));
+          else if (/^(https?|mailto):/i.test(link.href)) window.open(link.href, '_blank', 'noopener');
+        },
+      };
+    }
+    const at = epubRendition.location;
+    if (el.tagName === 'IMG' && el.clientWidth > 140 && at && at.start.index > 0) return { image: { src: el.src, alt: el.alt } };
+    return null;
+  }
+
+  /* Applies an "Aa" change without losing the reader's place. */
+  function onPreferenceChanged(name) {
+    const controlledFrame = controlledEpubIframe();
+    if (controlledFrame) applyControlledEpubTheme(controlledFrame);
+    if (!epubBook || !epubRendition) return;
+    if (name === 'theme') {
+      epubRendition.getContents().forEach((contents) => writeEpubPageCss(contents.document));
+      return;
+    }
+    const at = epubRendition.location;
+    const cfi = (at && at.start && at.start.cfi) || lastKnownGoodCfi || undefined;
+    queueEpubOperation(() => startEpubRendition(cfi));
+  }
+
+  /* Chapter names for the lines around the page. Front matter without its own
+     contents entry keeps the name of whatever came before it. */
+  let epubChapterNames = [];
+  function nameEpubChapters(toc) {
+    const byFile = new Map();
+    const collect = (items) => items.forEach((item) => {
+      const file = (item.href || '').split('#')[0];
+      if (file && !byFile.has(file)) byFile.set(file, item.label.trim());
+      if (item.subitems) collect(item.subitems);
+    });
+    collect(toc);
+    const contentsFile = epubBook.packaging && epubBook.packaging.navPath;
+    if (contentsFile && !byFile.has(contentsFile)) byFile.set(contentsFile, 'Contents');
+    let name = null;
+    epubChapterNames = epubBook.spine.spineItems.map((item) => {
+      name = byFile.get(item.href) || name;
+      return name;
+    });
+    const at = epubRendition && epubRendition.location;
+    if (at) reportEpubPosition(at);
+  }
+
+  /* locations[] holds one marker every EPUB_LOCATIONS_COUNT characters, so the
+     markers left in this chapter give an honest estimate of the time left. */
+  function epubMinutesLeftInChapter(location) {
+    const markers = epubBook.locations._locations || [];
+    const spineOf = (cfi) => (cfi.match(/^epubcfi\(\/\d+\/(\d+)/) || [])[1];
+    const here = spineOf(location.start.cfi);
+    const from = epubBook.locations.locationFromCfi(location.start.cfi);
+    if (!here || typeof from !== 'number' || from < 0) return null;
+    let left = 0;
+    for (let i = from; i < markers.length && spineOf(markers[i]) === here; i += 1) left += 1;
+    return (left * EPUB_LOCATIONS_COUNT) / READING_CHARS_PER_MINUTE;
+  }
+
+  function reportEpubPosition(location, percent) {
+    const known = epubLocationsGenerated && typeof percent === 'number';
+    room.setStatus({
+      chapter: epubChapterNames[location.start.index] || titleEl.textContent,
+      place: known ? `${percent}%` : '',
+      fraction: known ? percent / 100 : undefined,
+      minutes: epubLocationsGenerated && percent !== 100 ? epubMinutesLeftInChapter(location) : null,
+      minutesIn: 'chapter',
+    });
   }
 
   /**
@@ -1556,75 +1565,37 @@ function initLibraryReader() {
   }
 
   function wireEpubControls() {
-    prevBtn.addEventListener('click', () => queueEpubOperation(() => epubAdvancePage(-1)));
-    nextBtn.addEventListener('click', () => queueEpubOperation(() => epubAdvancePage(1)));
-    zoomOutBtn.setAttribute('aria-label', 'Decrease font size');
-    zoomInBtn.setAttribute('aria-label', 'Increase font size');
-    zoomOutBtn.addEventListener('click', () => setEpubFontSize(epubFontIndex - 1));
-    zoomInBtn.addEventListener('click', () => setEpubFontSize(epubFontIndex + 1));
+    wireTurnButtons();
+    paintEpubSize();
+    zoomOutBtn.addEventListener('click', () => setEpubFontSize(room.prefs.size - 1));
+    zoomInBtn.addEventListener('click', () => setEpubFontSize(room.prefs.size + 1));
     tocTriggerBtn.hidden = false;
     searchTriggerBtn.hidden = false;
-
-    canvasWrap.addEventListener('keydown', (event) => {
-      if (event.key === 'ArrowRight') queueEpubOperation(() => epubAdvancePage(1));
-      if (event.key === 'ArrowLeft') queueEpubOperation(() => epubAdvancePage(-1));
+    restartBtn.addEventListener('click', () => {
+      room.closeSheet();
+      queueEpubOperation(() => epubRendition.display());
     });
 
-    // Mirrors flushProgressOnUnload()'s own reasoning above: the
-    // debounced save from the most recent relocation may not have
-    // fired yet by the time the customer navigates away.
     window.addEventListener('pagehide', flushEpubProgressOnUnload);
 
-    // Blank-canvas root-cause fix — the manual, independently-debounced
-    // (150ms) window-resize listener the earlier "mobile reader fix"
-    // phase added here is REMOVED, not kept: confirmed directly in the
-    // vendored epub.js source (js/vendor/epubjs/epub.min.js) that
-    // DefaultViewManager already installs its OWN automatic,
-    // internally-debounced (50ms) `window.resize` listener whenever the
-    // rendition isn't given fixed numeric width/height - which is
-    // exactly this reader's own configuration (renderTo(canvasWrap,
-    // {width:'100%', height:'100%'})). Keeping both meant every single
-    // window resize (including an orientation change, which epub.js's
-    // Stage also already listens for on its own) fired TWO independent,
-    // differently-timed clear()+relayout cycles against the same
-    // rendition - each capable of clearing the view the other was still
-    // mid-render into. This was never "the resize fix is wrong to
-    // exist"; it's that this file was redundantly re-implementing a
-    // mechanism epub.js's own lifecycle already provides, and the
-    // duplication itself was the race. The one case epub.js's own
-    // listener CANNOT cover - a font-size change, which fires no window
-    // 'resize' event at all - still gets its own, now-queued resize
-    // call; see setEpubFontSize()'s own comment.
     if (epubRenderRetryBtn) {
       epubRenderRetryBtn.addEventListener('click', () => {
         queueEpubOperation(() => epubRendition.display(lastKnownGoodCfi || undefined));
       });
     }
 
-    // Phase J.2.1 — the EPUB counterpart of wireControls()'s own
-    // `library-ai-panel:go-to-page` listener (below, PDF-only). Reads
-    // `cfi` instead of `pageNumber` from the same event, and navigates
-    // with the exact same epubRendition.display() call already used for
-    // TOC entries, search results, and bookmark jumps in this file — no
-    // new navigation mechanism, no new trust boundary. `cfi` only ever
-    // comes from this resource's own already-entitled AI response (see
-    // answerService.ts's documentId scoping), never from anything
-    // user-suppliable, so this can never navigate outside the book
-    // that's actually loaded in this epubRendition.
+    // EPUB citations carry a real cfi (see backend/services/libraryKnowledge/epubExtractor.ts);
+    // the PDF side listens for the same event with a page number.
     document.addEventListener('library-ai-panel:go-to-page', (event) => {
       if (event.detail.cfi) queueEpubOperation(() => epubRendition.display(event.detail.cfi));
     });
 
     wireBookmarkControls(
       () => {
-        const loc = epubRendition && epubRendition.currentLocation();
-        const cfi = loc && loc.start && loc.start.cfi;
+        const at = epubRendition && epubRendition.location;
+        const cfi = at && at.start && at.start.cfi;
         if (!cfi) return null;
-        // A real, currently-highlighted TOC entry's own text - never a
-        // fabricated label; null (rendered as "Saved position" by
-        // loadBookmarksList()) when no TOC entry is active yet.
-        const activeLink = tocListEl.querySelector('.reader-toc__link--active');
-        return { format: 'EPUB', cfi, label: activeLink ? activeLink.textContent.trim() : null };
+        return { format: 'EPUB', cfi, label: epubChapterNames[at.start.index] || null };
       },
       (bookmark) => {
         if (bookmark.cfi) queueEpubOperation(() => epubRendition.display(bookmark.cfi));
@@ -1632,18 +1603,26 @@ function initLibraryReader() {
     );
   }
 
-  function wireEpubDrawers() {
+  function wireTurnButtons() {
+    prevBtn.addEventListener('click', () => room.turn(-1, { keepBars: true }));
+    nextBtn.addEventListener('click', () => room.turn(1, { keepBars: true }));
+  }
+
+  function wireDrawers(search) {
     tocTriggerBtn.addEventListener('click', () => openReaderDrawer(tocPanel));
     tocCloseBtn.addEventListener('click', closeReaderDrawers);
-    searchTriggerBtn.addEventListener('click', () => openReaderDrawer(searchPanel));
+    searchTriggerBtn.addEventListener('click', () => {
+      openReaderDrawer(searchPanel);
+      searchInputEl.focus({ preventScroll: true });
+    });
     searchCloseBtn.addEventListener('click', closeReaderDrawers);
     drawerBackdropEl.addEventListener('click', closeReaderDrawers);
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && (!tocPanel.hidden || !searchPanel.hidden)) closeReaderDrawers();
+      if (event.key === 'Escape' && (!tocPanel.hidden || !searchPanel.hidden || !bookmarksPanel.hidden)) closeReaderDrawers();
     });
     searchFormEl.addEventListener('submit', (event) => {
       event.preventDefault();
-      runEpubSearch(searchInputEl.value);
+      if (search) search(searchInputEl.value);
     });
   }
 
@@ -1701,78 +1680,10 @@ function initLibraryReader() {
     }, 220);
   }
 
-  /**
-   * UI/UX Pro Max mobile toolbar restructuring (blank-canvas fix
-   * phase) — Bookmark-add and Bookmarks-list move into this small
-   * "More actions" popover ONLY at mobile widths (css/components.css's
-   * own media query controls this purely via CSS:
-   * `.reader-toolbar__more-panel` is `display:contents` — plain,
-   * always-visible toolbar content, no popover — above 640px, and only
-   * becomes an actual anchored popover, toggled by this function, at
-   * 640px and below). Real math, not a guess: at 320-430px the toolbar
-   * cannot fit all 7 controls at the required 44×44px touch-target
-   * minimum in one row no matter how they're arranged — the nav group
-   * (Prev/indicator/Next) alone already consumes roughly half of a
-   * 320px-wide toolbar's available content width. Moving the two least
-   * time-pressured actions (adding/viewing a bookmark is never a
-   * per-page-turn action, unlike Next/Prev/zoom/TOC/search/Ask Robayer
-   * AI) out of the always-visible row is what lets the primary row
-   * genuinely fit in one line at realistic phone widths. Called once
-   * from wireBookmarkControls() — shared by both the PDF and EPUB
-   * paths, since bookmarks (and so this menu) work identically for
-   * both formats.
-   */
-  function wireMoreMenu() {
-    if (!moreMenuTriggerBtn || !moreMenuPanel || moreMenuTriggerBtn.hasAttribute('data-bound')) return;
-    moreMenuTriggerBtn.setAttribute('data-bound', 'true');
-    moreMenuTriggerBtn.hidden = false;
 
-    function closeMoreMenu() {
-      moreMenuPanel.classList.remove('reader-toolbar__more-panel--open');
-      moreMenuTriggerBtn.setAttribute('aria-expanded', 'false');
-    }
-    moreMenuTriggerBtn.addEventListener('click', (event) => {
-      event.stopPropagation();
-      const isOpen = moreMenuPanel.classList.contains('reader-toolbar__more-panel--open');
-      if (isOpen) {
-        closeMoreMenu();
-        return;
-      }
-      moreMenuPanel.classList.add('reader-toolbar__more-panel--open');
-      moreMenuTriggerBtn.setAttribute('aria-expanded', 'true');
-    });
-    document.addEventListener('click', (event) => {
-      if (!moreMenuPanel.contains(event.target) && event.target !== moreMenuTriggerBtn) closeMoreMenu();
-    });
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') closeMoreMenu();
-    });
-    // The menu's own items (bookmarkAddBtn/bookmarksTriggerBtn) have
-    // their real click handlers registered by this function's caller
-    // (wireBookmarkControls) — this only closes the popover once one of
-    // them has actually been activated, since those handlers have no
-    // reason to know this popover exists.
-    moreMenuPanel.addEventListener('click', (event) => {
-      if (event.target.closest('button')) closeMoreMenu();
-    });
-  }
-
-  /**
-   * Digital Library 2.0 (Bookmarks) — the one piece of reader chrome
-   * genuinely shared, unmodified, between the PDF and EPUB paths (a
-   * bookmark is just "a position + an optional real label"; only how
-   * that position is read/navigated-to differs). `getPosition` returns
-   * the current {format, pageNumber} or {format, cfi} plus a real,
-   * non-fabricated label (PDF: "Page N"; EPUB: the currently-highlighted
-   * TOC entry's own text, or null when none is active — never invented).
-   * `goTo(bookmark)` performs the actual jump for whichever format is
-   * live. Called once from each of wireControls() (PDF) and
-   * wireEpubControls() (EPUB), never both in the same page load.
-   */
   function wireBookmarkControls(getPosition, goTo) {
     bookmarkAddBtn.hidden = false;
     bookmarksTriggerBtn.hidden = false;
-    wireMoreMenu();
 
     bookmarkAddBtn.addEventListener('click', async () => {
       const position = getPosition();
@@ -1784,14 +1695,12 @@ function initLibraryReader() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ assetId: currentAssetId, ...position }),
         });
-        const original = bookmarkAddBtn.textContent;
-        bookmarkAddBtn.textContent = '✓';
-        setTimeout(() => {
-          bookmarkAddBtn.textContent = original;
-        }, 1200);
+        bookmarkAddBtn.classList.add('rr-icon--saved');
+        setTimeout(() => bookmarkAddBtn.classList.remove('rr-icon--saved'), 2400);
+        room.toast('Bookmark saved.');
         if (window.RobayerAnalytics) window.RobayerAnalytics.trackLibraryEvent('library-bookmark-added', currentProductSlug);
       } catch {
-        // Silent by design, matching writeProgress()'s own header comment - a failed save must never interrupt reading.
+        room.toast('The bookmark was not saved. Please try again.');
       } finally {
         bookmarkAddBtn.disabled = false;
       }
@@ -1947,6 +1856,7 @@ function initLibraryReader() {
 
   /** Phase 9C.5 — fires on every chapter/page change; drives the progress indicator, TOC highlight, and debounced resume save all from the one epub.js event, rather than polling. */
   function handleEpubRelocated(location) {
+    checkEpubPagePainted();
     const cfi = location && location.start && location.start.cfi;
     if (!cfi) return;
     lastKnownGoodCfi = cfi;
@@ -1960,7 +1870,7 @@ function initLibraryReader() {
     // operation never finished even after a LATER call has already
     // succeeded and genuinely relocated - trust this actual lifecycle
     // signal over that bookkeeping).
-    canvasWrap.classList.remove('reader-canvas-wrap--busy');
+    canvasWrap.classList.remove('reader-canvas-wrap--slow');
     let roundedPct = null;
     if (epubLocationsGenerated) {
       const pct = epubBook.locations.percentageFromCfi(cfi);
@@ -1979,12 +1889,7 @@ function initLibraryReader() {
     // the same position - the exact cause of a finished EPUB getting
     // stuck at 99% and never reaching the library's Completed status.
     if (location.atEnd) roundedPct = 100;
-    if (roundedPct !== null) {
-      pageIndicatorEl.textContent = `${roundedPct}%`;
-      progressFillEl.style.width = `${roundedPct}%`;
-    } else {
-      pageIndicatorEl.textContent = 'Reading…';
-    }
+    reportEpubPosition(location, roundedPct);
     if (location.start.href) {
       highlightActiveTocEntry(location.start.href);
       // Digital Library 2.0 Phase H — the one new event this phase adds
@@ -2003,44 +1908,54 @@ function initLibraryReader() {
     scheduleEpubProgressSave(cfi, location.atEnd ? 100 : undefined);
   }
 
-  /** Phase 9C.5 — generated once per session, not on every relocation (a full-book scan is real work); re-derives the percentage for the current position once it's ready, since the first few relocations before this resolves can only show "Reading…". */
+  /* Measuring the whole book takes a few seconds on a phone, so the result is
+     kept on the device. The file's size is part of the key: a corrected
+     edition of the book is measured afresh. */
   function ensureEpubLocationsGenerated() {
     if (epubLocationsGenerated || !epubBook) return;
+    const key = `robayer_epub_measure_${currentAssetId}_${epubFileBytes}`;
+    const done = () => {
+      epubLocationsGenerated = true;
+      const loc = epubRendition.currentLocation();
+      if (loc && loc.start && loc.start.cfi) handleEpubRelocated(loc);
+    };
+    try {
+      const saved = localStorage.getItem(key);
+      if (saved) {
+        epubBook.locations.load(saved);
+        if (epubBook.locations.length() > 0) {
+          done();
+          return;
+        }
+      }
+    } catch {
+      // Unreadable copy: measure again below.
+    }
     epubBook.locations
       .generate(EPUB_LOCATIONS_COUNT)
       .then(() => {
-        epubLocationsGenerated = true;
-        const loc = epubRendition.currentLocation();
-        if (loc && loc.start && loc.start.cfi) handleEpubRelocated(loc);
+        try {
+          localStorage.setItem(key, epubBook.locations.save());
+        } catch {
+          // Storage full or blocked: it is simply measured again next time.
+        }
+        done();
       })
       .catch(() => {
-        // non-fatal - percentage just won't display; CFI-based resume is unaffected
+        // The percentage and slider stay hidden; reading is unaffected.
       });
   }
 
   function setEpubFontSize(index) {
-    epubFontIndex = Math.min(EPUB_FONT_SIZE_STEPS.length - 1, Math.max(0, index));
-    epubRendition.themes.fontSize(`${EPUB_FONT_SIZE_STEPS[epubFontIndex]}%`);
-    // Mobile reader fix — this was the actual root cause of "Font +"
-    // appearing to zoom the whole page instead of just the text.
-    // themes.fontSize() only changes the CSS font-size inside the
-    // chapter iframe; it does NOT re-run epub.js's own paginated-layout
-    // measurement, which computed its column/page width once, against
-    // whatever the container's size happened to be at that moment.
-    // After a font-size change, that stale width no longer matches how
-    // much text now fits per "page," and on a narrow mobile viewport
-    // the mismatch surfaces as content wider than the screen rather
-    // than the harmless letterboxing it'd be on a wide desktop window.
-    // epubRendition.resize() with no arguments re-measures the current
-    // container and re-lays-out against it — the real fix, not a CSS
-    // workaround. Routed through queueEpubResize() (see that function's
-    // own comment) rather than called directly, both so it can never
-    // overlap an in-flight next()/prev()/display(), and so the current
-    // reading position is explicitly preserved across the reflow via
-    // epub.js's own native resize(width,height,cfi) parameter, instead
-    // of a font-size change silently throwing the customer back to the
-    // top of the chapter.
-    queueEpubResize();
+    room.setPref('size', Math.min(EPUB_FONT_SIZE_STEPS.length - 1, Math.max(0, index)));
+    paintEpubSize();
+  }
+
+  function paintEpubSize() {
+    const index = Math.min(EPUB_FONT_SIZE_STEPS.length - 1, room.prefs.size);
+    sizeLabelEl.textContent = `Size ${index + 1} of ${EPUB_FONT_SIZE_STEPS.length}`;
+    zoomOutBtn.disabled = index <= 0;
+    zoomInBtn.disabled = index >= EPUB_FONT_SIZE_STEPS.length - 1;
   }
 
   /**
@@ -2076,7 +1991,7 @@ function initLibraryReader() {
    * deriveStatus() (libraryProgressService.ts) then reported as
    * `not_started` regardless of how much of the book had actually been
    * read. Passing the real, already-computed chapter-index percentage
-   * (see renderControlledEpubChapter()'s own progressFillEl update) lets
+   * (see renderControlledEpubChapter()'s own setStatus() call) lets
    * the controlled path report a genuine percentage without needing
    * epub.js's locations index at all; omitting it (the legacy path)
    * preserves the exact previous computeEpubPercent(cfi) behavior.
@@ -2164,115 +2079,199 @@ function initLibraryReader() {
     }
   }
 
-  /** Phase 9C.5 — one full-book scan per search submission (not per keystroke - there is no live-search here, so no separate debounce is needed), reusing epub.js's own Section.find(); never exposes iframe DOM to the parent beyond the {cfi, excerpt} pairs epub.js itself returns. */
   async function runEpubSearch(query) {
     const trimmed = query.trim();
-    if (epubSearching || !trimmed || !epubBook) return;
-    epubSearching = true;
+    if (searching || !trimmed || !epubBook) return;
+    searching = true;
     searchStatusEl.textContent = 'Searching…';
     searchResultsEl.innerHTML = '';
     const results = [];
     try {
       for (const item of epubBook.spine.spineItems) {
         await item.load(epubBook.load.bind(epubBook));
-        const matches = item.find(trimmed);
-        matches.forEach((match) => results.push(match));
+        item.find(trimmed).forEach((match) => {
+          results.push({
+            where: epubChapterNames[item.index] || '',
+            excerpt: match.excerpt,
+            open: () => queueEpubOperation(() => epubRendition.display(match.cfi)),
+          });
+        });
         item.unload();
       }
     } catch {
-      // non-fatal - render whatever was found before the failure
+      // Partial results are still worth showing.
     }
-    epubSearching = false;
-    renderEpubSearchResults(results, trimmed);
+    searching = false;
+    renderSearchResults(results, trimmed);
   }
 
-  function renderEpubSearchResults(results, query) {
+  /* Page text is read once per visit; the first search of a long PDF takes a
+     moment, later ones are immediate. */
+  const pdfPageText = new Map();
+  async function runPdfSearch(query) {
+    const trimmed = query.trim();
+    if (searching || !trimmed || !pdfDoc) return;
+    searching = true;
+    searchStatusEl.textContent = 'Searching…';
+    searchResultsEl.innerHTML = '';
+    const results = [];
+    const needle = trimmed.toLowerCase();
+    try {
+      for (let page = 1; page <= pdfDoc.numPages && results.length < 200; page += 1) {
+        if (!pdfPageText.has(page)) {
+          const content = await (await pdfDoc.getPage(page)).getTextContent();
+          pdfPageText.set(page, content.items.map((item) => item.str + (item.hasEOL ? ' ' : '')).join('').replace(/\s+/g, ' '));
+        }
+        const text = pdfPageText.get(page);
+        const at = text.toLowerCase().indexOf(needle);
+        if (at === -1) continue;
+        const from = Math.max(0, at - 60);
+        const to = Math.min(text.length, at + needle.length + 80);
+        results.push({
+          where: `Page ${page}`,
+          excerpt: `${from > 0 ? '…' : ''}${text.slice(from, to).trim()}${to < text.length ? '…' : ''}`,
+          open: () => goToPage(page),
+        });
+      }
+    } catch {
+      // Partial results are still worth showing.
+    }
+    searching = false;
+    renderSearchResults(results, trimmed);
+  }
+
+  function renderSearchResults(results, query) {
     searchResultsEl.innerHTML = '';
     if (!results.length) {
-      searchStatusEl.textContent = `No matches for "${query}".`;
+      searchStatusEl.textContent = `Nothing found for "${query}".`;
       return;
     }
-    searchStatusEl.textContent = `${results.length} match${results.length === 1 ? '' : 'es'} found.`;
+    searchStatusEl.textContent = `Found in ${results.length} ${results.length === 1 ? 'place' : 'places'}.`;
     results.forEach((result) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'reader-search-result';
-      btn.textContent = result.excerpt;
+      if (result.where) {
+        const where = document.createElement('strong');
+        where.className = 'rr-found__where';
+        where.textContent = result.where;
+        btn.appendChild(where);
+      }
+      btn.appendChild(document.createTextNode(result.excerpt));
       btn.addEventListener('click', () => {
         closeReaderDrawers();
-        queueEpubOperation(() => epubRendition.display(result.cfi));
+        result.open();
       });
       searchResultsEl.appendChild(btn);
     });
   }
 
   function wireControls() {
-    prevBtn.addEventListener('click', () => goToPage(currentPage - 1));
-    nextBtn.addEventListener('click', () => goToPage(currentPage + 1));
-    // Phase 9A — guarded on `scale !== null`: wireControls() runs
-    // fractionally before the first renderPage() call resolves and
-    // sets an initial fit-to-width scale (see that call site below), a
-    // pre-existing ordering this file already had; a click in that
-    // narrow window now no-ops instead of computing off a null scale.
-    zoomInBtn.addEventListener('click', () => { if (scale !== null) setScale(scale + SCALE_STEP); });
-    zoomOutBtn.addEventListener('click', () => { if (scale !== null) setScale(scale - SCALE_STEP); });
-
-    canvasWrap.addEventListener('keydown', (event) => {
-      if (event.key === 'ArrowRight') goToPage(currentPage + 1);
-      if (event.key === 'ArrowLeft') goToPage(currentPage - 1);
+    wireTurnButtons();
+    zoomInBtn.addEventListener('click', () => { if (scale !== null) setScale(scale + lastFitScale * 0.25); });
+    zoomOutBtn.addEventListener('click', () => { if (scale !== null) setScale(scale - lastFitScale * 0.25); });
+    restartBtn.addEventListener('click', () => {
+      room.closeSheet();
+      goToPage(1);
     });
 
-    // Digital Library Phase 7C — a citation in the AI panel is a real,
-    // substantiated page reference (see answerService.ts's own
-    // grounding guarantee); clicking one should genuinely take the
-    // reader there, not just claim to.
+    // Citations in the AI Reading Assistant jump here without either file
+    // needing to know how the other works.
     document.addEventListener('library-ai-panel:go-to-page', (event) => goToPage(event.detail.pageNumber));
 
-    // Phase 9A — re-fit to the available width on resize/orientation-
-    // change (e.g. rotating a phone), not just on first load. Debounced
-    // so a window drag re-renders once at the end, not on every
-    // intermediate pixel.
+    // Turning the phone should re-fit the page; an address bar sliding away
+    // (height only) should not undo the reader's zoom.
+    let lastWidth = canvasWrap.clientWidth;
     window.addEventListener('resize', () => {
       if (resizeTimer) clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(refitAndRerender, RESIZE_DEBOUNCE_MS);
+      resizeTimer = setTimeout(() => {
+        if (canvasWrap.clientWidth === lastWidth) return;
+        lastWidth = canvasWrap.clientWidth;
+        refitAndRerender();
+      }, RESIZE_DEBOUNCE_MS);
     });
 
     wireBookmarkControls(
       () => ({ format: 'PDF', pageNumber: currentPage, label: `Page ${currentPage}` }),
       (bookmark) => goToPage(bookmark.pageNumber)
     );
+    wireDrawers(pdfDoc.controlled ? null : runPdfSearch);
+    searchTriggerBtn.hidden = Boolean(pdfDoc.controlled);
+
+    const step = (direction) => {
+      const target = currentPage + direction;
+      if (target < 1) return false;
+      if (target > pdfDoc.numPages) {
+        announceEnd();
+        return false;
+      }
+      return goToPage(target);
+    };
+    room.attach({
+      kind: 'pdf',
+      next: () => step(1),
+      prev: () => step(-1),
+      seek: (fraction) => goToPage(1 + Math.round(fraction * (pdfDoc.numPages - 1))),
+      describe: (fraction) => `Page ${1 + Math.round(fraction * (pdfDoc.numPages - 1))} of ${pdfDoc.numPages}`,
+      isZoomed,
+      doubleTap: (x, y) => zoomAround(isZoomed() ? lastFitScale : lastFitScale * 2, x, y),
+      pinch: (ratio, finished, x, y) => {
+        if (!finished) {
+          if (x !== undefined) pinchPoint = { x, y };
+          canvas.style.transform = `scale(${Math.min(4, Math.max(0.6, ratio))})`;
+          return;
+        }
+        zoomAround(scale * ratio, pinchPoint.x, pinchPoint.y).then(() => { canvas.style.transform = ''; });
+      },
+    });
+  }
+
+  let pinchPoint = { x: 0, y: 0 };
+  function isZoomed() {
+    return lastFitScale !== null && scale > lastFitScale * 1.02;
+  }
+
+  /* Zooms and keeps the touched spot under the finger. */
+  async function zoomAround(next, x, y) {
+    const before = canvas.getBoundingClientRect();
+    const fx = (x - before.left) / before.width;
+    const fy = (y - before.top) / before.height;
+    await setScale(next);
+    const after = canvas.getBoundingClientRect();
+    canvasWrap.scrollLeft += after.left + fx * after.width - x;
+    canvasWrap.scrollTop += after.top + fy * after.height - y;
   }
 
   async function goToPage(page) {
-    if (!pdfDoc || page < 1 || page > pdfDoc.numPages || rendering) return;
+    if (!pdfDoc || page < 1 || page > pdfDoc.numPages) return false;
+    const turned = page !== currentPage;
     currentPage = page;
     try {
       await renderPage(currentPage);
+      if (turned) canvasWrap.scrollTop = 0;
+      return true;
     } catch (error) {
-      showError(error.message || 'This page could not be loaded. Please try again, or reopen from My Library.');
+      room.toast(error.message || 'This page could not be loaded. Please try again.');
+      return false;
     }
   }
 
-  /**
-   * Phase 9A — the zoom-out floor is `Math.min(MIN_SCALE, lastFitScale)`,
-   * not a bare MIN_SCALE: a real bug found during UX verification. On a
-   * genuinely narrow phone (confirmed at 320-390px against a standard-
-   * width PDF), the fit-to-width scale is already below MIN_SCALE by
-   * design (see computeFitScale()'s own comment) - clamping a manual
-   * zoom-OUT click to the higher, fixed MIN_SCALE floor made the page
-   * jump LARGER on the first zoom-out press, the opposite of what the
-   * button does everywhere else. The floor now always admits at least
-   * the current fit scale, so zoom-out never moves the wrong direction.
-   */
+  /* Never smaller than the whole page, never larger than four times it. */
   async function setScale(next) {
-    const floor = lastFitScale === null ? MIN_SCALE : Math.min(MIN_SCALE, lastFitScale);
-    scale = Math.min(MAX_SCALE, Math.max(floor, next));
-    if (!pdfDoc) return;
+    if (!pdfDoc || lastFitScale === null) return;
+    scale = Math.min(lastFitScale * 4, Math.max(lastFitScale, next));
     try {
       await renderPage(currentPage);
     } catch (error) {
-      showError(error.message || 'This page could not be loaded. Please try again, or reopen from My Library.');
+      room.toast(error.message || 'This page could not be loaded. Please try again.');
     }
+  }
+
+  function paintPdfSize() {
+    sizeLabelEl.textContent = isZoomed() ? `${Math.round((scale / lastFitScale) * 100)}%` : 'Whole page';
+    zoomOutBtn.disabled = !isZoomed();
+    zoomInBtn.disabled = scale >= lastFitScale * 4;
+    canvasWrap.classList.toggle('reader-canvas-wrap--zoomed', isZoomed());
   }
 
   /** Phase 9A — the CSS-pixel width actually available for the page to fill: clientWidth already includes padding, so it's subtracted back out. computeFitScale() divides this into the page's own unscaled width. */
@@ -2282,164 +2281,93 @@ function initLibraryReader() {
     return Math.max(200, canvasWrap.clientWidth - paddingX);
   }
 
-  /**
-   * Phase 9A follow-up — the page's real, embedded body-text size,
-   * read from PDF.js's own text-content metadata rather than guessed
-   * from layout. Deliberately NOT content-bounding-box detection or
-   * any kind of margin-cropping heuristic: those vary page-to-page
-   * (a title page, a page with a pull-quote, a mostly-blank chapter
-   * opener) and would make the page jump between different effective
-   * zoom levels as a customer turns pages, exactly the "unreliable
-   * across books" failure mode worth avoiding - see this file's
-   * accompanying investigation notes. Font size is different: it's
-   * data the PDF already states outright for every run of text, not
-   * something inferred, and a book's body font is consistent enough
-   * page-to-page (confirmed directly against two different real
-   * Library books - a 40-page and a 12-page title, both single-column
-   * body text) that reading it from whichever page establishes the
-   * default scale (page 1, or a resumed page) is representative for
-   * the rest of that reading session.
-   *
-   * Char-count-weighted, not occurrence-weighted: a title page has few
-   * long-run title characters and often more small-print (footer/
-   * disclaimer) characters, so weighting by how much text is actually
-   * set in each size - not how many separate text runs use it - is
-   * what makes this resolve to the real body size even on a cover
-   * (confirmed directly: Treasury Bills Made Simple's own cover page
-   * resolves to its 12pt body size, not its larger title size).
-   *
-   * Non-fatal by design: a page with no extractable text (a scanned
-   * image, for instance) simply returns null and the caller falls back
-   * to plain fit-to-width, same as this file's other silent-fallback
-   * patterns.
-   */
-  async function getDominantFontSizePt(page) {
-    try {
-      const content = await page.getTextContent();
-      const charsBySize = new Map();
-      for (const item of content.items) {
-        if (!item.str || !item.str.trim()) continue;
-        const size = Math.abs(item.transform[3]);
-        if (!size) continue;
-        charsBySize.set(size, (charsBySize.get(size) || 0) + item.str.length);
-      }
-      let bestSize = null;
-      let bestCount = -1;
-      for (const [size, count] of charsBySize) {
-        if (count > bestCount) {
-          bestCount = count;
-          bestSize = size;
-        }
-      }
-      return bestSize;
-    } catch {
-      return null;
-    }
+
+  /* The whole width of the page, capped on a computer so a line of text stays
+     a comfortable length. Small print on a phone is answered by the easy
+     reading edition, double-tap and pinch, never by a page that opens wider
+     than the screen and has to be dragged sideways for every line. */
+  function computeFitScale(unscaledWidth) {
+    lastFitScale = Math.min(getWrapContentWidth(), PDF_MAX_PAGE_WIDTH) / unscaledWidth;
+    return lastFitScale;
   }
 
-  /**
-   * Phase 9A — "fit this page to the available width," replacing the
-   * old fixed DEFAULT_SCALE constant. `unscaledWidth` is the page's own
-   * real width at scale=1 (pdf.js's own unit); dividing the space
-   * actually available by it gives the scale that fills that width
-   * exactly.
-   *
-   * Deliberately clamped only against MAX_SCALE, never MIN_SCALE - a
-   * real bug found during Phase 9 UX verification: MIN_SCALE=0.6
-   * exists to stop a customer from manually zooming a page out to
-   * illegible smallness (setScale() below still enforces it for that),
-   * but reusing it here as a floor on the FIT calculation forced
-   * needless horizontal overflow at the supposedly-"fitted" default on
-   * any viewport narrower than ~415px against a standard-width PDF -
-   * confirmed live at 320/375/390px, three of the most common real
-   * phone widths. "Fits with zero overflow" must always win over an
-   * unrelated manual-zoom floor; getWrapContentWidth()'s own
-   * Math.max(200, ...) is what keeps this from ever going unreasonably
-   * small.
-   *
-   * Phase 9A follow-up — fit-to-width alone is then raised further, if
-   * needed, so the page's own real body font (see
-   * getDominantFontSizePt() above) renders at least MIN_READABLE_FONT_PX
-   * tall - a real gap found after shipping fit-to-width: on a phone,
-   * fitting a full Letter/A4-width document page legibly requires more
-   * zoom than "the whole page fits with no horizontal scroll" allows.
-   * When the two goals conflict, legibility wins and the page becomes
-   * horizontally scrollable instead - the existing overflow/pan support
-   * this file already has, not new behavior.
-   */
-  async function computeFitScale(page, unscaledWidth) {
-    const fit = Math.min(MAX_SCALE, getWrapContentWidth() / unscaledWidth);
-    const dominantFontPt = await getDominantFontSizePt(page);
-    let final = fit;
-    if (dominantFontPt) {
-      const minLegibleScale = MIN_READABLE_FONT_PX / dominantFontPt;
-      final = Math.min(MAX_SCALE, Math.max(fit, minLegibleScale));
-    }
-    lastFitScale = final;
-    return final;
-  }
-
-  /** Phase 9A — resize/orientation-change handler: recomputes the fit-to-width scale for the new available width and re-renders at it, same calculation as the initial load. */
   async function refitAndRerender() {
-    if (!pdfDoc || rendering) return;
+    if (!pdfDoc) return;
     try {
       const page = await pdfDoc.getPage(currentPage);
-      scale = await computeFitScale(page, page.getViewport({ scale: 1 }).width);
+      scale = computeFitScale(page.getViewport({ scale: 1 }).width);
       await renderPage(currentPage);
     } catch (error) {
-      showError(error.message || 'This page could not be loaded. Please try again, or reopen from My Library.');
+      room.toast(error.message || 'This page could not be loaded. Please try again.');
     }
+  }
+
+  /**
+   * Pages are drawn on a spare canvas and then shown in one step, so a turn
+   * never flashes white. The pages either side are drawn ahead of time while
+   * the reader is on this one, which is what makes the next turn instant.
+   */
+  const drawnPages = new Map(); // "page@scale" -> canvas, oldest first
+  let renderTicket = 0;
+
+  async function drawPage(pageNumber, atScale) {
+    const key = `${pageNumber}@${atScale.toFixed(4)}`;
+    if (drawnPages.has(key)) return drawnPages.get(key);
+    const page = await pdfDoc.getPage(pageNumber);
+    const size = page.getViewport({ scale: atScale });
+    // Phones refuse canvases past roughly 16 million pixels, so a deep zoom
+    // gives up a little sharpness instead of going blank.
+    const sharpness = Math.min(window.devicePixelRatio || 1, Math.sqrt(MAX_CANVAS_PIXELS / (size.width * size.height)));
+    const viewport = page.getViewport({ scale: atScale * sharpness });
+    const picture = document.createElement('canvas');
+    picture.width = Math.floor(viewport.width);
+    picture.height = Math.floor(viewport.height);
+    await page.render({ canvasContext: picture.getContext('2d'), viewport }).promise;
+    const drawn = { picture, width: size.width, height: size.height };
+    drawnPages.set(key, drawn);
+    while (drawnPages.size > MAX_DRAWN_PAGES) {
+      const [oldest, old] = drawnPages.entries().next().value;
+      old.picture.width = 0; // hands the memory back at once on iOS
+      drawnPages.delete(oldest);
+    }
+    return drawn;
   }
 
   async function renderPage(pageNumber) {
-    rendering = true;
+    renderTicket += 1;
+    const ticket = renderTicket;
+    if (scale === null) {
+      const page = await pdfDoc.getPage(pageNumber);
+      scale = computeFitScale(page.getViewport({ scale: 1 }).width);
+    }
+    const drawn = await drawPage(pageNumber, scale);
+    if (ticket !== renderTicket) return; // the reader has already moved on
+
+    canvas.width = drawn.picture.width;
+    canvas.height = drawn.picture.height;
+    canvas.style.width = `${drawn.width}px`;
+    canvas.style.height = `${drawn.height}px`;
+    canvas.toggleAttribute('data-cover', pageNumber === 1);
+    canvas.getContext('2d').drawImage(drawn.picture, 0, 0);
+
     prevBtn.disabled = pageNumber <= 1;
     nextBtn.disabled = pageNumber >= pdfDoc.numPages;
+    paintPdfSize();
+    reportPdfPosition(pageNumber);
+    scheduleProgressWrite(pageNumber, pdfDoc.numPages);
+    document.dispatchEvent(new CustomEvent('library-reader:page-changed', { detail: { currentPage: pageNumber, totalPages: pdfDoc.numPages } }));
 
-    // The `rendering` guard above must always clear, even when
-    // pdfDoc.getPage() or the render call itself throws (e.g. the
-    // controlled shim's per-page fetch failing on an expired/revoked
-    // session or a disabled controlled reader - see createControlledPdfDocShim()).
-    // Previously this was a bare assignment on the success path only,
-    // so a mid-session failure left `rendering` stuck true forever -
-    // goToPage()/setScale()/refitAndRerender() all early-return while
-    // it's true, so the reader silently stopped responding to every
-    // further page-turn/zoom/resize with no visible error. The `finally`
-    // guarantees the guard clears either way; callers now catch the
-    // rethrown error and show it.
-    try {
-      const page = await pdfDoc.getPage(pageNumber);
-      if (scale === null) scale = await computeFitScale(page, page.getViewport({ scale: 1 }).width);
-
-      // Phase 9A - two viewports, deliberately: `viewport` is the
-      // logical, CSS-pixel size the canvas is DISPLAYED at
-      // (canvas.style.width/height) - a real change here is what makes
-      // zoom in/out and the fit-to-width default actually change the
-      // visible size, now that components.css's canvas rule no longer
-      // overrides it with `max-width:100%`. `renderViewport`, scaled
-      // additionally by devicePixelRatio, is the higher INTRINSIC pixel
-      // resolution (canvas.width/height) PDF.js actually draws into -
-      // this is what keeps text crisp on Retina/high-DPI screens instead
-      // of the canvas's own pixels being upscaled/blurred by the browser.
-      const dpr = window.devicePixelRatio || 1;
-      const viewport = page.getViewport({ scale });
-      const renderViewport = page.getViewport({ scale: scale * dpr });
-      const context = canvas.getContext('2d');
-      canvas.width = renderViewport.width;
-      canvas.height = renderViewport.height;
-      canvas.style.width = `${viewport.width}px`;
-      canvas.style.height = `${viewport.height}px`;
-
-      await page.render({ canvasContext: context, viewport: renderViewport }).promise;
-
-      pageIndicatorEl.textContent = `Page ${pageNumber} of ${pdfDoc.numPages}`;
-      progressFillEl.style.width = `${Math.round((pageNumber / pdfDoc.numPages) * 100)}%`;
-
-      scheduleProgressWrite(pageNumber, pdfDoc.numPages);
-      document.dispatchEvent(new CustomEvent('library-reader:page-changed', { detail: { currentPage: pageNumber, totalPages: pdfDoc.numPages } }));
-    } finally {
-      rendering = false;
-    }
+    // The controlled reader sends one page per request, so nothing is fetched ahead there.
+    if (pdfDoc.controlled || isZoomed()) return;
+    const ahead = [pageNumber + 1, pageNumber - 1].filter((n) => n >= 1 && n <= pdfDoc.numPages);
+    (async () => {
+      for (const n of ahead) {
+        if (ticket !== renderTicket) return;
+        await drawPage(n, scale);
+      }
+    })().catch(() => {
+      // Drawing ahead is a courtesy; the real turn reports any real problem.
+    });
   }
 
   /**
@@ -2511,6 +2439,8 @@ function initLibraryReader() {
   }
 
   function showError(message) {
+    room.leave();
+    root.hidden = true;
     loadingEl.hidden = true;
     errorEl.hidden = false;
     errorEl.textContent = message || 'Something went wrong. Please refresh and try again.';

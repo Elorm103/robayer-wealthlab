@@ -18,6 +18,11 @@
  * library-reader.drawer-timing.test.js's are - this file's functions
  * are closure-scoped and not exposed for direct unit testing.
  *
+ * Reading room (January 2027): the `rendering` guard is gone. Each draw
+ * takes a ticket and an overtaken draw simply stops, so there is no flag
+ * left to get stuck. A failed turn now shows a message over the page the
+ * customer is on, instead of replacing the whole reader with an error.
+ *
  * Run: node --test tests/frontend/
  */
 const test = require('node:test');
@@ -43,25 +48,24 @@ function fnBody(name) {
   return SOURCE.slice(bodyStart, i + 1);
 }
 
-test('renderPage() clears the `rendering` guard in a finally block, not a bare mid-function assignment - so it clears even when pdfDoc.getPage()/page.render() throws', () => {
+test('renderPage() holds no lock that a failed page could leave closed: it uses a ticket, and an overtaken draw stops', () => {
   const body = fnBody('renderPage');
-  assert.match(body, /finally\s*\{\s*rendering\s*=\s*false;\s*\}/, 'rendering = false must be the last thing that runs, in a finally block, so a thrown error still clears it');
-  // The old bug: a bare `rendering = false;` line outside any
-  // try/finally, reached only on the success path.
-  assert.doesNotMatch(body.replace(/finally\s*\{[^}]*\}/, ''), /rendering\s*=\s*false/, 'there must be no OTHER rendering = false assignment outside the finally block');
+  assert.match(body, /renderTicket \+= 1;/);
+  assert.match(body, /if \(ticket !== renderTicket\) return;/);
+  assert.doesNotMatch(SOURCE, /\brendering\s*=\s*true/, 'the old on/off guard must not come back');
 });
 
-test('goToPage() catches a renderPage() failure and shows a visible error, instead of letting it reject unhandled', () => {
+test('goToPage() catches a failed page and tells the customer, instead of letting it reject unhandled', () => {
   const body = fnBody('goToPage');
-  assert.match(body, /try\s*\{[\s\S]*await renderPage\(currentPage\)[\s\S]*\}\s*catch\s*\(error\)\s*\{[\s\S]*showError\(/, 'goToPage must await renderPage() inside a try/catch that calls showError() on failure');
+  assert.match(body, /try\s*\{[\s\S]*await renderPage\(currentPage\)[\s\S]*\}\s*catch\s*\(error\)\s*\{[\s\S]*room\.toast\(/);
 });
 
-test('setScale() catches a renderPage() failure and shows a visible error, instead of letting it reject unhandled', () => {
+test('setScale() catches a failed page and tells the customer, instead of letting it reject unhandled', () => {
   const body = fnBody('setScale');
-  assert.match(body, /try\s*\{[\s\S]*await renderPage\(currentPage\)[\s\S]*\}\s*catch\s*\(error\)\s*\{[\s\S]*showError\(/, 'setScale must await renderPage() inside a try/catch that calls showError() on failure');
+  assert.match(body, /try\s*\{[\s\S]*await renderPage\(currentPage\)[\s\S]*\}\s*catch\s*\(error\)\s*\{[\s\S]*room\.toast\(/);
 });
 
-test('refitAndRerender() catches a getPage()/renderPage() failure and shows a visible error, instead of letting it reject unhandled', () => {
+test('refitAndRerender() catches a failed page and tells the customer, instead of letting it reject unhandled', () => {
   const body = fnBody('refitAndRerender');
-  assert.match(body, /try\s*\{[\s\S]*await pdfDoc\.getPage\(currentPage\)[\s\S]*await renderPage\(currentPage\)[\s\S]*\}\s*catch\s*\(error\)\s*\{[\s\S]*showError\(/, 'refitAndRerender must wrap both awaited calls in a try/catch that calls showError() on failure');
+  assert.match(body, /try\s*\{[\s\S]*await pdfDoc\.getPage\(currentPage\)[\s\S]*await renderPage\(currentPage\)[\s\S]*\}\s*catch\s*\(error\)\s*\{[\s\S]*room\.toast\(/);
 });
