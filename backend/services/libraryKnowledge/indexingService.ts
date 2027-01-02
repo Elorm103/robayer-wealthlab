@@ -170,23 +170,32 @@ export async function ensureResourceIndexed(env: Env, logger: Logger, productSlu
   await env.LIBRARY_KNOWLEDGE_INDEX.upsert(vectorRecords);
 
   // Old chunk rows (from a prior version of this document, if any) are
-  // deleted only now, after the new vectors are already written —
+  // replaced only now, after the new vectors are already written —
   // never a window with zero searchable content for this resource.
+  // One batch, so a failure leaves the old rows in place.
   const oldChunks = existing ? await env.DB.prepare(`SELECT vector_id FROM library_knowledge_chunks WHERE document_id = ?`).bind(existing.id).all<{ vector_id: string }>() : null;
-  if (oldChunks && oldChunks.results.length > 0) {
-    await env.LIBRARY_KNOWLEDGE_INDEX.deleteByIds(oldChunks.results.map((r) => r.vector_id));
-  }
-  if (existing) {
-    await env.DB.prepare(`DELETE FROM library_knowledge_chunks WHERE document_id = ?`).bind(existing.id).run();
-  }
 
-  await env.DB.batch(
-    pending.map((chunk, i) =>
+  await env.DB.batch([
+    // library_ai_message_citations.chunk_id references these rows, so a
+    // chunk the assistant has quoted cannot be deleted until that
+    // (nullable) reference is released. The citation itself is kept.
+    env.DB.prepare(`UPDATE library_ai_message_citations SET chunk_id = NULL WHERE chunk_id IN (SELECT id FROM library_knowledge_chunks WHERE document_id = ?)`).bind(documentId),
+    env.DB.prepare(`DELETE FROM library_knowledge_chunks WHERE document_id = ?`).bind(documentId),
+    ...pending.map((chunk, i) =>
       env.DB.prepare(
         `INSERT INTO library_knowledge_chunks (document_id, chunk_index, chunk_text, chunk_tokens, page_number, chapter_title, cfi, vector_id, embedding_model) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
       ).bind(documentId, i, chunk.text, chunk.tokens, chunk.pageNumber, chunk.chapterTitle, chunk.cfi, vectorRecords[i].id, EMBEDDING_MODEL)
-    )
-  );
+    ),
+  ]);
+
+  // Vector ids are positional (`library:<document>:<index>`), so a new
+  // version reuses the old ids. Delete only the leftovers from a longer
+  // previous version, never an id that was just written above.
+  const currentVectorIds = new Set(vectorRecords.map((v) => v.id));
+  const staleVectorIds = (oldChunks?.results ?? []).map((r) => r.vector_id).filter((id) => !currentVectorIds.has(id));
+  if (staleVectorIds.length > 0) {
+    await env.LIBRARY_KNOWLEDGE_INDEX.deleteByIds(staleVectorIds);
+  }
 
   return { status: 'indexed', documentId, chunkCount: pending.length };
 }

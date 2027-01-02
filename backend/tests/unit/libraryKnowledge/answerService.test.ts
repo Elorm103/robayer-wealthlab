@@ -143,6 +143,34 @@ beforeEach(async () => {
   await seedProductWithAsset('book-b', 'asset-book-b-pdf', 'ebooks/book-b.pdf');
 });
 
+describe('answerLibraryQuestion — a book file that was updated after it was first indexed', () => {
+  it('re-indexes the book and still answers from it, even when its old chunks were already cited', async () => {
+    await seedPurchase('RWL-2026-900050', CUSTOMER_A, 'book-a', 'asset-book-a-pdf');
+    const testEnv = envWithFakeVectorize();
+    const ask = () =>
+      answerLibraryQuestion(testEnv, logger, { purchaseReference: 'RWL-2026-900050', assetId: 'asset-book-a-pdf', customerId: CUSTOMER_A, mode: 'ask', question: 'What does compound interest mean?' });
+
+    await queueIndexingAndQueryEmbeddings();
+    await queueChatAnswer();
+    const first = await ask();
+    expect(first.ok && first.citations.length).toBeGreaterThan(0);
+
+    // Same effect as replacing the file: the stored hash no longer matches.
+    await env.DB.prepare(`UPDATE library_knowledge_documents SET content_hash = 'hash-of-the-previous-file'`).run();
+    await queueIndexingAndQueryEmbeddings();
+    await queueChatAnswer();
+    const second = await ask();
+
+    expect(second.ok).toBe(true);
+    if (second.ok) {
+      expect(second.status).toBe('answered');
+      expect(second.citations.length).toBeGreaterThan(0);
+    }
+    const rows = (await env.DB.prepare(`SELECT vector_id FROM library_knowledge_chunks`).all<{ vector_id: string }>()).results;
+    expect(await testEnv.LIBRARY_KNOWLEDGE_INDEX.getByIds(rows.map((r) => r.vector_id))).toHaveLength(rows.length);
+  }, 15_000);
+});
+
 describe('answerLibraryQuestion — customer isolation', () => {
   // 15s, not the 5s default — this is the one test in this file that
   // exercises real PDF extraction (services/libraryKnowledge/pdfExtraction.ts),
