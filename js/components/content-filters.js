@@ -12,6 +12,8 @@
  *   [data-filter-controls] wraps .filter-pill buttons (aria-pressed, data-filter)
  *   [data-filter-search]   a text/search <input>
  *   [data-filter-empty]    toggled via .hidden when nothing matches
+ *   [data-filter-limit]    on the grid: show this many matches at first
+ *   [data-filter-more]     button that shows the rest of them
  * Cards read [data-category] (for pills) and [data-title] (for search).
  *
  * Pill clicks are handled via delegation on [data-filter-controls]
@@ -30,7 +32,11 @@ function initContentFilters() {
   const searchInput = document.querySelector('[data-filter-search]');
   const emptyState = document.querySelector('[data-filter-empty]');
 
+  const moreButton = document.querySelector('[data-filter-more]');
+  const limit = moreButton ? Number(grid.getAttribute('data-filter-limit')) || Infinity : Infinity;
+
   let activeCategory = 'all';
+  let showAll = false;
 
   function applyFilters() {
     // Re-queried on every call rather than cached at init — a grid
@@ -46,10 +52,12 @@ function initContentFilters() {
       const matchesCategory = activeCategory === 'all' || card.getAttribute('data-category') === activeCategory;
       const title = (card.getAttribute('data-title') || '').toLowerCase();
       const matchesQuery = query === '' || title.includes(query);
-      const visible = matchesCategory && matchesQuery;
-      card.classList.toggle('hidden', !visible);
-      if (visible) visibleCount += 1;
+      const matches = matchesCategory && matchesQuery;
+      if (matches) visibleCount += 1;
+      card.classList.toggle('hidden', !matches || (!showAll && visibleCount > limit));
     });
+
+    if (moreButton) moreButton.classList.toggle('hidden', showAll || visibleCount <= limit);
 
     if (emptyState) emptyState.classList.toggle('hidden', visibleCount !== 0);
   }
@@ -60,12 +68,25 @@ function initContentFilters() {
       if (!pill || !bar.contains(pill)) return;
       Array.from(bar.querySelectorAll('.filter-pill')).forEach((p) => p.setAttribute('aria-pressed', String(p === pill)));
       activeCategory = pill.getAttribute('data-filter');
+      showAll = false;
       applyFilters();
     });
   }
 
   if (searchInput) {
     searchInput.addEventListener('input', applyFilters);
+  }
+
+  if (moreButton) {
+    moreButton.addEventListener('click', () => {
+      const firstNew = Array.from(grid.children).filter((card) => !card.classList.contains('hidden')).length;
+      showAll = true;
+      applyFilters();
+      // The button disappears, so keyboard users continue from the first newly shown card.
+      const link = Array.from(grid.children).filter((card) => !card.classList.contains('hidden'))[firstNew]?.querySelector('a');
+      if (link) link.focus({ preventScroll: true });
+    });
+    applyFilters();
   }
 }
 

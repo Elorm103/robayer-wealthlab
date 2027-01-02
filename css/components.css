@@ -207,6 +207,10 @@
               opacity var(--duration-base) var(--ease-standard);
 }
 
+/* Names stay on one line; the gaps shrink to make room on a laptop. */
+@media (min-width: 1200px) { .nav__logo, .nav__list a, .nav__more-trigger { white-space: nowrap; } }
+@media (min-width: 1200px) { .nav, .nav__menu { gap: var(--space-4); } .nav__list { gap: 1.25rem; } }
+
 .nav__list a:hover {
   color: var(--color-accent);
   opacity: 0.85;
@@ -266,8 +270,8 @@
   min-height: 44px; /* touch target floor, matches .btn's own convention */
   color: var(--color-ink-navy);
   font: inherit;
-  padding-bottom: var(--space-2);
-  border-bottom: 2px solid transparent;
+  padding-block: var(--space-2);
+  border-block: 2px solid transparent;
   transition: color var(--duration-base) var(--ease-standard);
 }
 
@@ -540,24 +544,6 @@
     margin-top: var(--space-4);
     white-space: normal;
   }
-}
-
-/* ============================================================
-   SCROLL REVEAL
-   Paired with js/components/scroll-reveal.js. Reduced-motion users get
-   .is-visible applied immediately (see that file), so this transition
-   simply never runs for them — no separate CSS override needed here.
-   ============================================================ */
-[data-reveal] {
-  opacity: 0;
-  transform: translateY(16px);
-  transition: opacity var(--duration-slow) var(--ease-standard),
-              transform var(--duration-slow) var(--ease-standard);
-}
-
-[data-reveal].is-visible {
-  opacity: 1;
-  transform: translateY(0);
 }
 
 /* ============================================================
@@ -934,31 +920,36 @@
 
 .footer__social {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
 }
 
+/* The logos carry their own brand colours (partials/footer.html); the
+   link only adds a 44px touch area and a small lift. */
 .footer__social a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: 999px;
-  background-color: var(--color-bg-alt);
-  color: var(--color-text-heading);
-  transition: background-color var(--duration-base) var(--ease-standard),
-              color var(--duration-base) var(--ease-standard);
+  transition: transform var(--duration-base) var(--ease-standard),
+              box-shadow var(--duration-base) var(--ease-standard);
 }
 
 .footer__social a:hover {
-  background-color: var(--color-accent);
-  color: var(--color-text-on-dark);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-3);
   text-decoration: none;
 }
 
+.footer__social a:active {
+  transform: scale(0.94);
+}
+
 .footer__social-icon {
-  width: 18px;
-  height: 18px;
+  width: 40px;
+  height: 40px;
   flex-shrink: 0;
 }
 
@@ -1749,17 +1740,46 @@
    BLOG CARD
    ============================================================ */
 .blog-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+
+/* The title link covers the whole card, so a tap anywhere opens the article. */
+.blog-card__title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
 }
 
 .blog-card__image {
   width: 100%;
   aspect-ratio: 16 / 9;
+  overflow: hidden;
   background-color: var(--color-bg-alt); /* was the raw --color-light-sand palette color — theme-invariant, so this placeholder stayed light-beige on dark cards */
   border-radius: var(--radius-md);
   margin-bottom: var(--space-2);
+}
+
+.blog-card__image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 400ms var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .blog-card:hover {
+    transform: translateY(-4px);
+  }
+
+  .blog-card:hover .blog-card__image img {
+    transform: scale(1.04);
+  }
 }
 
 .blog-card__title {
@@ -1774,6 +1794,7 @@
 
 .blog-card__title a:hover {
   color: var(--color-accent);
+  text-decoration: none;
 }
 
 .blog-card__excerpt {
@@ -1789,6 +1810,46 @@
 
 .blog-card--upcoming {
   opacity: 0.7;
+}
+
+/* "In this article" list at the top of a blog article. */
+.article-contents {
+  margin-bottom: var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-bg-alt);
+  border-radius: var(--radius-md);
+}
+
+.article-contents summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-heading);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-heading);
+  cursor: pointer;
+}
+
+.article-contents ol {
+  padding: var(--space-2) 0 var(--space-2) 1.25em;
+  list-style: decimal;
+}
+
+.article-contents li {
+  padding-block: var(--space-1);
+}
+
+.article-contents a[aria-current="location"] {
+  font-weight: var(--weight-medium);
+}
+
+.article-body h2 {
+  scroll-margin-top: 96px;
+}
+
+.article-share {
+  margin-top: var(--space-5);
 }
 
 /* ============================================================
@@ -1997,6 +2058,17 @@ a.resource-card {
   gap: var(--space-5);
 }
 
+/* The text takes the space beside the cover or picture, and drops below it
+   when there is less than 320px left (phones). */
+.feature-banner > :last-child:not(:first-child) { flex: 1 1 320px; min-width: 0; }
+.feature-banner > .blog-card__image { flex: 1 1 420px; margin-bottom: 0; }
+.feature-banner .hero__actions { justify-content: flex-start; align-items: center; }
+@media (max-width: 767px) { .feature-banner .hero__actions { align-items: stretch; } }
+/* The outline button is navy, which cannot be seen on a navy banner. */
+.bg-navy .feature-banner .btn--secondary { color: var(--color-white); border-color: var(--color-white); background-color: transparent; }
+.bg-navy .feature-banner .btn--secondary:hover { color: var(--color-ink-navy); background-color: var(--color-white); }
+@media (min-width: 768px) { .launch-spotlight .feature-banner__copy { max-width: 62ch; } .launch-spotlight .book-card__cover--compact { width: 240px; } }
+
 .feature-banner__eyebrow { color: var(--color-sika-gold); }
 .feature-banner__title   { color: var(--color-white); }
 
@@ -2121,6 +2193,14 @@ a.resource-card {
   padding-bottom: var(--space-4);
   color: var(--color-text-secondary);
   font-size: var(--text-small);
+}
+
+.faq__item[open] > .faq__answer {
+  animation: faq-open var(--duration-slow) var(--ease-standard);
+}
+
+@keyframes faq-open {
+  from { opacity: 0; transform: translateY(-6px); }
 }
 
 /* ============================================================
@@ -4515,6 +4595,8 @@ button.resource-card {
    ============================================================ */
 [data-theme="dark"] .nav__logo,
 [data-theme="dark"] .nav__list a,
+[data-theme="dark"] .nav__more-trigger,
+[data-theme="dark"] .theme-toggle,
 [data-theme="dark"] .nav__toggle {
   color: var(--color-text-heading);
 }

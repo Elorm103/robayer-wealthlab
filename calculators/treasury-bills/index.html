@@ -103,7 +103,7 @@
       {
         "@type": "Question",
         "name": "How is treasury bill interest calculated?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Multiply the amount you invest by the annual interest rate, then by the number of days divided by 364. For example, GH₵1,000 for 91 days at 4.73% a year earns about GH₵11.83." }
+        "acceptedAnswer": { "@type": "Answer", "text": "Multiply the amount you invest by the annual interest rate, then by the number of days divided by 364. For example, GH₵1,000 for 91 days at 4.83% a year earns about GH₵12.08." }
       },
       {
         "@type": "Question",
@@ -170,7 +170,7 @@
               </div>
               <div class="field">
                 <label for="tb-rate" class="field__label">Interest rate (% a year)</label>
-                <input type="number" id="tb-rate" name="rate" class="field__input" min="0" max="100" step="0.01" value="4.73" inputmode="decimal">
+                <input type="number" id="tb-rate" name="rate" class="field__input" min="0" max="100" step="0.01" value="4.83" inputmode="decimal">
                 <span class="field__error" hidden>Enter a rate between 0 and 100.</span>
               </div>
             </div>
@@ -197,21 +197,21 @@
     <section class="section bg-sand" aria-labelledby="rates-heading">
       <div class="container content-column">
         <h2 id="rates-heading" class="mb-2">Treasury bill rates in Ghana</h2>
-        <p class="text-secondary mb-4">Average rates for bills issued on <time datetime="2026-12-07">7 December 2026</time>, from the Bank of Ghana auction held on 3 December 2026.</p>
+        <p class="text-secondary mb-4">Rates published by the Bank of Ghana for bills issued on <time datetime="2026-12-28">28 December 2026</time> (tender 2039).</p>
         <p class="alert alert--warning" data-rates-stale hidden>These rates are more than two weeks old, so newer ones have probably been published. Check the Bank of Ghana link below or ask your bank, then type the rate into the calculator.</p>
         <div style="overflow-x: auto;">
-          <table class="calculator-table" data-treasury-bill-rates data-issue-date="2026-12-07">
+          <table class="calculator-table" data-treasury-bill-rates data-issue-date="2026-12-28">
             <thead>
               <tr><th scope="col">Bill</th><th scope="col">Discount rate</th><th scope="col">Interest rate (a year)</th></tr>
             </thead>
             <tbody>
-                <tr data-days="91" data-rate="4.7292"><td>91 days</td><td>4.67%</td><td>4.73%</td></tr>
-                <tr data-days="182" data-rate="6.1004"><td>182 days</td><td>5.92%</td><td>6.10%</td></tr>
-                <tr data-days="364" data-rate="9.4198"><td>364 days</td><td>8.61%</td><td>9.42%</td></tr>
+                <tr data-days="91" data-rate="4.8256"><td>91 days</td><td>4.77%</td><td>4.83%</td></tr>
+                <tr data-days="182" data-rate="6.0871"><td>182 days</td><td>5.91%</td><td>6.09%</td></tr>
+                <tr data-days="364" data-rate="9.9758"><td>364 days</td><td>9.07%</td><td>9.98%</td></tr>
             </tbody>
           </table>
         </div>
-        <p class="text-small mt-3">Source: <a href="https://www.bog.gov.gh/wp-content/uploads/2026/12/Auctresults-2036.pdf" target="_blank" rel="noopener noreferrer">Bank of Ghana, results of tender 2036 (PDF)</a>. See the <a href="https://www.bog.gov.gh/treasury-and-the-markets/treasury-bill-rates/" target="_blank" rel="noopener noreferrer">latest rates on the Bank of Ghana website</a>.</p>
+        <p class="text-small mt-3">Source: <a href="https://www.bog.gov.gh/treasury-and-the-markets/treasury-bill-rates/" target="_blank" rel="noopener noreferrer">Bank of Ghana treasury bill rates</a>, where new ones appear after every auction.</p>
       </div>
     </section>
 
@@ -219,7 +219,7 @@
       <div class="container content-column">
         <h2 id="formula-heading" class="mb-4">How the calculation works</h2>
         <p class="mb-3"><strong>Interest = amount &times; yearly rate &times; days &divide; 364.</strong></p>
-        <p class="mb-3">The rate you see in the news is for a full year. If you put GH₵1,000 into a 91-day bill at 4.73%, you do not earn GH₵47.30. You earn about a quarter of that, roughly GH₵11.83, because 91 days is a quarter of 364.</p>
+        <p class="mb-3">The rate you see in the news is for a full year. If you put GH₵1,000 into a 91-day bill at 4.83%, you do not earn GH₵48.30. You earn about a quarter of that, roughly GH₵12.08, because 91 days is a quarter of 364.</p>
         <p class="mb-3">Banks often show a second figure, the discount rate. It describes the same bill from the other side: how much less than its final value you pay on day one. The interest rate is the one to compare with a savings account or fixed deposit.</p>
       </div>
     </section>
@@ -240,7 +240,7 @@
       <div class="container content-column">
         <h2 id="faq-heading" class="mb-5 text-center">Frequently asked questions</h2>
         <div class="faq">
-          <details class="faq__item"><summary class="faq__question">How is treasury bill interest calculated?<span class="faq__icon" aria-hidden="true"></span></summary><p class="faq__answer">Multiply the amount you invest by the annual interest rate, then by the number of days divided by 364. For example, GH₵1,000 for 91 days at 4.73% a year earns about GH₵11.83.</p></details>
+          <details class="faq__item"><summary class="faq__question">How is treasury bill interest calculated?<span class="faq__icon" aria-hidden="true"></span></summary><p class="faq__answer">Multiply the amount you invest by the annual interest rate, then by the number of days divided by 364. For example, GH₵1,000 for 91 days at 4.83% a year earns about GH₵12.08.</p></details>
           <details class="faq__item"><summary class="faq__question">Why is the 91-day interest so much smaller than the rate?<span class="faq__icon" aria-hidden="true"></span></summary><p class="faq__answer">The rate is quoted per year. A 91-day bill runs for a quarter of that, so you earn about a quarter of the annual rate.</p></details>
           <details class="faq__item"><summary class="faq__question">Where do the rates come from?<span class="faq__icon" aria-hidden="true"></span></summary><p class="faq__answer">From the Bank of Ghana's published auction results. The date is shown above the table. A new auction is normally held every week, so check the Bank of Ghana website or your bank for the latest.</p></details>
           <details class="faq__item"><summary class="faq__question">Will I get exactly this amount?<span class="faq__icon" aria-hidden="true"></span></summary><p class="faq__answer">Not necessarily. Your bank or broker may offer a different rate or charge fees, and the rate is fixed only on the day you buy.</p></details>

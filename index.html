@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="/css/tokens.css?v=2706187f0b">
   <link rel="stylesheet" href="/css/base.css?v=57a963bc6f">
   <link rel="stylesheet" href="/css/layout.css?v=a6fb0c7359">
-  <link rel="stylesheet" href="/css/components.css?v=abc0d769d5-launchfix1">
+  <link rel="stylesheet" href="/css/components.css?v=59e32b9e79">
   <link rel="stylesheet" href="/css/utilities.css?v=406dfe7300">
 
   <script type="application/ld+json">
@@ -449,6 +449,37 @@
     </section>
 
     <!-- ============================================================
+         FROM THE BLOG — one starting article per topic. The pictures are
+         small copies of the article covers, so the page needs no API call.
+         ============================================================ -->
+    <section class="section section--spacious bg-sand" aria-labelledby="blog-preview-heading">
+      <div class="container">
+        <span class="eyebrow">From the blog</span>
+        <h2 id="blog-preview-heading" class="mb-5 mt-2">Good places to start reading</h2>
+
+        <div class="grid grid--3 gap-5">
+          <div class="blog-card">
+            <div class="blog-card__image"><img src="/assets/images/articles/treasury-bills.webp" alt="" width="720" height="405" loading="lazy" decoding="async"></div>
+            <span class="eyebrow">Treasury bills</span>
+            <h3 class="blog-card__title"><a href="/blog/what-are-treasury-bills-in-ghana/">What Are Treasury Bills in Ghana?</a></h3>
+          </div>
+          <div class="blog-card">
+            <div class="blog-card__image"><img src="/assets/images/articles/fixed-deposits.webp" alt="" width="720" height="405" loading="lazy" decoding="async"></div>
+            <span class="eyebrow">Fixed deposits</span>
+            <h3 class="blog-card__title"><a href="/blog/are-fixed-deposits-safe-in-ghana/">Are Fixed Deposits Safe in Ghana?</a></h3>
+          </div>
+          <div class="blog-card">
+            <div class="blog-card__image"><img src="/assets/images/articles/ghana-stock-exchange.webp" alt="" width="720" height="405" loading="lazy" decoding="async"></div>
+            <span class="eyebrow">Ghana Stock Exchange</span>
+            <h3 class="blog-card__title"><a href="/blog/what-is-the-ghana-stock-exchange/">What Is the Ghana Stock Exchange?</a></h3>
+          </div>
+        </div>
+
+        <div class="text-center mt-5"><a href="/blog/" class="btn btn--secondary">See all articles</a></div>
+      </div>
+    </section>
+
+    <!-- ============================================================
          MEET THE FOUNDER
          Version 1.1 Brand Polish: warmed the copy from a formal
          "Founder & CEO" bio into the same voice /about/'s founder
@@ -535,6 +566,6 @@
   <script src="/js/components/countdown.js?v=b2f79caeca" defer></script>
   <script src="/js/components/newsletter-form.js?v=381333088d" defer></script>
   <script src="/js/components/scroll-reveal.js?v=fc50a299c3" defer></script>
-  <script src="/js/main.js?v=1043f4fc00" defer></script>
+  <script src="/js/main.js?v=e685102f9b" defer></script>
 </body>
 </html>

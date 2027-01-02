@@ -77,6 +77,8 @@ export interface BlogPostRecord {
   deletedAt: string | null;
 }
 
+export type BlogPostLink = Pick<BlogPostRecord, 'slug' | 'title' | 'category' | 'tags' | 'coverPublicUrl'>;
+
 interface BlogPostRow {
   id: number;
   post_id: string;
@@ -180,6 +182,17 @@ export interface ListPostsResult {
   total: number;
   page: number;
   pageSize: number;
+}
+
+/** Just enough about each published article to link to it, without reading every article's full text. */
+export async function listPublishedLinks(env: Env): Promise<BlogPostLink[]> {
+  const rows = await env.DB.prepare(
+    `SELECT b.slug, b.title, b.category, b.tags, m.public_url AS coverPublicUrl
+     FROM blog_posts b LEFT JOIN media_assets m ON m.id = b.cover_media_id
+     WHERE b.status = 'published' AND b.deleted_at IS NULL
+     ORDER BY b.id`,
+  ).all<BlogPostLink>();
+  return rows.results;
 }
 
 const SORT_CLAUSES: Record<ListPostsQuery['sort'], string> = {
