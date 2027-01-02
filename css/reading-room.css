@@ -823,6 +823,38 @@ body[data-reading-room] {
   background-color: var(--rr-page);
   color: var(--rr-ink);
 }
+[data-reader-root] .ai-panel__thread {
+  overflow-x: hidden;
+  overflow-wrap: anywhere;
+}
+[data-reader-root] .ai-panel__bubble {
+  font-size: 1rem;
+}
+[data-reader-root] .ai-panel__bubble-text--rich {
+  white-space: normal;
+}
+.ai-panel__bubble-text--rich > * {
+  margin: 0 0 10px;
+}
+.ai-panel__bubble-text--rich > :last-child {
+  margin-bottom: 0;
+}
+.ai-panel__bubble-text--rich ul,
+.ai-panel__bubble-text--rich ol {
+  padding-left: 1.25em;
+}
+.ai-panel__bubble-text--rich ul {
+  list-style: disc;
+}
+.ai-panel__bubble-text--rich ol {
+  list-style: decimal;
+}
+.ai-panel__bubble-text--rich li {
+  margin-bottom: 4px;
+}
+.ai-panel__answer-heading {
+  font-weight: 600;
+}
 /* On a phone the answer needs the room, so the suggestions slide in one row. */
 @media (max-width: 767px) {
   [data-reader-root] .ai-panel {

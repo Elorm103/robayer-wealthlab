@@ -228,7 +228,7 @@ function initAdminBlog() {
     categoryCell.textContent = labelize(item.category);
 
     const authorCell = document.createElement('td');
-    authorCell.textContent = item.authorName || '—';
+    authorCell.textContent = item.authorName || '-';
 
     const updatedCell = document.createElement('td');
     updatedCell.textContent = formatDate(item.updatedAt);

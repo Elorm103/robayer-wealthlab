@@ -114,7 +114,7 @@ async function findDuePendingOrders(env: Env): Promise<DuePendingOrderRow[]> {
        -- A production data audit found real cases of this: the same
        -- email has a 'pending' session (this abandoned/retried
        -- checkout) AND a SEPARATE, already-'verified' session for the
-       -- same book — the customer already owns it. Checking only this
+       -- same book, the customer already owns it. Checking only this
        -- row's own status is not enough; the customer's overall
        -- entitlement must be excluded too, or someone who already
        -- bought the book gets told they never finished checking out.

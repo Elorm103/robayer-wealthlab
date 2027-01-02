@@ -180,7 +180,7 @@ function initAdminAdSpend() {
 
     const notesCell = document.createElement('td');
     notesCell.className = 'text-secondary text-small';
-    notesCell.textContent = item.notes || '—';
+    notesCell.textContent = item.notes || '-';
 
     const actionsCell = document.createElement('td');
     const deleteButton = document.createElement('button');

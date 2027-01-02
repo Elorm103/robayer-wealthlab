@@ -38,7 +38,7 @@ function isValidHistory(value: unknown): value is ConversationTurn[] {
 
 export async function handleAskCustomerAi(request: Request, env: Env, logger: Logger): Promise<Response> {
   if (await isRateLimited(request, env, ASK_RATE_LIMIT)) {
-    return jsonError('RATE_LIMITED', "You've asked quite a few questions in a short time — please wait a few minutes and try again.");
+    return jsonError('RATE_LIMITED', "You've asked quite a few questions in a short time. Please wait a few minutes and try again.");
   }
 
   let body: unknown;

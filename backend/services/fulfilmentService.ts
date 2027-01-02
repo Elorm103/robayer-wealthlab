@@ -714,6 +714,8 @@ export interface AssetDeliveryInfo {
   /** Digital Library Modernization (Phase 5) — a pure display derivation (maxDownloads - downloadsUsed, null when unlimited), never an authorization signal. The atomic check in entitlementService.ts's incrementDownloadUsageAtomic() remains the sole enforcement point; this field only lets the Library tell a customer how many downloads they have left before they hit the limit. */
   downloadsRemaining: number | null;
   lastDownloadAt: string | null;
+  /** True once the download window has passed. The owner can still read online, so the Library keeps Read and explains why Download is gone. */
+  downloadExpired: boolean;
 }
 
 interface DeliveryUsageRow {
@@ -770,20 +772,14 @@ export async function resolveAssetsWithDeliveryInfo(env: Env, purchaseSessionId:
   // filtering it out here (not just marking it revoked) keeps
   // `deliveries.status = 'revoked'` meaning exactly one thing.
   //
-  // A delivery whose own access_expires_at has passed gets the same
-  // treatment as a missing one - omitted entirely, not merely marked -
-  // since there is no existing "expired" display state for the Library
-  // to render (unlike `revoked`, which IS shown, deliberately, so a
-  // customer can see why something they used to read disappeared).
+  // A delivery whose own access_expires_at has passed stays listed and is
+  // marked downloadExpired: the window covers downloading only, and a
+  // signed-in owner can always read. It used to be left out, which told
+  // paying customers their book was "no longer available" after a week.
   // isDeliveryAccessExpired() is the exact predicate checkEntitlement()
-  // itself evaluates - reused, not re-implemented, so a customer can
-  // never be shown a Read/Download action for an asset the entitlement
-  // layer would reject as access_expired.
+  // itself evaluates, so this can never disagree with the real check.
   return publishedAssets
-    .filter((asset) => {
-      const delivery = deliveryByAsset.get(asset.assetId);
-      return delivery !== undefined && !isDeliveryAccessExpired(delivery);
-    })
+    .filter((asset) => deliveryByAsset.get(asset.assetId) !== undefined)
     .map((asset) => {
       const delivery = deliveryByAsset.get(asset.assetId);
       return {
@@ -796,6 +792,7 @@ export async function resolveAssetsWithDeliveryInfo(env: Env, purchaseSessionId:
         downloadsRemaining:
           delivery?.maxDownloads == null ? null : Math.max(0, delivery.maxDownloads - (delivery?.downloadsUsed ?? 0)),
         lastDownloadAt: delivery?.lastDownloadAt ?? null,
+        downloadExpired: delivery !== undefined && isDeliveryAccessExpired(delivery),
       };
     });
 }

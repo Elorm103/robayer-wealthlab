@@ -196,7 +196,7 @@ function initAdminKnowledgeBase() {
     els.runStatus.textContent = 'Starting…';
     try {
       const result = await window.AdminAuth.adminFetch(`${KB_API_BASE}/${kind === 'reindex' ? 'reindex' : 'rebuild'}`, { method: 'POST' });
-      els.runStatus.textContent = `Started (${result.runType}) — running in the background. Refresh in a moment to see progress.`;
+      els.runStatus.textContent = `Started (${result.runType}), running in the background. Refresh in a moment to see progress.`;
       window.setTimeout(() => {
         loadStatus();
         loadRuns();
@@ -351,7 +351,7 @@ function initAdminKnowledgeBase() {
 
       const embeddingCell = document.createElement('td');
       embeddingCell.className = 'text-small';
-      embeddingCell.textContent = item.embeddingModel ? `${item.embeddingModel} (${item.embeddingVersion || '—'})` : 'Not yet embedded';
+      embeddingCell.textContent = item.embeddingModel ? `${item.embeddingModel} (${item.embeddingVersion || '-'})` : 'Not yet embedded';
 
       const indexedCell = document.createElement('td');
       indexedCell.textContent = item.indexedAt ? formatDateTime(item.indexedAt) : 'Never';
@@ -406,7 +406,7 @@ function initAdminKnowledgeBase() {
         .map((g) =>
           diagnosticRow(
             `${g.embeddingModel || 'Unknown model'} (${g.embeddingVersion || 'unknown version'})`,
-            `${g.documentCount} document(s) &middot; oldest embedded ${g.oldestEmbeddedAt ? formatDateTime(g.oldestEmbeddedAt) : '—'}`
+            `${g.documentCount} document(s) &middot; oldest embedded ${g.oldestEmbeddedAt ? formatDateTime(g.oldestEmbeddedAt) : '-'}`
           )
         )
         .join('');
@@ -420,10 +420,10 @@ function initAdminKnowledgeBase() {
     try {
       const a = await window.AdminAuth.adminFetch(`${KB_API_BASE}/search-analytics`);
       els.analyticsTotal.textContent = String(a.totalSearches);
-      els.analyticsSuccessRate.textContent = a.searchSuccessRate === null ? '—' : `${a.searchSuccessRate}%`;
-      els.analyticsAvgConfidence.textContent = a.avgConfidenceScore === null ? '—' : String(a.avgConfidenceScore);
+      els.analyticsSuccessRate.textContent = a.searchSuccessRate === null ? '-' : `${a.searchSuccessRate}%`;
+      els.analyticsAvgConfidence.textContent = a.avgConfidenceScore === null ? '-' : String(a.avgConfidenceScore);
       els.analyticsLatency.textContent =
-        a.latencyMs.p50 === null ? '—' : `${a.latencyMs.p50}ms / ${a.latencyMs.p95}ms / ${a.latencyMs.max}ms`;
+        a.latencyMs.p50 === null ? '-' : `${a.latencyMs.p50}ms / ${a.latencyMs.p95}ms / ${a.latencyMs.max}ms`;
 
       const dist = a.confidenceDistribution;
       const distTotal = dist.high + dist.medium + dist.low + dist.none || 1;
@@ -445,7 +445,7 @@ function initAdminKnowledgeBase() {
 
       els.analyticsZeroResult.innerHTML = a.zeroResultSearches.length
         ? a.zeroResultSearches.map((q) => `<li>${escapeHtml(q.query)} <span class="text-small text-secondary">(${q.count})</span></li>`).join('')
-        : '<li class="text-small text-secondary">None — every search has returned at least one result</li>';
+        : '<li class="text-small text-secondary">None. Every search has returned at least one result</li>';
 
       els.analyticsTopDocs.innerHTML = a.mostRetrievedDocuments.length
         ? a.mostRetrievedDocuments.map((d) => `<li>${escapeHtml(d.title)} <span class="text-small text-secondary">(${d.count})</span></li>`).join('')

@@ -106,7 +106,7 @@ type ReadingState = 'in_progress' | 'completed' | null;
 function buildReason(anchorTitle: string, readingState: ReadingState, source: 'relation' | 'topic', topicLabel: string): string {
   if (source === 'topic') {
     if (readingState === 'in_progress') return `Builds on what you're already reading in ${anchorTitle}.`;
-    if (readingState === 'completed') return `You finished ${anchorTitle} — continue your ${topicLabel} journey.`;
+    if (readingState === 'completed') return `You finished ${anchorTitle}. Continue your ${topicLabel} journey.`;
     return `Another guide in ${topicLabel}.`;
   }
   if (readingState === 'in_progress') return `Because you're reading ${anchorTitle}.`;

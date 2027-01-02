@@ -88,10 +88,10 @@ function initAdminCustomerAi() {
   }
 
   function renderLatency(latencyMs) {
-    els.latencyRetrieval.textContent = latencyMs.avgRetrieval === null ? '—' : `${latencyMs.avgRetrieval}ms`;
-    els.latencyLlm.textContent = latencyMs.avgLlm === null ? '—' : `${latencyMs.avgLlm}ms`;
-    els.latencyTotal.textContent = latencyMs.avgTotal === null ? '—' : `${latencyMs.avgTotal}ms`;
-    els.latencyP95.textContent = latencyMs.p95Total === null ? '—' : `${latencyMs.p95Total}ms`;
+    els.latencyRetrieval.textContent = latencyMs.avgRetrieval === null ? '-' : `${latencyMs.avgRetrieval}ms`;
+    els.latencyLlm.textContent = latencyMs.avgLlm === null ? '-' : `${latencyMs.avgLlm}ms`;
+    els.latencyTotal.textContent = latencyMs.avgTotal === null ? '-' : `${latencyMs.avgTotal}ms`;
+    els.latencyP95.textContent = latencyMs.p95Total === null ? '-' : `${latencyMs.p95Total}ms`;
   }
 
   function renderRecent(messages) {
@@ -130,7 +130,7 @@ function initAdminCustomerAi() {
       latencyCell.textContent = `${m.totalLatencyMs}ms`;
 
       const feedbackCell = document.createElement('td');
-      feedbackCell.textContent = m.feedback ? labelize(m.feedback) : '—';
+      feedbackCell.textContent = m.feedback ? labelize(m.feedback) : '-';
 
       const whenCell = document.createElement('td');
       whenCell.textContent = formatDateTime(m.createdAt);

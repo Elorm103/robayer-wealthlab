@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="/css/tokens.css?v=2706187f0b">
   <link rel="stylesheet" href="/css/base.css?v=57a963bc6f">
   <link rel="stylesheet" href="/css/layout.css?v=a6fb0c7359">
-  <link rel="stylesheet" href="/css/components.css?v=0ba26e4b29">
+  <link rel="stylesheet" href="/css/components.css?v=0e02f41643">
   <link rel="stylesheet" href="/css/utilities.css?v=406dfe7300">
   <link rel="stylesheet" href="/css/admin.css?v=8ad9f6ff66">
 </head>
@@ -174,9 +174,9 @@
         <h2 class="text-lg mb-3">Sales funnel</h2>
         <div class="card mb-5" data-sales-funnel-root>
           <p class="text-secondary text-small mb-3" data-sales-funnel-load-error hidden role="alert"></p>
-          <p class="text-secondary text-small mb-3" data-sales-funnel-tracking-note hidden>Visitors and Book Views use first-party tracking, which began August 25, 2026 — these two figures may read low for a range entirely before that date even when purchases exist.</p>
+          <p class="text-secondary text-small mb-3" data-sales-funnel-tracking-note hidden>Visitors and Book Views use first-party tracking, which began August 25, 2026. These two figures may read low for a range entirely before that date even when purchases exist.</p>
           <div class="funnel-chain" data-sales-funnel-chain></div>
-          <p class="text-secondary text-small mt-3 mb-1" data-sales-funnel-overall-rate>Overall visitor-to-purchase rate: —</p>
+          <p class="text-secondary text-small mt-3 mb-1" data-sales-funnel-overall-rate>Overall visitor-to-purchase rate: -</p>
           <p class="text-secondary text-small mb-0" data-sales-funnel-coupon-note>0 coupon applications in this range.</p>
         </div>
 
@@ -206,7 +206,7 @@
              ============================================================ -->
         <h2 class="text-lg mb-3">Traffic sources</h2>
         <div class="card mb-5" data-traffic-source-breakdown-card>
-          <p class="text-secondary text-small mb-3">Sessions/product views use first-party tracking (since August 25, 2026); checkout starts/purchases/revenue use full real history — the two can legitimately span different real date ranges. Includes Facebook, Instagram, Google, Email, Direct, and any other tagged or referred source.</p>
+          <p class="text-secondary text-small mb-3">Sessions/product views use first-party tracking (since August 25, 2026); checkout starts/purchases/revenue use full real history. The two can legitimately span different real date ranges. Includes Facebook, Instagram, Google, Email, Direct, and any other tagged or referred source.</p>
           <div class="empty-state empty-state--compact" data-traffic-source-breakdown-empty hidden>
             <p class="empty-state__title">No source data in this range yet</p>
           </div>
@@ -235,7 +235,7 @@
              ============================================================ -->
         <h2 class="text-lg mb-3">Product performance</h2>
         <div class="card mb-5">
-          <p class="text-secondary text-small mb-2" data-products-funnel-tracking-note hidden>Views use first-party tracking, which began August 25, 2026 — views may read 0 for a range entirely before that date even when purchases exist.</p>
+          <p class="text-secondary text-small mb-2" data-products-funnel-tracking-note hidden>Views use first-party tracking, which began August 25, 2026. Views may read 0 for a range entirely before that date even when purchases exist.</p>
           <div class="admin-table-wrap" data-products-funnel-wrap>
             <table class="table" aria-label="Product performance">
               <thead>
@@ -286,7 +286,7 @@
              rollover bug this avoids.
              ============================================================ -->
         <h2 class="text-lg mb-3">Growth</h2>
-        <p class="text-secondary text-small mb-3" data-growth-tracking-note hidden>Visitor and traffic tracking began August 25, 2026 — figures before that date aren't available and are shown as 0.</p>
+        <p class="text-secondary text-small mb-3" data-growth-tracking-note hidden>Visitor and traffic tracking began August 25, 2026. Figures before that date aren't available and are shown as 0.</p>
         <div class="grid grid--3 mb-5">
           <div class="stat-card">
             <p class="stat-card__label">
@@ -444,7 +444,7 @@
           </div>
 
           <h3 class="text-body mb-2 mt-4">Newsletter signups by form</h3>
-          <p class="text-secondary text-small mb-2">Real data — every signup already records which page it came from; no new tracking needed for this one.</p>
+          <p class="text-secondary text-small mb-2">Real data: every signup already records which page it came from; no new tracking needed for this one.</p>
           <div class="empty-state empty-state--compact" data-traffic-newsletter-empty hidden>
             <p class="empty-state__title">No newsletter signups in this range yet</p>
           </div>
@@ -456,7 +456,7 @@
           </div>
 
           <h3 class="text-body mb-2 mt-4">Free guide lead magnet</h3>
-          <p class="mb-0" data-traffic-lead-magnet>—</p>
+          <p class="mb-0" data-traffic-lead-magnet>-</p>
 
           <h3 class="text-body mb-2 mt-4">Device breakdown</h3>
           <div class="empty-state empty-state--compact" data-traffic-devices-empty hidden>
@@ -483,7 +483,7 @@
 
         <div class="card mb-5">
           <h2 class="text-lg mb-2">Cloudflare Web Analytics</h2>
-          <p class="text-secondary text-small mb-3">Device breakdown and Countries above are first-party, coarse-bucketed data (mobile/tablet/desktop, and a 2-letter country code computed by Cloudflare's edge — never an IP address or precise location), available since August 25, 2026. Cloudflare Web Analytics is a separate product that can additionally show Core Web Vitals and other page-performance metrics with zero backend engineering, but requires a one-time setup step in the Cloudflare dashboard (adding a site under Analytics &amp; Logs → Web Analytics) that hasn't been completed yet — confirmed not currently active on this site. Its own dashboard has no API to embed here, so it will always be a separate, linked-out view.</p>
+          <p class="text-secondary text-small mb-3">Device breakdown and Countries above are first-party, coarse-bucketed data (mobile/tablet/desktop, and a 2-letter country code computed by Cloudflare's edge, never an IP address or precise location), available since August 25, 2026. Cloudflare Web Analytics is a separate product that can additionally show Core Web Vitals and other page-performance metrics with zero backend engineering, but requires a one-time setup step in the Cloudflare dashboard (adding a site under Analytics &amp; Logs → Web Analytics) that hasn't been completed yet; confirmed not currently active on this site. Its own dashboard has no API to embed here, so it will always be a separate, linked-out view.</p>
           <a class="btn btn--secondary" href="https://dash.cloudflare.com/" target="_blank" rel="noopener">Open Cloudflare dashboard →</a>
         </div>
 
@@ -543,7 +543,7 @@
           </div>
 
           <h3 class="text-body mb-2 mt-4">Recent Leads</h3>
-          <p class="text-secondary text-small mb-2">Newsletter subscriptions and consultation requests — the real events behind each browser-side Meta Lead fire (Conversions API isn't used for Lead; see this page's own header comment).</p>
+          <p class="text-secondary text-small mb-2">Newsletter subscriptions and consultation requests, the real events behind each browser-side Meta Lead fire (Conversions API isn't used for Lead; see this page's own header comment).</p>
           <div class="empty-state empty-state--compact" data-conversion-leads-empty hidden>
             <svg class="icon empty-state__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.59 13.41L11 3.83A2 2 0 0 0 9.59 3.24H4a1 1 0 0 0-1 1v5.59a2 2 0 0 0 .59 1.41l9.58 9.58a2 2 0 0 0 2.82 0l4.6-4.6a2 2 0 0 0 0-2.82z"/></svg>
             <p class="empty-state__title">No recent leads</p>
@@ -556,7 +556,7 @@
           </div>
 
           <h3 class="text-body mb-2 mt-4">Recent Downloads</h3>
-          <p class="text-secondary text-small mb-2">Real download-token redemptions — the events behind each browser-side Meta Download fire.</p>
+          <p class="text-secondary text-small mb-2">Real download-token redemptions, the events behind each browser-side Meta Download fire.</p>
           <div class="empty-state empty-state--compact" data-conversion-downloads-empty hidden>
             <svg class="icon empty-state__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>
             <p class="empty-state__title">No recent downloads</p>
@@ -586,7 +586,7 @@
             Online now
           </p>
           <p class="stat-card__value" data-live-online-value><span class="skeleton skeleton--title" aria-hidden="true"></span></p>
-          <p class="stat-card__meta text-secondary text-small">Visitors active in the last 2 minutes. If the KV presence write is currently failing, this shows an honest "—", never a stale or invented count — see System Health's Online Now / Heartbeat check below.</p>
+          <p class="stat-card__meta text-secondary text-small">Visitors active in the last 2 minutes. If the KV presence write is currently failing, this shows an honest "-", never a stale or invented count. See System Health's Online Now / Heartbeat check below.</p>
         </div>
 
         <!-- ============================================================
@@ -610,10 +610,10 @@
             <li class="health-item"><span class="skeleton skeleton--text" aria-hidden="true"></span></li>
           </ul>
           <p class="text-secondary text-small mt-3">
-            <span data-system-health-version>Version &mdash;</span> &bull;
-            <span data-system-health-environment>&mdash;</span> &bull;
-            Schema <span data-system-health-schema>&mdash;</span> &bull;
-            <span data-system-health-checked-at>&mdash;</span>
+            <span data-system-health-version>Version -</span> &bull;
+            <span data-system-health-environment>-</span> &bull;
+            Schema <span data-system-health-schema>-</span> &bull;
+            <span data-system-health-checked-at>-</span>
           </p>
         </section>
       </main>
@@ -626,13 +626,13 @@
   <script src="/js/components/admin/admin-auth.js?v=bb1cec7934"></script>
   <script src="/js/components/admin/admin-shell.js?v=7233204897"></script>
   <script src="/js/components/admin/timeseries-chart.js?v=5ec461649c"></script>
-  <script src="/js/components/admin/admin-analytics.js?v=17e8c79eca"></script>
-  <script src="/js/components/admin/admin-traffic.js?v=628e2029da"></script>
-  <script src="/js/components/admin/admin-conversions.js?v=af9fa72fdc"></script>
+  <script src="/js/components/admin/admin-analytics.js?v=8c822511dd"></script>
+  <script src="/js/components/admin/admin-traffic.js?v=0be2426aa6"></script>
+  <script src="/js/components/admin/admin-conversions.js?v=243bd4d939"></script>
   <script src="/js/components/admin/admin-live-activity.js?v=8443c207a1"></script>
-  <script src="/js/components/admin/admin-products-funnel.js?v=2ffc89c2ca"></script>
-  <script src="/js/components/admin/admin-campaign-funnel.js?v=b981f9f459"></script>
-  <script src="/js/components/admin/admin-sales-funnel.js?v=57bf2bfa20"></script>
+  <script src="/js/components/admin/admin-products-funnel.js?v=43b768a587"></script>
+  <script src="/js/components/admin/admin-campaign-funnel.js?v=8a60ddf8ae"></script>
+  <script src="/js/components/admin/admin-sales-funnel.js?v=65070912dc"></script>
   <script src="/js/components/admin/admin-system-health.js?v=7018faecad"></script>
   <script src="/js/components/admin/admin-needs-attention.js?v=eadd324be1"></script>
 </body>

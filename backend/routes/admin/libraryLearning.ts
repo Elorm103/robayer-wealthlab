@@ -184,7 +184,7 @@ export async function handleDeleteLearningItem(request: Request, env: Env, logge
   const result = await learningAdminService.deleteLearningItem(env, logger, auth.auth.adminId, id);
   if (!result.ok) {
     if (result.reason === 'has_responses') {
-      return jsonError('VALIDATION_ERROR', 'This item has real customer responses and cannot be permanently deleted — archive it instead.');
+      return jsonError('VALIDATION_ERROR', 'This item has real customer responses and cannot be permanently deleted. Archive it instead.');
     }
     return jsonError('NOT_FOUND', 'This learning item could not be found.');
   }

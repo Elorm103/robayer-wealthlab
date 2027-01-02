@@ -97,7 +97,7 @@ function initAdminSalesFunnel() {
           const stepRate = rate(value, values[index - 1]);
           const connector = document.createElement('div');
           connector.className = 'funnel-connector';
-          connector.innerHTML = `<span class="funnel-connector__arrow" aria-hidden="true">&darr;</span><span class="funnel-connector__rate">${stepRate === null ? '—' : stepRate + '%'}</span>`;
+          connector.innerHTML = `<span class="funnel-connector__arrow" aria-hidden="true">&darr;</span><span class="funnel-connector__rate">${stepRate === null ? '-' : stepRate + '%'}</span>`;
           els.chain.appendChild(connector);
         }
 
@@ -116,7 +116,7 @@ function initAdminSalesFunnel() {
     const overall = rate(funnel.purchases, funnel.visitors);
     if (els.overallRate) {
       els.overallRate.textContent = overall === null
-        ? 'Overall visitor-to-purchase rate: —'
+        ? 'Overall visitor-to-purchase rate: -'
         : `Overall visitor-to-purchase rate: ${overall}%`;
     }
 
@@ -124,7 +124,7 @@ function initAdminSalesFunnel() {
       const couponRate = rate(funnel.couponApplications, funnel.checkoutStarts);
       els.couponNote.textContent = couponRate === null
         ? `${funnel.couponApplications} coupon application${funnel.couponApplications === 1 ? '' : 's'} in this range.`
-        : `${funnel.couponApplications} coupon application${funnel.couponApplications === 1 ? '' : 's'} — ${couponRate}% of checkout starts used a coupon.`;
+        : `${funnel.couponApplications} coupon application${funnel.couponApplications === 1 ? '' : 's'}: ${couponRate}% of checkout starts used a coupon.`;
     }
   }
 }

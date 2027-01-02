@@ -114,7 +114,7 @@ function initAdminUsers() {
     sessionsCell.textContent = String(admin.activeSessionCount);
 
     const createdByCell = document.createElement('td');
-    createdByCell.textContent = admin.createdByName || '—';
+    createdByCell.textContent = admin.createdByName || '-';
 
     const actionsCell = document.createElement('td');
     actionsCell.appendChild(buildRowActions(admin));
@@ -212,7 +212,7 @@ function initAdminUsers() {
       roleCell.textContent = invite.roleLabel;
 
       const invitedByCell = document.createElement('td');
-      invitedByCell.textContent = invite.invitedByName || '—';
+      invitedByCell.textContent = invite.invitedByName || '-';
 
       const expiresCell = document.createElement('td');
       expiresCell.textContent = formatDate(invite.expiresAt);

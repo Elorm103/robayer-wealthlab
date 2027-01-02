@@ -112,7 +112,7 @@ function initAdminLibraryLearning() {
       const detail = await window.AdminAuth.adminFetch(`${PRODUCTS_API_BASE}/${product.id}`);
       state.currentProductAssets = (detail.files || []).filter((f) => f.status === 'published' && (f.fileType === 'PDF' || f.fileType === 'EPUB'));
       state.currentProductAssets.forEach((asset) => {
-        els.assetSelect.appendChild(new Option(`${asset.fileType} — ${asset.displayName}`, asset.assetId));
+        els.assetSelect.appendChild(new Option(`${asset.fileType}: ${asset.displayName}`, asset.assetId));
       });
       onAssetChanged();
     } catch (error) {
@@ -341,7 +341,7 @@ function initAdminLibraryLearning() {
       const correctIndex = choices.findIndex((c) => c.correct);
       const explanation = els.explanationInput.value.trim();
       if (!explanation) {
-        showFormError('An explanation is required — shown to the customer after they answer.');
+        showFormError('An explanation is required, shown to the customer after they answer.');
         return;
       }
       body.choices = choices.map((c) => c.text);
@@ -408,7 +408,7 @@ function initAdminLibraryLearning() {
 
     const anchorCell = document.createElement('td');
     anchorCell.style.fontFamily = 'var(--font-mono)';
-    anchorCell.textContent = item.anchorPageNumber != null ? `Page ${item.anchorPageNumber}` : item.anchorCfi || '—';
+    anchorCell.textContent = item.anchorPageNumber != null ? `Page ${item.anchorPageNumber}` : item.anchorCfi || '-';
 
     const promptCell = document.createElement('td');
     promptCell.textContent = item.prompt.length > 70 ? `${item.prompt.slice(0, 70)}…` : item.prompt;
@@ -460,7 +460,7 @@ function initAdminLibraryLearning() {
     els.loadError.hidden = true;
     try {
       await window.AdminAuth.adminFetch(`${LEARNING_API_BASE}/${id}/archive`, { method: 'POST' });
-      showActionSuccess('Learning item archived — it will no longer appear to customers, but its history is preserved.');
+      showActionSuccess('Learning item archived. It will no longer appear to customers, but its history is preserved.');
       await refreshItems();
     } catch (error) {
       showLoadError(error.message || 'Could not archive this item.');

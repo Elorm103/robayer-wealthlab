@@ -191,7 +191,7 @@ function initAiAssistant() {
       renderSuggestions(result.suggestedFollowUps || []);
     } catch (err) {
       typingEl.remove();
-      showError('Could not reach the assistant — please check your connection and try again.');
+      showError('Could not reach the assistant. Please check your connection and try again.');
     } finally {
       isSending = false;
       setComposerDisabled(false);
@@ -238,7 +238,7 @@ function initAiAssistant() {
     wrapper.className = 'ai-chat__message ai-chat__message--assistant ai-chat__message--declined';
     const bubble = document.createElement('div');
     bubble.className = 'ai-chat__bubble';
-    bubble.textContent = "I don't have enough reliable information in Robayer WealthLab's own content to answer that well. Rather than guess, I'd rather point you toward browsing our site directly — try the Investment Centre, Blog, or Resources for related topics.";
+    bubble.textContent = "I don't have enough reliable information in Robayer WealthLab's own content to answer that well. Rather than guess, I'd rather point you toward browsing our site directly. Try the Investment Centre, Blog, or Resources for related topics.";
     wrapper.appendChild(bubble);
     els.messages.appendChild(wrapper);
   }
@@ -491,6 +491,11 @@ function renderMarkdown(rawText) {
     flushList();
 
     if (line.trim().length === 0) return;
+    const headingMatch = line.match(/^\s*#{1,6}\s+(.*)$/);
+    if (headingMatch) {
+      htmlParts.push(`<p><strong>${headingMatch[1].replace(/\*\*/g, '')}</strong></p>`);
+      return;
+    }
     htmlParts.push(`<p>${inlineMarkdown(line)}</p>`);
   });
   flushList();

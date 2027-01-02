@@ -241,7 +241,7 @@ describe('GET /api/customer/library/recommendations', () => {
     const res = await SELF.fetch('https://example.com/api/customer/library/recommendations', { headers: { Cookie: cookieHeader } });
     const body = await res.json<any>();
     expect(body.data.recommendations).toHaveLength(1);
-    expect(body.data.recommendations[0].reason).toBe('You finished Completed Anchor Book — continue your Investing journey.');
+    expect(body.data.recommendations[0].reason).toBe('You finished Completed Anchor Book. Continue your Investing journey.');
   });
 
   it('prioritizes the currently-reading book as topic anchor over a merely-owned book in the same topic', async () => {

@@ -61,7 +61,7 @@ export async function handleAskLibraryAi(request: Request, env: Env, logger: Log
   if (!auth.ok) return withNoStore(auth.response);
 
   if (await isRateLimited(request, env, ASK_RATE_LIMIT)) {
-    return withNoStore(jsonError('RATE_LIMITED', "You've asked quite a few questions in a short time — please wait a few minutes and try again."));
+    return withNoStore(jsonError('RATE_LIMITED', "You've asked quite a few questions in a short time. Please wait a few minutes and try again."));
   }
 
   let body: AskBody;

@@ -56,7 +56,7 @@ function initAdminConversions() {
         row.provider,
         row.status.replace('_', ' '),
         String(row.attemptCount),
-        row.lastError ? row.lastError.slice(0, 120) : '—',
+        row.lastError ? row.lastError.slice(0, 120) : '-',
         formatDateTime(row.createdAt),
       ]);
 
@@ -88,13 +88,13 @@ function initAdminConversions() {
     if (!meta) {
       els.status.textContent = 'Not configured';
       els.statusMeta.textContent = '';
-      els.lastSent.textContent = '—';
+      els.lastSent.textContent = '-';
       return;
     }
 
     els.status.textContent = meta.configured ? 'Active' : 'Not configured';
     els.statusMeta.textContent = meta.configured
-      ? `${meta.provider} — ${meta.recentFailureCount} failure${meta.recentFailureCount === 1 ? '' : 's'} in the last 24h`
+      ? `${meta.provider}: ${meta.recentFailureCount} failure${meta.recentFailureCount === 1 ? '' : 's'} in the last 24h`
       : `Set META_CAPI_ACCESS_TOKEN (wrangler secret) to activate ${meta.provider}.`;
     els.lastSent.textContent = meta.lastEventSentAt ? formatDateTime(meta.lastEventSentAt) : 'Never';
   }
@@ -119,7 +119,7 @@ function initAdminConversions() {
 }
 
 function formatDateTime(value) {
-  if (!value) return '—';
+  if (!value) return '-';
   const date = new Date(value.endsWith('Z') || value.includes('+') ? value : value + 'Z');
   if (isNaN(date.getTime())) return value;
   return date.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });

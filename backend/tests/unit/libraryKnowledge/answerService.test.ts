@@ -16,6 +16,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { env } from 'cloudflare:test';
 import { createLogger } from '../../../utils/logger';
 import { answerLibraryQuestion } from '../../../services/libraryKnowledge/answerService';
+import { getBookOutline } from '../../../services/libraryKnowledge/searchService';
 import { queueOpenAiEmbeddingResponse, queueOpenAiResponse } from '../../outboundMock';
 import { createFakeVectorizeIndex } from '../../knowledgeTestHelpers';
 
@@ -418,4 +419,59 @@ describe('answerLibraryQuestion — EPUB (Phase E: EPUB -> Robayer AI knowledge 
       throw new Error('expected an answered response for the EPUB');
     }
   }, 15_000);
+});
+
+describe('answerLibraryQuestion — "Summarize the book"', () => {
+  it('answers for a long 67 chapter book without passing the spending cap, and never with a long dash', async () => {
+    await seedPurchase('RWL-2026-900060', CUSTOMER_A, 'book-a', 'asset-book-a-pdf');
+    const testEnv = envWithFakeVectorize();
+    const ask = (question: string) =>
+      answerLibraryQuestion(testEnv, logger, { purchaseReference: 'RWL-2026-900060', assetId: 'asset-book-a-pdf', customerId: CUSTOMER_A, mode: 'ask', question });
+    await queueIndexingAndQueryEmbeddings();
+    await queueChatAnswer();
+    await ask('What does compound interest mean?');
+
+    const { id } = (await env.DB.prepare(`SELECT id FROM library_knowledge_documents`).first<{ id: number }>())!;
+    for (let i = 1; i <= 67; i++) {
+      await env.DB.prepare(
+        `INSERT INTO library_knowledge_chunks (document_id, chunk_index, chunk_text, chunk_tokens, chapter_title, vector_id, embedding_model) VALUES (?, ?, ?, 400, ?, ?, 'm')`
+      ).bind(id, i, 'Words about money. '.repeat(90), `Chapter ${i}: A chapter name of an ordinary length`, `long-${i}`).run();
+    }
+    await queueOpenAiEmbeddingResponse(env as any, { status: 200, body: { data: [{ embedding: QUERY_VECTOR, index: 0 }], usage: { prompt_tokens: 5 }, model: 'text-embedding-3-small' } });
+    await queueOpenAiResponse(env as any, { status: 200, body: { choices: [{ message: { content: 'This book teaches one habit \u2014 start small.' } }], usage: { prompt_tokens: 4000, completion_tokens: 20 }, model: 'gpt-4o-mini' } });
+
+    const answer = await ask('Summarize the book');
+    expect(answer.ok && answer.status).toBe('answered');
+    expect(answer.ok && answer.answer).toBe('This book teaches one habit, start small.');
+    const log = await env.DB.prepare(`SELECT budget_decision FROM ai_usage_log WHERE feature = 'library.chat' ORDER BY id DESC LIMIT 1`).first<{ budget_decision: string }>();
+    expect(log!.budget_decision).toMatch(/^approved/);
+    console.log(log!.budget_decision);
+  }, 30_000);
+});
+
+describe('getBookOutline() — what a "summarize the book" question is answered from', () => {
+  async function seedBook(chapters: [string, string][]): Promise<number> {
+    const doc = await env.DB.prepare(
+      `INSERT INTO library_knowledge_documents (product_slug, asset_id, source_type, content_hash, status) VALUES ('outline-book', 'outline-asset', 'EPUB', 'h', 'indexed')`
+    ).run();
+    const id = Number(doc.meta.last_row_id);
+    for (const [i, [title, text]] of chapters.entries()) {
+      await env.DB.prepare(
+        `INSERT INTO library_knowledge_chunks (document_id, chunk_index, chunk_text, chunk_tokens, chapter_title, vector_id, embedding_model) VALUES (?, ?, ?, 5, ?, ?, 'm')`
+      ).bind(id, i, text, title, `outline-${id}-${i}`).run();
+    }
+    return id;
+  }
+
+  it('gives the start of every chapter once, in reading order', async () => {
+    const id = await seedBook([['One', 'a start'], ['One', 'a later part'], ['Two', 'b start'], ['Three', 'c start']]);
+    expect((await getBookOutline(env as any, id)).map((c) => `${c.chapterTitle}: ${c.chunkText}`)).toEqual(['One: a start', 'Two: b start', 'Three: c start']);
+  });
+
+  it('keeps every chapter of a long book and shortens the extracts instead', async () => {
+    const id = await seedBook(Array.from({ length: 90 }, (_, i): [string, string] => [`Chapter ${i}`, 'x'.repeat(2000)]));
+    const outline = await getBookOutline(env as any, id);
+    expect(outline).toHaveLength(90);
+    expect(outline.reduce((n, c) => n + c.chunkText.length, 0)).toBeLessThanOrEqual(13_000);
+  });
 });

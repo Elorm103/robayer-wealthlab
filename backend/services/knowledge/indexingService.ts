@@ -712,7 +712,7 @@ export async function recordDeadLetters(env: Env, logger: Logger, messages: Know
         .bind(message.runId, message.documentId, message.documentKey, message.sourceType, JSON.stringify(message), reason, INDEXING_QUEUE_MAX_RETRIES)
         .run();
 
-      await markDocumentFailed(env, message.documentId, `Moved to the dead letter queue after exhausting all retries: ${reason} — see Knowledge Base admin dashboard to retry.`);
+      await markDocumentFailed(env, message.documentId, `Moved to the dead letter queue after exhausting all retries: ${reason}. See Knowledge Base admin dashboard to retry.`);
 
       await env.DB.prepare(`UPDATE knowledge_indexing_runs SET documents_failed = documents_failed + 1, documents_resolved = documents_resolved + 1 WHERE id = ?`).bind(message.runId).run();
     } catch (err) {
@@ -731,7 +731,7 @@ export async function retryDeadLetter(env: Env, logger: Logger, deadLetterId: nu
   try {
     message = JSON.parse(row.payload);
   } catch {
-    return { ok: false, reason: 'Stored payload could not be parsed — cannot retry.' };
+    return { ok: false, reason: 'Stored payload could not be parsed. Cannot retry.' };
   }
 
   await env.DB.prepare(`UPDATE knowledge_documents SET status = 'pending', error_message = NULL WHERE id = ?`).bind(message.documentId).run();

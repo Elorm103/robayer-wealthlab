@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <title>Knowledge Base | Robayer WealthLab Admin</title>
-  <meta name="description" content="Knowledge Base indexing status, documents, and search diagnostics — Version 5.0 Milestone 2.">
+  <meta name="description" content="Knowledge Base indexing status, documents, and search diagnostics, Version 5.0 Milestone 2.">
   <link rel="canonical" href="https://robayerwealthlab.com/admin/knowledge-base/">
   <meta name="robots" content="noindex, nofollow">
 
@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="/css/tokens.css?v=2706187f0b">
   <link rel="stylesheet" href="/css/base.css?v=57a963bc6f">
   <link rel="stylesheet" href="/css/layout.css?v=a6fb0c7359">
-  <link rel="stylesheet" href="/css/components.css?v=0ba26e4b29">
+  <link rel="stylesheet" href="/css/components.css?v=0e02f41643">
   <link rel="stylesheet" href="/css/utilities.css?v=406dfe7300">
   <link rel="stylesheet" href="/css/admin.css?v=8ad9f6ff66">
 </head>
@@ -35,8 +35,8 @@
 
       <main class="admin-content" id="main-content" data-kb-root>
         <p class="text-small text-secondary mb-4">
-          Version 5.0 Milestone 2. The permanent knowledge layer indexed from this platform's own real content —
-          blog posts, resources, product pages, and public pages — never a second copy of the content itself, only
+          Version 5.0 Milestone 2. The permanent knowledge layer indexed from this platform's own real content:
+          blog posts, resources, product pages, and public pages, never a second copy of the content itself, only
           a searchable index over it. Super-admin only.
         </p>
 
@@ -51,19 +51,19 @@
         <div class="grid grid--4 mb-4">
           <div class="stat-card">
             <p class="stat-card__label">Indexed</p>
-            <p class="stat-card__value" data-kb-indexed-count>—</p>
+            <p class="stat-card__value" data-kb-indexed-count>-</p>
           </div>
           <div class="stat-card">
             <p class="stat-card__label">Pending</p>
-            <p class="stat-card__value" data-kb-pending-count>—</p>
+            <p class="stat-card__value" data-kb-pending-count>-</p>
           </div>
           <div class="stat-card">
             <p class="stat-card__label">Failed</p>
-            <p class="stat-card__value" data-kb-failed-count>—</p>
+            <p class="stat-card__value" data-kb-failed-count>-</p>
           </div>
           <div class="stat-card">
             <p class="stat-card__label">Total documents</p>
-            <p class="stat-card__value" data-kb-total-count>—</p>
+            <p class="stat-card__value" data-kb-total-count>-</p>
           </div>
         </div>
 
@@ -108,25 +108,25 @@
 
         <h2 class="text-lg mb-3 mt-5">Search analytics</h2>
         <p class="text-small text-secondary mb-3">
-          Version 5.0 Milestone 2.2 — aggregated from real search history (<code>knowledge_search_log</code>). The
+          Version 5.0 Milestone 2.2, aggregated from real search history (<code>knowledge_search_log</code>). The
           beginning of search observability, not a full analytics suite.
         </p>
         <div class="grid grid--4 mb-4">
           <div class="stat-card">
             <p class="stat-card__label">Total searches</p>
-            <p class="stat-card__value" data-kb-analytics-total>—</p>
+            <p class="stat-card__value" data-kb-analytics-total>-</p>
           </div>
           <div class="stat-card">
             <p class="stat-card__label">Success rate</p>
-            <p class="stat-card__value" data-kb-analytics-success-rate>—</p>
+            <p class="stat-card__value" data-kb-analytics-success-rate>-</p>
           </div>
           <div class="stat-card">
             <p class="stat-card__label">Avg confidence score</p>
-            <p class="stat-card__value" data-kb-analytics-avg-confidence>—</p>
+            <p class="stat-card__value" data-kb-analytics-avg-confidence>-</p>
           </div>
           <div class="stat-card">
             <p class="stat-card__label">Latency (p50 / p95 / max)</p>
-            <p class="stat-card__value" data-kb-analytics-latency>—</p>
+            <p class="stat-card__value" data-kb-analytics-latency>-</p>
           </div>
         </div>
 
@@ -158,12 +158,12 @@
 
         <h2 class="text-lg mb-3 mt-5">Dead letters</h2>
         <p class="text-small text-secondary mb-3">
-          Version 5.0 Milestone 2.2 — documents whose indexing message exhausted every retry on the indexing queue.
+          Version 5.0 Milestone 2.2. Documents whose indexing message exhausted every retry on the indexing queue.
           Nothing here is silently lost; retry re-enqueues the exact same message.
         </p>
         <div class="empty-state" data-kb-dlq-empty hidden>
           <p class="empty-state__title">No dead letters</p>
-          <p class="empty-state__body">Nothing has exhausted its retries — indexing failures are recorded per-document above instead.</p>
+          <p class="empty-state__body">Nothing has exhausted its retries. Indexing failures are recorded per-document above instead.</p>
         </div>
         <div class="admin-table-wrap" data-kb-dlq-table-wrap hidden>
           <table class="table" aria-label="Dead letters">
@@ -270,6 +270,6 @@
   <script src="/js/components/branding.js?v=483b048741"></script>
   <script src="/js/components/admin/admin-auth.js?v=bb1cec7934"></script>
   <script src="/js/components/admin/admin-shell.js?v=7233204897"></script>
-  <script src="/js/components/admin/admin-knowledge-base.js?v=bc00bcd705"></script>
+  <script src="/js/components/admin/admin-knowledge-base.js?v=94cd862335"></script>
 </body>
 </html>

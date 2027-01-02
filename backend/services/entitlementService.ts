@@ -219,7 +219,13 @@ export async function checkEntitlement(
   if (purpose === 'download' && delivery.maxDownloads !== null && delivery.downloadsUsed >= delivery.maxDownloads) {
     return { granted: false, reason: 'download_limit_reached' };
   }
-  if (isDeliveryAccessExpired(delivery)) {
+  // The access window limits how long a purchase can be DOWNLOADED (see
+  // the license agreement's "How access works"). A signed-in owner can
+  // always read what they bought, so the window is not applied when the
+  // caller has proved ownership by passing a customerId. Before this,
+  // buyers were locked out of their own library after seven days.
+  const ownerIsReading = purpose === 'view' && customerId !== undefined;
+  if (!ownerIsReading && isDeliveryAccessExpired(delivery)) {
     return { granted: false, reason: 'access_expired' };
   }
 
@@ -243,7 +249,8 @@ export async function generateDownloadPermission(
   purchaseReference: string,
   assetId: string,
   purpose: EntitlementPurpose = 'download',
-  accessToken?: unknown
+  accessToken?: unknown,
+  signedInCustomerId?: number
 ): Promise<GenerateDownloadPermissionResult> {
   // Security remediation (Critical Finding C1) — checked before
   // anything else, using the exact same generic denial reason
@@ -252,13 +259,19 @@ export async function generateDownloadPermission(
   // whether the reference itself was real. See
   // verifyGuestAccessToken()'s own doc comment for the grandfather
   // clause covering purchases that predate this token.
+  //
+  // A customer signed in to the account that owns this purchase needs no
+  // guest token: their session is stronger proof than the emailed link.
+  // The library never had the token to send, so without this every
+  // purchase made after migration 0061 could not be opened from it.
   const tokenSession = await getVerifiedPurchaseSession(env, purchaseReference);
-  if (!tokenSession || !verifyGuestAccessToken(tokenSession.accessToken, accessToken)) {
+  const isOwner = signedInCustomerId !== undefined && tokenSession?.customerId === signedInCustomerId;
+  if (!tokenSession || (!isOwner && !verifyGuestAccessToken(tokenSession.accessToken, accessToken))) {
     logger.warn('entitlement.denied', { purchaseReference, assetId, purpose, reason: 'purchase_not_verified' });
     return { granted: false, reason: 'purchase_not_verified' };
   }
 
-  const check = await checkEntitlement(env, purchaseReference, assetId, purpose);
+  const check = await checkEntitlement(env, purchaseReference, assetId, purpose, isOwner ? signedInCustomerId : undefined);
   if (!check.granted) {
     logger.warn('entitlement.denied', { purchaseReference, assetId, purpose, reason: check.reason });
     return { granted: false, reason: check.reason };
@@ -433,10 +446,11 @@ async function incrementDownloadUsageAtomic(env: Env, deliveryId: number): Promi
 
 /**
  * The 'view'-purpose counterpart to incrementDownloadUsageAtomic()
- * above — Phase 7A. Re-verifies the delivery is not revoked and not
- * past its access window, the same two ownership-integrity checks a
- * download gets, but deliberately WITHOUT the max_downloads clause:
- * reading never draws from the download count. Never writes
+ * above — Phase 7A. Re-verifies the delivery is not revoked, but
+ * deliberately WITHOUT the max_downloads clause: reading never draws
+ * from the download count. The access window is not re-checked here
+ * either: whether it applies depends on who asked, which is decided
+ * when the 15-minute token is minted (see checkEntitlement()). Never writes
  * downloads_used or last_download_at — only last_viewed_at, a
  * separate fact.
  */
@@ -445,8 +459,7 @@ async function recordViewAtomic(env: Env, deliveryId: number): Promise<DeliveryL
     `UPDATE deliveries
      SET last_viewed_at = datetime('now'), updated_at = datetime('now')
      WHERE id = ?
-       AND status != 'revoked'
-       AND (access_expires_at IS NULL OR access_expires_at > datetime('now'))`
+       AND status != 'revoked'`
   )
     .bind(deliveryId)
     .run();

@@ -104,7 +104,7 @@ function initAdminReports() {
   // ---------- Formatting ----------
   const count = (n) => Number(n || 0).toLocaleString('en-GB');
   const money = (minor, currency) => {
-    if (minor === null || minor === undefined) return '—';
+    if (minor === null || minor === undefined) return '-';
     const amount = (Math.abs(minor) / 100).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     return `${minor < 0 ? '−' : ''}${currency === 'USD' ? '$' : currency ? `${currency} ` : 'GH₵'}${amount}`;
   };
@@ -270,7 +270,7 @@ function initAdminReports() {
       if (i > 0) {
         const before = steps[i - 1][2];
         const connector = el('div', 'funnel-connector');
-        connector.append(el('span', 'text-secondary text-small', before ? `${Math.round((value / before) * 1000) / 10}%` : '—'));
+        connector.append(el('span', 'text-secondary text-small', before ? `${Math.round((value / before) * 1000) / 10}%` : '-'));
         chain.append(connector);
       }
       const row = el('div', 'funnel-stage');

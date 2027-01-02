@@ -197,7 +197,7 @@ export async function handleSendCampaign(request: Request, env: Env, logger: Log
       case 'cap_exceeded':
         return jsonError(
           'RECIPIENT_CAP_EXCEEDED',
-          `This campaign would reach ${result.subscribedCount} subscribers, above the configured safety cap of ${result.cap}. Raise the cap in Settings, or contact your developer about moving to queue-based sending — see docs/v2.1-phase6-design.md.`
+          `This campaign would reach ${result.subscribedCount} subscribers, above the configured safety cap of ${result.cap}. Raise the cap in Settings, or contact your developer about moving to queue-based sending. See docs/v2.1-phase6-design.md.`
         );
     }
   }

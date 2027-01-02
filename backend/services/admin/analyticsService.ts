@@ -918,7 +918,7 @@ export async function getCampaignFunnel(env: Env, campaignId: number): Promise<C
     trackedOpens: { value: null, label: 'Open rate cannot currently be determined from the existing system.' },
     ctaClicks: {
       value: visitsRow?.c ?? 0,
-      label: 'Proxy metric: distinct sessions whose first site visit carried this campaign\'s UTM tag — not a true pre-arrival click count (email clients do not run the JavaScript that would make one possible without a server-side redirect link, which this campaign\'s already-sent links do not use).',
+      label: 'Proxy metric: distinct sessions whose first site visit carried this campaign\'s UTM tag, not a true pre-arrival click count (email clients do not run the JavaScript that would make one possible without a server-side redirect link, which this campaign\'s already-sent links do not use).',
     },
     landingPageVisits: visitsRow?.c ?? 0,
     productViews: viewsRow?.c ?? 0,

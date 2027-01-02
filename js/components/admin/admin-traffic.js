@@ -169,7 +169,7 @@ function initAdminTraffic() {
         String(row.checkoutStarts),
         String(row.purchases),
         formatCurrency(row.revenuePesewas / 100),
-        rate === null ? '—' : `${rate}%`,
+        rate === null ? '-' : `${rate}%`,
       ];
     });
   }

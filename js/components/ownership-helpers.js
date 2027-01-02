@@ -16,7 +16,7 @@
 (function () {
   /** Normalizes both `datetime('now')` (SQL, space-separated, no timezone) and `new Date().toISOString()` (already T/Z) - the same fix js/components/admin/admin-account.js's own header comment documents. */
   function formatOwnedDate(isoString) {
-    if (!isoString) return '—';
+    if (!isoString) return '-';
     try {
       const normalized = isoString.includes('T') ? isoString : isoString.replace(' ', 'T') + 'Z';
       return new Date(normalized).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
@@ -57,13 +57,22 @@
         message: "This purchase's files are no longer available. If you believe this is an error, please contact support.",
       };
     }
+    // The download window can end; reading online never does.
+    if (asset.downloadExpired) {
+      return {
+        limitReached: true,
+        revoked: false,
+        downloadLimitReached: true,
+        message: 'The download period for this purchase has ended. You can still read the book here any time. If you need the file again, please contact support.',
+      };
+    }
     const downloadLimitReached = asset.maxDownloads !== null && asset.downloadsUsed >= asset.maxDownloads;
     if (!downloadLimitReached) return { limitReached: false, revoked: false, downloadLimitReached: false, message: null };
     return {
       limitReached: true,
       revoked: false,
       downloadLimitReached: true,
-      message: `You have reached the maximum number of downloads allowed for this purchase (${asset.maxDownloads} of ${asset.maxDownloads}). If you believe this is an error, please contact support.`,
+      message: `You have reached the maximum number of downloads allowed for this purchase (${asset.maxDownloads} of ${asset.maxDownloads}). You can still read the book here any time. If you need the file again, please contact support.`,
     };
   }
 

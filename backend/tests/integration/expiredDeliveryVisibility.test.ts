@@ -18,17 +18,19 @@
  * exact same predicate checkEntitlement() evaluates — never a
  * hand-copied second rule that could drift.
  *
- * Display treatment differs deliberately by field: a REVOKED delivery
- * stays visible in the Library, marked `revoked: true` (existing,
- * unchanged behavior — the Library has a UI state for "why did this
- * disappear"). An EXPIRED delivery has no such display state, so it is
- * omitted entirely, the same treatment as a missing delivery, on both
- * surfaces.
+ * Updated 2 January 2027: the access window limits DOWNLOADING only.
+ * Hiding an expired delivery from the Library, and refusing its owner
+ * online reading, locked paying customers out of their books after seven
+ * days. The Library now keeps it, marked `downloadExpired: true`, and a
+ * signed-in owner can always read. The guest status page and guest links
+ * still stop at the window, exactly as before.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { SELF, env } from 'cloudflare:test';
 import { resolveAssetsWithDeliveryInfo, getFulfilmentStatus } from '../../services/fulfilmentService';
 import { checkEntitlement } from '../../services/entitlementService';
+import { findOrCreateCustomer } from '../../services/customer/identityService';
+import { createSession } from '../../services/customer/sessionService';
 import { seedTestProduct, cleanupTestProduct, TEST_PRODUCT_SLUG, TEST_ASSET_ID } from '../helpers';
 
 async function addSecondPdfFile(assetId: string): Promise<void> {
@@ -113,12 +115,13 @@ describe('Case 2 — delivery exists, expiry in the future: visible on both surf
   });
 });
 
-describe('Case 3 — delivery exists, expiry already past: hidden on both surfaces (this is the fix)', () => {
-  it('resolveAssetsWithDeliveryInfo() omits it, same as a missing delivery', async () => {
+describe('Case 3 — delivery exists, expiry already past: kept in the Library, hidden from guests', () => {
+  it('resolveAssetsWithDeliveryInfo() keeps it and marks the download window as over', async () => {
     const id = await seedVerifiedPurchase('RWL-2026-992005');
     await insertDelivery(id, TEST_ASSET_ID, { accessExpiresAt: PAST });
     const assets = await resolveAssetsWithDeliveryInfo(env as any, id, TEST_PRODUCT_SLUG);
-    expect(assets).toHaveLength(0);
+    expect(assets).toHaveLength(1);
+    expect(assets[0]).toMatchObject({ assetId: TEST_ASSET_ID, revoked: false, downloadExpired: true });
   });
 
   it('getFulfilmentStatus() omits it, same as a missing delivery', async () => {
@@ -156,8 +159,8 @@ describe('Case 5 — missing delivery: still hidden, unaffected by this change',
   });
 });
 
-describe('Case 6 — mixed assets: only currently-authorized ones are visible', () => {
-  it('a purchase with a valid PDF, an already-expired second PDF, and no EPUB delivery returns exactly the valid PDF', async () => {
+describe('Case 6 — mixed assets', () => {
+  it('the Library lists both files and marks only the expired one; a guest sees just the valid one', async () => {
     const mobilePdfAssetId = 'asset-test-guide-mobile-pdf-expired';
     await addSecondPdfFile(mobilePdfAssetId);
     const id = await seedVerifiedPurchase('RWL-2026-992010');
@@ -165,15 +168,18 @@ describe('Case 6 — mixed assets: only currently-authorized ones are visible', 
     await insertDelivery(id, mobilePdfAssetId, { accessExpiresAt: PAST });
 
     const libraryAssets = await resolveAssetsWithDeliveryInfo(env as any, id, TEST_PRODUCT_SLUG);
-    expect(libraryAssets.map((a) => a.assetId)).toEqual([TEST_ASSET_ID]);
+    expect(Object.fromEntries(libraryAssets.map((a) => [a.assetId, a.downloadExpired]))).toEqual({
+      [TEST_ASSET_ID]: false,
+      [mobilePdfAssetId]: true,
+    });
 
     const status = await getFulfilmentStatus(env as any, 'RWL-2026-992010');
     expect(status!.assets.map((a) => a.assetId)).toEqual([TEST_ASSET_ID]);
   });
 });
 
-describe('Case 7 — Library and guest fulfilment status agree on availability', () => {
-  it('for a mix of valid/expired/revoked/missing assets, both surfaces expose the exact same usable asset set', async () => {
+describe('Case 7 — Library and guest fulfilment status agree on what can be downloaded', () => {
+  it('both surfaces expose the exact same downloadable set', async () => {
     const expiredAssetId = 'asset-test-guide-mobile-pdf-agree';
     await addSecondPdfFile(expiredAssetId);
     const id = await seedVerifiedPurchase('RWL-2026-992011');
@@ -183,7 +189,7 @@ describe('Case 7 — Library and guest fulfilment status agree on availability',
     const libraryAssets = await resolveAssetsWithDeliveryInfo(env as any, id, TEST_PRODUCT_SLUG);
     const status = await getFulfilmentStatus(env as any, 'RWL-2026-992011');
 
-    const libraryIds = libraryAssets.filter((a) => !a.revoked).map((a) => a.assetId).sort();
+    const libraryIds = libraryAssets.filter((a) => !a.revoked && !a.downloadExpired).map((a) => a.assetId).sort();
     const statusIds = status!.assets.map((a) => a.assetId).sort();
     expect(libraryIds).toEqual(statusIds);
     expect(libraryIds).toEqual([TEST_ASSET_ID]);
@@ -203,14 +209,18 @@ describe('Case 8 — every asset either surface exposes passes the real checkEnt
     const libraryAssets = await resolveAssetsWithDeliveryInfo(env as any, id, TEST_PRODUCT_SLUG);
     const status = await getFulfilmentStatus(env as any, 'RWL-2026-992012');
 
-    for (const asset of [...libraryAssets.filter((a) => !a.revoked), ...status!.assets]) {
-      const result = await checkEntitlement(env as any, 'RWL-2026-992012', asset.assetId, 'view');
-      expect(result.granted).toBe(true);
+    for (const asset of status!.assets) {
+      expect((await checkEntitlement(env as any, 'RWL-2026-992012', asset.assetId, 'view')).granted).toBe(true);
+    }
+    const { customerId } = await findOrCreateCustomer(env as any, 'invariant-owner@example.com', false);
+    await env.DB.prepare('UPDATE purchase_sessions SET customer_id = ? WHERE id = ?').bind(customerId, id).run();
+    for (const asset of libraryAssets.filter((a) => !a.revoked)) {
+      expect((await checkEntitlement(env as any, 'RWL-2026-992012', asset.assetId, 'view', customerId)).granted).toBe(true);
     }
   });
 });
 
-describe('Case 9 — direct access to the expired asset remains denied', () => {
+describe('Case 9 — a guest still cannot open an expired asset', () => {
   it('checkEntitlement() still returns access_expired, unchanged by this display-layer fix', async () => {
     const id = await seedVerifiedPurchase('RWL-2026-992013');
     await insertDelivery(id, TEST_ASSET_ID, { accessExpiresAt: PAST });
@@ -260,5 +270,81 @@ describe('Case 10 — valid access remains completely unchanged', () => {
       body: JSON.stringify({ assetId: TEST_ASSET_ID }),
     });
     expect(res.status).toBe(200);
+  });
+});
+
+/** A purchase the way a real one looks since October 2026: it has an owner AND an emailed-link token. */
+async function seedOwnedPurchase(reference: string, email: string, delivery: Parameters<typeof insertDelivery>[2]) {
+  const { customerId } = await findOrCreateCustomer(env as any, email, false);
+  const session = await createSession(env as any, customerId, { ip: null, userAgent: null });
+  const id = await seedVerifiedPurchase(reference);
+  await env.DB.prepare('UPDATE purchase_sessions SET customer_id = ?, access_token = ? WHERE id = ?').bind(customerId, `link-${reference}`, id).run();
+  await insertDelivery(id, TEST_ASSET_ID, delivery);
+  return { id, cookie: `customer_session=${session.sessionToken}` };
+}
+
+function ask(reference: string, action: 'read-access' | 'downloads', headers: Record<string, string> = {}, extra: Record<string, unknown> = {}) {
+  return SELF.fetch(`https://example.com/api/purchases/${reference}/${action}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...headers },
+    body: JSON.stringify({ assetId: TEST_ASSET_ID, ...extra }),
+  });
+}
+
+describe('Case 11 — the owner, signed in, opening a real purchase from the Library', () => {
+  it('can read and download without the emailed-link token', async () => {
+    const { cookie } = await seedOwnedPurchase('RWL-2026-992020', 'owner20@example.com', { accessExpiresAt: FUTURE });
+    expect((await ask('RWL-2026-992020', 'read-access', { Cookie: cookie })).status).toBe(200);
+    expect((await ask('RWL-2026-992020', 'downloads', { Cookie: cookie })).status).toBe(200);
+  });
+
+  it('can still read after the download window has passed, and the link it gets really opens', async () => {
+    const { cookie } = await seedOwnedPurchase('RWL-2026-992021', 'owner21@example.com', { accessExpiresAt: PAST });
+    const res = await ask('RWL-2026-992021', 'read-access', { Cookie: cookie });
+    expect(res.status).toBe(200);
+    const { data } = await res.json<any>();
+    const file = await env.DB.prepare('SELECT m.storage_key FROM media_assets m JOIN product_files f ON f.media_id = m.id WHERE f.asset_id = ?')
+      .bind(TEST_ASSET_ID)
+      .first<{ storage_key: string }>();
+    await env.STORAGE.put(file!.storage_key, 'the book');
+    const opened = await SELF.fetch(`https://example.com${data.readUrl}`);
+    expect(opened.status).toBe(200);
+    expect(await opened.text()).toBe('the book');
+  });
+
+  it('cannot download once the window has passed', async () => {
+    const { cookie } = await seedOwnedPurchase('RWL-2026-992022', 'owner22@example.com', { accessExpiresAt: PAST });
+    expect((await ask('RWL-2026-992022', 'downloads', { Cookie: cookie })).status).toBe(403);
+  });
+
+  it('can read but not download once every download is used', async () => {
+    const { id, cookie } = await seedOwnedPurchase('RWL-2026-992023', 'owner23@example.com', { accessExpiresAt: FUTURE });
+    await env.DB.prepare('UPDATE deliveries SET downloads_used = max_downloads WHERE purchase_session_id = ?').bind(id).run();
+    expect((await ask('RWL-2026-992023', 'downloads', { Cookie: cookie })).status).toBe(403);
+    expect((await ask('RWL-2026-992023', 'read-access', { Cookie: cookie })).status).toBe(200);
+  });
+
+  it('cannot read a revoked book', async () => {
+    const { cookie } = await seedOwnedPurchase('RWL-2026-992024', 'owner24@example.com', { status: 'revoked' });
+    expect((await ask('RWL-2026-992024', 'read-access', { Cookie: cookie })).status).toBe(403);
+  });
+});
+
+describe('Case 12 — everyone else is still refused', () => {
+  it('a guest with no token, a guest with a wrong token, and another signed-in customer', async () => {
+    await seedOwnedPurchase('RWL-2026-992030', 'owner30@example.com', { accessExpiresAt: FUTURE });
+    const other = await seedOwnedPurchase('RWL-2026-992031', 'other31@example.com', { accessExpiresAt: FUTURE });
+    for (const action of ['read-access', 'downloads'] as const) {
+      expect((await ask('RWL-2026-992030', action)).status).toBe(403);
+      expect((await ask('RWL-2026-992030', action, {}, { accessToken: 'wrong' })).status).toBe(403);
+      expect((await ask('RWL-2026-992030', action, { Cookie: other.cookie })).status).toBe(403);
+    }
+  });
+
+  it('a guest with the right token can read inside the window, and not after it', async () => {
+    const { id } = await seedOwnedPurchase('RWL-2026-992032', 'owner32@example.com', { accessExpiresAt: FUTURE });
+    expect((await ask('RWL-2026-992032', 'read-access', {}, { accessToken: 'link-RWL-2026-992032' })).status).toBe(200);
+    await env.DB.prepare('UPDATE deliveries SET access_expires_at = ? WHERE purchase_session_id = ?').bind(PAST, id).run();
+    expect((await ask('RWL-2026-992032', 'read-access', {}, { accessToken: 'link-RWL-2026-992032' })).status).toBe(403);
   });
 });
