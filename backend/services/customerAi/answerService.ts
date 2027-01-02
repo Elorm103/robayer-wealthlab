@@ -26,6 +26,7 @@ import type { Env } from '../../worker/env';
 import type { Logger } from '../../utils/logger';
 import { callAi } from '../ai/aiGateway';
 import { searchKnowledge, type KnowledgeSearchResult } from '../knowledge/searchService';
+import { computeSaleState } from '../productService';
 
 const CHAT_FEATURE = 'customer.chat';
 const RETRIEVAL_LIMIT = 5;
@@ -116,7 +117,7 @@ function buildSuggestedFollowUps(results: KnowledgeSearchResult[]): string[] {
 const SAFETY_SYSTEM_PROMPT = `You are Robayer WealthLab's financial education assistant. You help ordinary Ghanaians understand saving, investing, and building wealth using ONLY Robayer WealthLab's own published content, provided to you below as numbered source excerpts.
 
 Rules you must always follow, without exception:
-- Answer using ONLY the source excerpts provided below. Never use outside knowledge, even if you are confident it is correct.
+- Answer using ONLY the source excerpts and the book price list provided below. Never use outside knowledge, even if you are confident it is correct.
 - If the excerpts do not fully answer the question, say so honestly rather than filling the gap yourself.
 - Never recommend a specific investment, stock, fund, or financial product.
 - Never predict market movements, returns, or future prices.
@@ -137,13 +138,64 @@ function truncate(text: string, maxLength: number): string {
   return text.length > maxLength ? `${text.slice(0, maxLength)}…` : text;
 }
 
-function buildSystemPrompt(results: KnowledgeSearchResult[], tier: 'high' | 'medium' | 'low'): string {
+/**
+ * Today's price of every book on sale, straight from the shop.
+ *
+ * Page excerpts are cut from longer pages, so a price in one can lose the
+ * title it belongs to, and it goes stale until the next re-index. Two
+ * editions of one book differ by a few words, and the assistant once quoted
+ * the first edition's price for the second. This list is the only place it
+ * may take a price from. Returns an empty string if the shop cannot be read,
+ * which leaves the answer as it was before this list existed.
+ */
+export async function getBookPriceList(env: Env, logger: Logger, now: Date = new Date()): Promise<string> {
+  try {
+    const { results } = await env.DB.prepare(
+      `SELECT title, price_pesewas, currency, sale_price_pesewas, sale_enabled, sale_starts_at, sale_ends_at
+       FROM products WHERE status = 'active' AND deleted_at IS NULL AND price_pesewas IS NOT NULL ORDER BY title`
+    ).all<{
+      title: string;
+      price_pesewas: number;
+      currency: string;
+      sale_price_pesewas: number | null;
+      sale_enabled: number;
+      sale_starts_at: string | null;
+      sale_ends_at: string | null;
+    }>();
+    const money = (pesewas: number, currency: string) => `${currency === 'GHS' ? 'GH₵' : `${currency} `}${(pesewas / 100).toFixed(2)}`;
+    return results
+      .map((row) => {
+        const sale = computeSaleState(
+          {
+            pricePesewas: row.price_pesewas,
+            salePricePesewas: row.sale_price_pesewas,
+            saleEnabled: row.sale_enabled === 1,
+            saleStartsAt: row.sale_starts_at,
+            saleEndsAt: row.sale_ends_at,
+          },
+          now
+        );
+        if (sale.isActive) return `- "${row.title}": ${money(sale.effectivePricePesewas as number, row.currency)} (reduced from ${money(row.price_pesewas, row.currency)})`;
+        return `- "${row.title}": ${row.price_pesewas === 0 ? 'free' : money(row.price_pesewas, row.currency)}`;
+      })
+      .join('\n');
+  } catch (err) {
+    logger.error('customer_ai.price_list_failed', { error: err instanceof Error ? err.message : String(err) });
+    return '';
+  }
+}
+
+const PRICE_RULES = `Use this list, and nothing else, whenever you state what a book costs. Ignore any book price that appears in a source excerpt. Titles can be almost the same: "Second Edition" is a different book from the one without those words, so match the full title, and if it is unclear which one the customer means, give the price of each.`;
+
+function buildSystemPrompt(results: KnowledgeSearchResult[], tier: 'high' | 'medium' | 'low', priceList: string): string {
   const sources = results
     .slice(0, MAX_CITATIONS)
     .map((r, i) => `Source [${i + 1}] — ${r.sourceTitle}:\n${r.chunkText}`)
     .join('\n\n');
 
-  return `${SAFETY_SYSTEM_PROMPT}\n\n${CONFIDENCE_TIER_INSTRUCTIONS[tier]}\n\n--- Source excerpts ---\n${sources}`;
+  const prices = priceList ? `\n\n--- Book prices today ---\n${PRICE_RULES}\n${priceList}` : '';
+
+  return `${SAFETY_SYSTEM_PROMPT}\n\n${CONFIDENCE_TIER_INSTRUCTIONS[tier]}${prices}\n\n--- Source excerpts ---\n${sources}`;
 }
 
 function buildUserPrompt(question: string, history: ConversationTurn[] | undefined): string {
@@ -266,7 +318,7 @@ export async function answerCustomerQuestion(env: Env, logger: Logger, request: 
   }
 
   const citations = buildCitations(searchResponse.results);
-  const systemPrompt = buildSystemPrompt(searchResponse.results, confidenceTier);
+  const systemPrompt = buildSystemPrompt(searchResponse.results, confidenceTier, await getBookPriceList(env, logger));
   const userPrompt = buildUserPrompt(question, request.history);
 
   let llmLatencyMs: number | null = null;
