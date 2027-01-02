@@ -87,9 +87,9 @@ export interface OutlineChunk {
   chapterTitle: string | null;
 }
 
-/** The most any one chapter puts into an outline, and the most the whole outline may hold. A book with many chapters gets shorter extracts, never missing chapters. */
+/** The most any one chapter puts into an outline, and the most the whole outline may hold, chapter names included. A book with many chapters gets shorter extracts, never missing chapters. 13,000 keeps the question inside the gateway's default per-request cost cap. */
 const OUTLINE_CHARS_PER_CHAPTER = 700;
-const OUTLINE_CHARS_TOTAL = 30_000;
+const OUTLINE_CHARS_TOTAL = 13_000;
 
 /**
  * The opening of every chapter (or every page, for a PDF without chapter
@@ -110,7 +110,8 @@ export async function getBookOutline(env: Env, documentId: number): Promise<Outl
   )
     .bind(documentId)
     .all<OutlineChunk>();
-  const share = Math.floor(OUTLINE_CHARS_TOTAL / Math.max(1, results.length));
+  const names = results.reduce((sum, part) => sum + (part.chapterTitle?.length ?? 8) + 10, 0); // 10: the "[12] …:" around each name
+  const share = Math.max(0, Math.floor((OUTLINE_CHARS_TOTAL - names) / Math.max(1, results.length)));
   return results.map((part) => ({ ...part, chunkText: part.chunkText.slice(0, share) }));
 }
 
