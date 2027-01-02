@@ -176,8 +176,8 @@
   flex-wrap: nowrap;
   gap: 8px;
   overflow-x: auto;
-  margin: 0 calc(var(--space-4) * -1) 16px;
-  padding: 2px var(--space-4);
+  margin: 0 -16px 16px;
+  padding: 2px 16px;
   scrollbar-width: none;
 }
 .my-library .library-filter-tabs::-webkit-scrollbar {
